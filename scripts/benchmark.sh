@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-# TODO: implement benchmark
-echo "benchmark: TODO"
+cd "$(dirname "$0")/.."
+exec python scripts/benchmark.py "$@"

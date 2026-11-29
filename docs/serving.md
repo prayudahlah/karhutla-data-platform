@@ -202,7 +202,7 @@ Yang diharapkan:
 | Grafana setelah login portal | langsung masuk, tanpa login kedua |
 | Metabase | tidak termasuk compose ringan, dan OSS tidak menerima header SSO |
 
-`/admin` sengaja belum punya halaman; rutenya disediakan untuk menguji 403.
+`/admin` memakai dependency admin di API; viewer mendapat 403 dan akses dicatat ke `data/audit/access.jsonl`.
 
 ## Demo layanan kosong
 

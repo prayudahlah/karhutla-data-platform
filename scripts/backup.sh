@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-# TODO: implement backup
-echo "backup: TODO"
+cd "$(dirname "$0")/.."
+exec python scripts/backup.py "$@"

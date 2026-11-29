@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
+from serving.auth import Identity, require_user
 from serving.db import GoldStore
 from serving.deps import get_store
 
@@ -41,6 +42,7 @@ def predictions_daily(
     province: str | None = Query(default=None),
     limit: int = Query(default=1000, ge=1, le=2000),
     store: GoldStore = Depends(get_store),
+    _identity: Identity = Depends(require_user),
 ) -> dict[str, Any]:
     """Prediksi risiko per sel untuk satu tanggal prediksi.
 

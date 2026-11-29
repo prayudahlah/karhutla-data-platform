@@ -2,7 +2,7 @@
 
 | Req | Bukti | Test command | Status | Owner |
 |---|---|---|---|---|
-| F-01 | Compose, health check, deploy log | TBD | TBD | TBD |
+| F-01 | Compose, health check, deploy log | Stack Compose penuh + Prometheus/Alertmanager; health check API, Prometheus, Alertmanager, Prefect, MLflow, Metabase | `docker compose ... ps`; `curl /health`; `curl :9090/-/ready`; `curl :9093/-/ready` | selesai (VM produksi belum) | Kelompok 8 |
 | F-02 | [Open-Meteo Bronze](F-02-openmeteo-bronze.md) | `pytest -q -m integration` | Done | Batch |
 | F-03 | Backfill report | TBD | TBD | TBD |
 | F-04 | Producer, consumer, lag | `compose/vps-stream.yml` + `compose/vps-batch.yml`; `task lag` = 0; `stream/README.md` | `task selftest` lalu `task lag` | selesai | Kelompok 8 |
@@ -15,10 +15,10 @@
 | F-11 | MLflow experiment | TBD | TBD | TBD |
 | F-12 | Predictions table | `risk_prediction_daily` same-day 1.192 baris (30 Sep 2026); inference Python, publish Iceberg, sync Postgres, API `/predictions/daily` | `python -m ml.predict ...`; `task gold-publish`; `task serving-sync`; `curl /predictions/daily` | sebagian (same-day selesai; model D-D+2 belum) | Kelompok 8 |
 | F-13 | Dashboard dan SQL | Dashboard HTML di `/dashboard` (`dashboard.html`, `dashboard.css`, `dashboard.js`) membaca API serving; panel prediksi same-day aktif dengan 1.192 sel (30 Sep 2026) | `task serving-dev`, buka `/dashboard`; `pytest -m "not integration"` | sebagian (prediksi same-day aktif; uji konsistensi SQL dua rentang belum) | Kelompok 8 |
-| F-14 | Metrics dan structured log | TBD | TBD | TBD |
-| F-15 | Tiga alert | TBD | TBD | TBD |
-| F-16 | Auth, role, audit | TBD | TBD | TBD |
-| F-17 | Backup dan restore | TBD | TBD | TBD |
-| F-18 | Unit dan integration test | TBD | TBD | TBD |
-| F-19 | Benchmark CSV dan grafik | TBD | TBD | TBD |
-| F-20 | Laporan, ppt, demo | TBD | TBD | TBD |
+| F-14 | Metrics dan structured log | API `/metrics` (counter + histogram), Prometheus scrape API/producer/consumer, Grafana dashboard **Karhutla Overview**, audit log JSONL; Loki/VictoriaLogs belum | `curl :8010/metrics`; `curl :9090/api/v1/targets`; Grafana | sebagian (metrics selesai; centralized log belum) | Kelompok 8 |
+| F-15 | Tiga alert | Tiga rule Prometheus: producer down, consumer lag/freshness, API error rate; Alertmanager aktif; Telegram opsional lewat `render_alertmanager.py` | `curl :9090/api/v1/rules`; `docker exec ... amtool alert query` | sebagian (rule dan UI selesai; Telegram butuh token) | Kelompok 8 |
+| F-16 | Auth, role, audit | Authelia/Caddy SSO; dependency `require_admin`/`require_user`; 401 tanpa header, 403 viewer, 200 admin; audit `data/audit/access.jsonl` | `pytest -q tests/unit/test_serving_auth.py`; buka `/admin` | sebagian (operator belum; API langsung dev-only) | Kelompok 8 |
+| F-17 | Backup dan restore | `scripts/backup.py` (Postgres dump + Iceberg), `scripts/restore.py` (DB uji + Iceberg uji); 4 tabel terverifikasi | `python scripts/backup.py`; `python scripts/restore.py ...`; `backups/restore-report.json` | selesai (Garage bucket backup belum) | Kelompok 8 |
+| F-18 | Unit dan integration test | 500+ unit test; test auth, metrics, serving, ML, Silver, Gold; CI menjalankan lint + pytest + dbt build | `pytest -q tests/unit`; `ruff check .` | selesai untuk unit; integration Postgres terpisah | Kelompok 8 |
+| F-19 | Benchmark CSV dan grafik | `scripts/benchmark.py`; CSV `docs/benchmark-results.csv`; grafik `docs/screenshots/benchmark.png` | `python scripts/benchmark.py --runs 5` | selesai (5 sampel, bukan SLA) | Kelompok 8 |
+| F-20 | Laporan, ppt, demo | `docs/demo.md`, runbook deploy/alert/recovery, security, benchmark | baca `docs/demo.md` | sebagian (materi demo ada; PPT/laporan akhir belum) | Kelompok 8 |

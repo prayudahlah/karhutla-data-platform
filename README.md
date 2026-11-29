@@ -11,7 +11,7 @@ berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-da
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Grafana, Loki, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
 
 Detail ada di `docs/architecture.md`.
 
@@ -182,6 +182,24 @@ bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
 `/predictions/daily` mengembalikan 503 sampai model ML tersedia.
 Portal HTML disajikan di `/portal` bila `src/serving/portal/index.html` ada.
 Detail ada di `docs/serving.md`.
+
+## Operasional
+
+| Perintah | Fungsi |
+|---|---|
+| `task up-obs` | Prometheus, Alertmanager, dan Grafana provisioning |
+| `task backup` | Backup Postgres + Iceberg ke `backups/` |
+| `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji |
+| `task benchmark` | Benchmark API + Gold check, CSV dan grafik |
+
+Endpoint operasional:
+
+- Prometheus: <http://127.0.0.1:9090>
+- Alertmanager: <http://127.0.0.1:9093>
+- Grafana: lewat SSO di `https://grafana.127.0.0.1.nip.io:18443`
+- Audit log: `data/audit/access.jsonl`
+
+`AUTH_REQUIRED=false` dipakai untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan set `AUTH_REQUIRED=true`.
 
 ## Struktur
 

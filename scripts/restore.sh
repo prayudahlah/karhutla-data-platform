@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-# TODO: implement restore
-echo "restore: TODO"
+cd "$(dirname "$0")/.."
+exec python scripts/restore.py "$@"

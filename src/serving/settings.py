@@ -35,6 +35,13 @@ class Settings:
         default_factory=lambda: _env_path("GOLD_CATALOG_ROOT", "data/gold/_catalog")
     )
     auth_url: str = os.environ.get("AUTH_URL", "")
+    auth_required: bool = field(
+        default_factory=lambda: os.environ.get("AUTH_REQUIRED", "false").strip().lower()
+        in {"1", "true", "yes", "on"}
+    )
+    audit_log_path: Path = field(
+        default_factory=lambda: _env_path("AUDIT_LOG_PATH", "data/audit/access.jsonl")
+    )
     grafana_url: str = os.environ.get("GRAFANA_URL", "")
     metabase_url: str = os.environ.get("METABASE_URL", "")
     metabase_dashboard_url: str = os.environ.get("METABASE_DASHBOARD_URL", "")

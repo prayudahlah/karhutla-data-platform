@@ -10,7 +10,7 @@ diimplementasikan.
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Grafana, Loki, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
 
 Penyimpanan objek memakai **Garage** (S3-compatible), bucket `lakehouse`, bukan
 MinIO. Format analitik **Parquet zstd**, transformasi **dbt + DuckDB**, dan Gold
@@ -121,12 +121,21 @@ bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
 `/predictions/daily` mengembalikan 503 sampai ML tersedia. Detail dan panel
 dashboard ada di `docs/serving.md`.
 
+## Observability dan keamanan
+
+- API menyediakan `/metrics` (counter request + histogram latency).
+- Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
+- Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
+- Alertmanager aktif; Telegram memakai `scripts/render_alertmanager.py`.
+- Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.
+- Akses `/admin` dan `/predictions` dicatat ke `data/audit/access.jsonl`.
+
 ## Keputusan yang masih terbuka
 
 - Table format Gold: Iceberg canonical; Parquet staging; Postgres cache
   (ADR-002), snapshot 30 hari, katalog SQLite.
 - Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
   Metabase opsional.
-- Dashboard: HTML portal (bukan Metabase) menyusul; Metabase service opsional.
+- Dashboard: HTML portal sudah ada; Metabase service opsional.
 - ML: training, Feast, MLflow, dan inference same-day sudah berjalan; API/panel prediksi same-day aktif, model D-D+2 belum.
 - Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.

@@ -8,6 +8,7 @@ vars:
   BATCH_COMPOSE: docker compose -f compose/base.yml -f compose/vps-batch.yml
   CORE_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml
   PORTAL_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml -f compose/vps-portal.yml --profile sso
+  OBS_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml -f compose/vps-portal.yml -f compose/observability.yml --profile sso
   RPK: docker compose -f compose/base.yml -f compose/vps-stream.yml exec -T redpanda rpk -X brokers=redpanda:9092
 
 tasks:
@@ -200,6 +201,17 @@ tasks:
     deps: [sso-config]
     cmds:
       - '{{.PORTAL_COMPOSE}} up -d --build'
+
+  render-alertmanager:
+    desc: Render konfigurasi Alertmanager dari environment
+    cmds:
+      - 'python scripts/render_alertmanager.py'
+
+  up-obs:
+    desc: Nyalakan Prometheus, Alertmanager, dan Grafana dengan provisioning
+    deps: [render-alertmanager]
+    cmds:
+      - '{{.OBS_COMPOSE}} up -d prometheus alertmanager grafana'
 
   up-demo:
     desc: SSO plus Grafana, Metabase, dan Prefect kosong untuk demo
@@ -433,16 +445,16 @@ tasks:
       - 'bash scripts/seed.sh'
 
   benchmark:
-    desc: Jalankan benchmark
+    desc: Benchmark API dan Gold check
     cmds:
-      - 'bash scripts/benchmark.sh'
+      - 'python scripts/benchmark.py'
 
   backup:
-    desc: Backup
+    desc: Backup Postgres dan Iceberg
     cmds:
-      - 'bash scripts/backup.sh'
+      - 'python scripts/backup.py'
 
   restore:
-    desc: Restore
+    desc: Restore Postgres/Iceberg dari backup
     cmds:
-      - 'bash scripts/restore.sh'
+      - 'python scripts/restore.py'

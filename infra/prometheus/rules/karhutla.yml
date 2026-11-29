@@ -1,0 +1,37 @@
+groups:
+  - name: karhutla
+    rules:
+      - alert: KarhutlaProducerDown
+        expr: up{job="firms-producer"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: producer
+        annotations:
+          summary: "Producer FIRMS tidak aktif"
+          description: "Prometheus tidak bisa scrape producer selama 2 menit."
+
+      - alert: KarhutlaConsumerLagOrFreshnessHigh
+        expr: firms_consumer_lag > 5000 or max(firms_freshness_seconds) > 10800
+        for: 10m
+        labels:
+          severity: warning
+          service: consumer
+        annotations:
+          summary: "Lag consumer atau freshness stream tinggi"
+          description: "Lag > 5000 atau umur data terbaru > 3 jam selama 10 menit."
+
+      - alert: KarhutlaApiErrorRateHigh
+        expr: |
+          (
+            sum(rate(api_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(api_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+        annotations:
+          summary: "Error rate API di atas 5 persen"
+          description: "Rasio respons 5xx melewati 5 persen selama 5 menit."
