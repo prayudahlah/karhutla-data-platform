@@ -73,6 +73,7 @@ class GoldStore:
                 ("province_daily", "gold_province_daily"),
                 ("burn_scar_monthly", "gold_burn_scar_monthly"),
                 ("cell_daily", "gold_cell_daily"),
+                ("risk_prediction_daily", "gold_risk_prediction_daily"),
             ):
                 con.execute(
                     f"CREATE OR REPLACE VIEW {table} AS "
@@ -85,7 +86,12 @@ class GoldStore:
 
     def _connect_parquet(self) -> duckdb.DuckDBPyConnection:
         con = duckdb.connect()
-        for table in ("province_daily", "burn_scar_monthly", "cell_daily"):
+        for table in (
+            "province_daily",
+            "burn_scar_monthly",
+            "cell_daily",
+            "risk_prediction_daily",
+        ):
             folder = self.root / table
             if not folder.is_dir() or not any(folder.rglob("*.parquet")):
                 raise GoldUnavailable(
