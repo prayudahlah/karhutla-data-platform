@@ -126,7 +126,7 @@ dashboard ada di `docs/serving.md`.
 - API menyediakan `/metrics` (counter request + histogram latency).
 - Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
 - Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
-- Alertmanager aktif; Telegram memakai `scripts/render_alertmanager.py`.
+- Alertmanager aktif; Telegram aktif memakai `scripts/render_alertmanager.py`.
 - Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.
 - Akses `/admin` dan `/predictions` dicatat ke `data/audit/access.jsonl`.
 
