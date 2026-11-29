@@ -397,6 +397,7 @@ def prepare_dataset(
     require_complete: bool = True,
     include_history: bool = False,
     region_grouping: bool = False,
+    extra_manifest: Mapping[str, Any] | None = None,
 ) -> PreparedDataset:
     """Siapkan fitur, target biner, dan split temporal dari tabel Gold."""
     frame = cells.copy().reset_index(drop=True)
@@ -446,6 +447,7 @@ def prepare_dataset(
         label_frame=frame,
         rows_total=rows_total,
         min_train_rows=min_train_rows,
+        extra_manifest=extra_manifest,
     )
 
 
@@ -474,9 +476,20 @@ def prepare_from_settings(
         )
     if feature_source != "gold":
         raise DatasetError(f"feature_source tidak dikenal: {feature_source}")
+    if not require_complete:
+        raise DatasetError(
+            "require_complete=False hanya untuk audit; gunakan "
+            "load_labeled_cell_day(..., require_complete=False) secara langsung"
+        )
+    from ml.labeled_dataset import (
+        label_rule_version,
+        labeled_label_fingerprint,
+        load_labeled_cell_day,
+    )
+
     if provinces is None and DEFAULT_PROVINCES_CSV.is_file():
         provinces = load_provinces(DEFAULT_PROVINCES_CSV)
-    cells = load_cell_day(settings.gold_cell_root, require_complete=require_complete)
+    cells = load_labeled_cell_day(settings.gold_labeled_root, require_complete=True)
     context = load_context(settings) if include_context else None
     return prepare_dataset(
         cells,
@@ -487,9 +500,28 @@ def prepare_from_settings(
         purge_days=settings.purge_days,
         include_context=include_context,
         min_train_rows=settings.min_train_rows if min_train_rows is None else min_train_rows,
-        require_complete=require_complete,
+        require_complete=True,
         include_history=include_history,
         region_grouping=region_grouping,
+        extra_manifest={
+            "source_label_fingerprint": cells.attrs.get(
+                "source_label_fingerprint", labeled_label_fingerprint(cells)
+            ),
+            "training_label_fingerprint": cells.attrs.get(
+                "training_label_fingerprint", labeled_label_fingerprint(cells)
+            ),
+            "label_fingerprint": cells.attrs.get(
+                "training_label_fingerprint", labeled_label_fingerprint(cells)
+            ),
+            "label_rule_version": label_rule_version(cells),
+            "rows_total": int(cells.attrs.get("rows_total", len(cells))),
+            "rows_complete": int(cells.attrs.get("rows_complete", len(cells))),
+            "rows_excluded_incomplete": int(
+                cells.attrs.get("rows_excluded_incomplete", 0)
+            ),
+            "rows_positive": int(cells.attrs.get("rows_positive", 0)),
+            "rows_negative": int(cells.attrs.get("rows_negative", 0)),
+        },
     )
 
 
@@ -507,8 +539,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Siapkan dataset ML dari Gold sel-hari")
     parser.add_argument(
         "--gold-cell-root",
-        default=str(settings.gold_cell_root),
-        help="akar parquet Gold hotspot_cell_day (default: ML_GOLD_CELL_ROOT)",
+        default=str(settings.gold_labeled_root),
+        help="akar parquet Gold labeled (default: ML_GOLD_LABELED_ROOT)",
     )
     parser.add_argument(
         "--out",
@@ -538,7 +570,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     settings = replace(
         settings,
-        gold_cell_root=Path(args.gold_cell_root),
+        gold_labeled_root=Path(args.gold_cell_root),
         test_days=args.test_days,
         valid_days=args.valid_days,
         purge_days=args.purge_days,

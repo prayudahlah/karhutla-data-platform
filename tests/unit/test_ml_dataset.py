@@ -23,10 +23,31 @@ from ml.dataset import (  # noqa: E402
     save_manifest,
     split_dates,
 )
+from ml.labeled_dataset import (  # noqa: E402
+    EXPECTED_LABEL_RULE_VERSION,
+    labeled_cell_fingerprint,
+)
 from ml.province import load_provinces  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PROVINCES_CSV = REPO_ROOT / "resources" / "indonesia_provinces.csv"
+
+
+def _labeled(frame: pd.DataFrame) -> pd.DataFrame:
+    result = frame.copy()
+    status = result["label"].map({1: "positive", 0: "negative"}).astype("string")
+    status = status.mask(~result["label_complete"].astype(bool), "incomplete")
+    result["label_status"] = status
+    result["label_reason"] = status.map(
+        {
+            "positive": "primary_strong",
+            "negative": "candidate_no_scar_match",
+            "incomplete": "source_missing",
+        }
+    ).astype("string")
+    result["label_rule_version"] = EXPECTED_LABEL_RULE_VERSION
+    result["fingerprint"] = labeled_cell_fingerprint(result)
+    return result
 
 
 def _provinces():
@@ -224,7 +245,7 @@ def test_load_cell_day_rejects_missing_columns(cell_factory, tmp_path: Path) -> 
 
 
 def test_dataset_cli_writes_manifest(cell_factory, tmp_path: Path) -> None:
-    frame = cell_factory(days=8, cells=2)
+    frame = _labeled(cell_factory(days=8, cells=2))
     dataset_root = tmp_path / "gold" / "hotspot_cell_day"
     dataset_root.mkdir(parents=True)
     pq.write_table(

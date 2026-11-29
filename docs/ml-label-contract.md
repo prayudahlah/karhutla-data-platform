@@ -340,7 +340,11 @@ Rekomendasi:
   jangan membebani tabel label utama.
 
 Keunikan saat ini: `hotspot_scar_label` 483.584 baris, unik per `event_id`;
-`mcd64a1_burn_scar` 59.454 baris, unik per tile/pixel/date.
+`mcd64a1_burn_scar` 59.466 baris, unik per tile/pixel/date.
+
+Gold labeled tersedia sebagai external parquet di
+`data/gold/published/hotspot_cell_day_labeled`; old Gold tetap berada di
+`data/gold/published/hotspot_cell_day` dan tidak ditimpa.
 
 ## 7. Kontrak Gold cell-day
 
@@ -369,34 +373,39 @@ Aturan konsistensi:
 
 ## 8. Fingerprint dan label rule version
 
-Status: **APPROVED konsep; PROPOSED field/nilai.**
+Status: **APPROVED dan diimplementasikan pada Gate 2.**
 
 ### 8.1 Fingerprint v2
 
-Usulan field core:
+Field final:
 
 - `cell_id`
 - `date`
 - `label`
 - `label_status`
 - `label_complete`
+- `label_reason`
 
 Aturan:
 
 - Urutkan berdasarkan `cell_id`, lalu `date`.
-- Representasi NULL konsisten (misalnya token `<NULL>`), bukan string kosong
-  yang ambigu.
+- Representasi NULL konsisten, token `<NULL>`, bukan string kosong yang ambigu.
 - Jangan masukkan `generated_at`, timestamp eksekusi, atau metadata runtime.
-- Hash SHA-256 dari serialisasi deterministik.
-- Berubah jika label/status/complete berubah.
+- Hash SHA-256 dari serialisasi deterministik; delimiter `|`; UTF-8.
+- Berubah jika salah satu dari enam field berubah.
 
-Metadata audit seperti candidate counts dan `audit_tier_max` **tidak masuk
-fingerprint core**; bila diperlukan, buat `audit_fingerprint` terpisah. Ini
-mencegah fingerprint target berubah hanya karena audit metadata berubah.
+Gold labeled menyimpan fingerprint per baris. Manifest memisahkan:
+
+- `source_label_fingerprint` — hash per-row fingerprint seluruh 34.460 baris;
+- `training_label_fingerprint` — hash per-row fingerprint 16.277 baris complete;
+- `label_fingerprint` — alias kompatibilitas untuk training fingerprint.
+
+Metadata audit seperti candidate counts dan `audit_tier_max` **tidak masuk**
+fingerprint core.
 
 ### 8.2 Label rule version
 
-Usulan nilai: `temporal-label-v1` — **PROPOSED, belum final.**
+Nilai final: `phase01-temporal-label-v1`.
 
 Komponen yang dicakup:
 
@@ -415,7 +424,7 @@ dataset dan metadata run, bukan di setiap baris Gold.
 
 ## 9. ML loader contract
 
-Status: **APPROVED untuk perilaku; implementasi Batch 4.**
+Status: **APPROVED dan diimplementasikan pada Gate 2.**
 
 | Status | `label` | Training/evaluation |
 |---|---|---|
@@ -423,12 +432,28 @@ Status: **APPROVED untuk perilaku; implementasi Batch 4.**
 | negative | 0 | diterima |
 | incomplete | NULL | tidak boleh masuk; bukan 0 |
 
-Aturan:
+Sumber default jalur Gold:
 
+- `gold_labeled_root`
+- environment `ML_GOLD_LABELED_ROOT`
+- default `data/gold/published/hotspot_cell_day_labeled`
+
+Implementasi:
+
+- `src/ml/labeled_dataset.py::load_labeled_cell_day` adalah strict loader.
+- Legacy `ml.dataset.load_cell_day` tetap dipakai Feast/feature publishing.
+- `feature_source='gold'` memakai Gold labeled.
+- `feature_source='feast'` tidak berubah.
+- Tidak ada fallback otomatis ke old Gold.
+- `label_status` wajib ada dan hanya `positive`, `negative`, `incomplete`.
+- Incomplete hanya valid dengan `label NULL` + `label_complete FALSE`.
+- Complete hanya valid dengan label 0/1.
 - `require_complete=True` membuang incomplete sebelum target dibuat.
+- `require_complete=False` mempertahankan nullable untuk audit; bukan untuk
+  training.
 - Target training selalu 0/1; tidak boleh NULL.
-- `require_complete=False` hanya untuk audit; tidak boleh diam-diam
-  mengembalikan NULL ke proses training. Perilaku harus eksplisit dan diuji.
+- `label_rule_version` disimpan terpisah dalam manifest.
+- Fingerprint manifest memakai enam field Gold labeled.
 - Jangan mengubah fitur, preprocessing, split, atau model.
 
 ## 10. Keputusan yang masih terbuka
@@ -439,7 +464,7 @@ Aturan:
 | Sumber data status piksel unburned/missing/water | PENDING EVIDENCE / BLOCKER |
 | Nama final field candidate/lineage/fingerprint | PROPOSED |
 | Urutan tie-break final | PROPOSED |
-| Nilai `label_rule_version` | PROPOSED |
-| Apakah `label_complete` dipertahankan | PROPOSED (disarankan ya) |
+| Nilai `label_rule_version` | APPROVED: `phase01-temporal-label-v1` |
+| Apakah `label_complete` dipertahankan | APPROVED: ya |
 | Apakah tabel kandidat alternatif diperlukan | PROPOSED |
 | October 2026 | BLOCKED (tidak tersedia per 21 Nov 2026) |

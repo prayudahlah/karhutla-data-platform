@@ -15,6 +15,10 @@ import pyarrow as pa  # noqa: E402
 import pyarrow.parquet as pq  # noqa: E402
 
 from ml.config import MLSettings  # noqa: E402
+from ml.labeled_dataset import (  # noqa: E402
+    EXPECTED_LABEL_RULE_VERSION,
+    labeled_cell_fingerprint,
+)
 from ml.lgbm import (  # noqa: E402
     build_lgbm,
     fit_lgbm,
@@ -100,11 +104,28 @@ def test_tune_lgbm_returns_params_and_results() -> None:
     assert 0.0 <= results[0]["pr_auc"] <= 1.0
 
 
+def _labeled(frame: pd.DataFrame) -> pd.DataFrame:
+    result = frame.copy()
+    status = result["label"].map({1: "positive", 0: "negative"}).astype("string")
+    status = status.mask(~result["label_complete"].astype(bool), "incomplete")
+    result["label_status"] = status
+    result["label_reason"] = status.map(
+        {
+            "positive": "primary_strong",
+            "negative": "candidate_no_scar_match",
+            "incomplete": "source_missing",
+        }
+    ).astype("string")
+    result["label_rule_version"] = EXPECTED_LABEL_RULE_VERSION
+    result["fingerprint"] = labeled_cell_fingerprint(result)
+    return result
+
+
 def _write_dataset(frame: pd.DataFrame, root: Path) -> Path:
     dataset_root = root / "gold" / "hotspot_cell_day"
     dataset_root.mkdir(parents=True, exist_ok=True)
     pq.write_table(
-        pa.Table.from_pandas(frame, preserve_index=False),
+        pa.Table.from_pandas(_labeled(frame), preserve_index=False),
         dataset_root / "part-0.parquet",
     )
     return dataset_root
@@ -113,7 +134,7 @@ def _write_dataset(frame: pd.DataFrame, root: Path) -> Path:
 def test_run_lgbm_training_end_to_end(cell_factory, tmp_path: Path) -> None:
     dataset_root = _write_dataset(cell_factory(days=8, cells=2), tmp_path)
     settings = MLSettings(
-        gold_cell_root=dataset_root,
+        gold_labeled_root=dataset_root,
         gold_root=tmp_path / "gold",
         test_days=2,
         valid_days=2,

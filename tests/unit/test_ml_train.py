@@ -20,6 +20,10 @@ import yaml  # noqa: E402
 
 from ml.config import MLSettings  # noqa: E402
 from ml.dataset import prepare_dataset  # noqa: E402
+from ml.labeled_dataset import (  # noqa: E402
+    EXPECTED_LABEL_RULE_VERSION,
+    labeled_cell_fingerprint,
+)
 from ml.regions import LOCATION_FEATURES, region_of  # noqa: E402
 from ml.train import (  # noqa: E402
     TrainingError,
@@ -163,11 +167,28 @@ def _write_registry(path: Path, *, looks: int = 0) -> Path:
     return path
 
 
+def _labeled(frame: pd.DataFrame) -> pd.DataFrame:
+    result = frame.copy()
+    status = result["label"].map({1: "positive", 0: "negative"}).astype("string")
+    status = status.mask(~result["label_complete"].astype(bool), "incomplete")
+    result["label_status"] = status
+    result["label_reason"] = status.map(
+        {
+            "positive": "primary_strong",
+            "negative": "candidate_no_scar_match",
+            "incomplete": "source_missing",
+        }
+    ).astype("string")
+    result["label_rule_version"] = EXPECTED_LABEL_RULE_VERSION
+    result["fingerprint"] = labeled_cell_fingerprint(result)
+    return result
+
+
 def _write_dataset(frame: pd.DataFrame, root: Path) -> Path:
     dataset_root = root / "gold" / "hotspot_cell_day"
     dataset_root.mkdir(parents=True, exist_ok=True)
     pq.write_table(
-        pa.Table.from_pandas(frame, preserve_index=False),
+        pa.Table.from_pandas(_labeled(frame), preserve_index=False),
         dataset_root / "part-0.parquet",
     )
     return dataset_root
@@ -175,7 +196,7 @@ def _write_dataset(frame: pd.DataFrame, root: Path) -> Path:
 
 def _settings(dataset_root: Path, gold_root: Path) -> MLSettings:
     return MLSettings(
-        gold_cell_root=dataset_root,
+        gold_labeled_root=dataset_root,
         gold_root=gold_root,
         test_days=2,
         valid_days=2,

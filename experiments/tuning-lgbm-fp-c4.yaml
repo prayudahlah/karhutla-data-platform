@@ -1,0 +1,93 @@
+# C4 - monotonic constraints di atas kapasitas C1.
+id: lgbm-fp-c4
+model: lgbm
+baseline_run: data/gold/models/temporal/20261122T072446Z
+baseline_model: data/gold/models/temporal/20261122T072446Z/lgbm-temporal-29
+dataset: data/gold/models/temporal/20261122T072446Z/dataset/dataset.joblib
+output: data/gold/models/tuning/lgbm-fp/C4
+feature_source: baseline_metrics
+test_policy: none
+
+params:
+  objective: binary
+  metric: average_precision
+  boosting_type: gbdt
+
+  learning_rate: 0.03
+  n_estimators: 2000
+
+  num_leaves: 15
+  min_child_samples: 100
+  min_child_weight: 1.0
+  max_depth: 5
+
+  feature_fraction: 0.6
+  bagging_fraction: 0.8
+  bagging_freq: 1
+
+  lambda_l1: 0.0
+  lambda_l2: 10.0
+  path_smooth: 5.0
+
+  cat_smooth: 20.0
+  cat_l2: 20.0
+  min_data_per_group: 100
+  max_cat_threshold: 32
+
+  extra_trees: false
+  scale_pos_weight: 1.0
+
+  # Urutan: frp_max, frp_mean, frp_p95, brightness_mean, brightness_diff_max,
+  # confidence_max, confidence_mean, scan_max, hour_of_max_frp, n_hotspot,
+  # n_satellite, viirs_share, center_lat, center_lon, province,
+  # province_distance_km, doy_cos, hour_sin_mean, hour_cos_mean, temp_max,
+  # temp_mean, rh_mean, precip_sum, wind_max, soil_moisture_mean, et0_sum,
+  # pm25_max, co_mean, aod_mean.
+  monotone_constraints:
+    - 1   # frp_max
+    - 0   # frp_mean
+    - 0   # frp_p95
+    - 0   # brightness_mean
+    - 0   # brightness_diff_max
+    - 1   # confidence_max
+    - 0   # confidence_mean
+    - 0   # scan_max
+    - 0   # hour_of_max_frp
+    - 1   # n_hotspot
+    - 0   # n_satellite
+    - 0   # viirs_share
+    - 0   # center_lat
+    - 0   # center_lon
+    - 0   # province
+    - 0   # province_distance_km
+    - 0   # doy_cos
+    - 0   # hour_sin_mean
+    - 0   # hour_cos_mean
+    - 0   # temp_max
+    - 0   # temp_mean
+    - 0   # rh_mean
+    - -1  # precip_sum
+    - 0   # wind_max
+    - -1  # soil_moisture_mean
+    - 0   # et0_sum
+    - 0   # pm25_max
+    - 0   # co_mean
+    - 0   # aod_mean
+  monotone_constraints_method: advanced
+
+  random_state: 42
+  deterministic: true
+  force_col_wise: true
+  n_jobs: 4
+  min_split_gain: 0.0
+  subsample_for_bin: 200000
+  verbose: -1
+
+early_stopping_rounds: 50
+selection:
+  policy: top_k
+  k: 50
+  capacity_per_day: 50
+  precision_target: 0.70
+  recall_target: 0.60
+  tie_break: proba_desc_then_cell_id_asc

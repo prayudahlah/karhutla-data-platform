@@ -70,7 +70,10 @@ def fit_lgbm(
     valid_target: pd.Series,
     *,
     categorical_columns: Sequence[str] = ("province",),
+    early_stopping_rounds: int = EARLY_STOPPING_ROUNDS,
 ) -> LGBMClassifier:
+    if early_stopping_rounds < 1:
+        raise LgbmError("early_stopping_rounds harus >= 1")
     model.fit(
         prepare_categorical(train_features, categorical_columns),
         train_target,
@@ -81,7 +84,7 @@ def fit_lgbm(
             )
         ],
         callbacks=[
-            early_stopping(EARLY_STOPPING_ROUNDS, verbose=False),
+            early_stopping(early_stopping_rounds, verbose=False),
             log_evaluation(0),
         ],
     )

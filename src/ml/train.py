@@ -1333,7 +1333,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="konfigurasi beku yang harus dicocokkan",
     )
-    parser.add_argument("--gold-cell-root", default=str(settings.gold_cell_root))
+    parser.add_argument("--gold-cell-root", default=str(settings.gold_labeled_root))
     parser.add_argument("--test-days", type=int, default=settings.test_days)
     parser.add_argument("--valid-days", type=int, default=settings.valid_days)
     parser.add_argument("--purge-days", type=int, default=settings.purge_days)
@@ -1342,7 +1342,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     configured = replace(
         settings,
-        gold_cell_root=Path(args.gold_cell_root),
+        gold_labeled_root=Path(args.gold_cell_root),
         test_days=args.test_days,
         valid_days=args.valid_days,
         purge_days=args.purge_days,

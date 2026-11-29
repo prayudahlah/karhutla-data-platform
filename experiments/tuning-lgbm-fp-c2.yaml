@@ -1,0 +1,55 @@
+# C2 - regularisasi kuat: model jauh lebih sederhana, risiko underfit.
+id: lgbm-fp-c2
+model: lgbm
+baseline_run: data/gold/models/temporal/20261122T072446Z
+baseline_model: data/gold/models/temporal/20261122T072446Z/lgbm-temporal-29
+dataset: data/gold/models/temporal/20261122T072446Z/dataset/dataset.joblib
+output: data/gold/models/tuning/lgbm-fp/C2
+feature_source: baseline_metrics
+test_policy: none
+
+params:
+  objective: binary
+  metric: average_precision
+  boosting_type: gbdt
+
+  learning_rate: 0.03
+  n_estimators: 3000
+
+  num_leaves: 7
+  min_child_samples: 200
+  min_child_weight: 5.0
+  max_depth: 4
+
+  feature_fraction: 0.5
+  bagging_fraction: 0.7
+  bagging_freq: 1
+
+  lambda_l1: 0.1
+  lambda_l2: 20.0
+  path_smooth: 10.0
+
+  cat_smooth: 50.0
+  cat_l2: 50.0
+  min_data_per_group: 200
+  max_cat_threshold: 32
+
+  extra_trees: false
+  scale_pos_weight: 1.0
+
+  random_state: 42
+  deterministic: true
+  force_col_wise: true
+  n_jobs: 4
+  min_split_gain: 0.0
+  subsample_for_bin: 200000
+  verbose: -1
+
+early_stopping_rounds: 50
+selection:
+  policy: top_k
+  k: 50
+  capacity_per_day: 50
+  precision_target: 0.70
+  recall_target: 0.60
+  tie_break: proba_desc_then_cell_id_asc

@@ -1,4 +1,4 @@
-families:
+﻿families:
   lr-baseline:
     test_window:
     - '2026-09-19'
@@ -132,6 +132,17 @@ families:
     sealed: false
     vif: false
     note: pembanding LightGBM; jendela test sama dan sudah seen untuk LR
+  lgbm-fp-tuning:
+    test_window: []
+    test_looks: 0
+    sealed: false
+    note: Tuning hyperparameter LGBM untuk menekan FP; baseline lgbm-baseline tidak diubah
+  c0-spatial-density:
+    config_file: experiments/c0-spatial-density.yaml
+    test_window: []
+    test_looks: 0
+    sealed: false
+    note: Eksperimen fitur neighbor density di atas C0; baseline tidak diubah
 runs:
 - id: lr-2026-09-vif-plain
   freeze_id: null
@@ -529,6 +540,239 @@ runs:
   test_status: evaluated
   test_reason: perbandingan pengembangan sekunder 39 fitur
   output: data\gold\models\lgbm-t3all
+- id: lgbm-fp-c1-2026-11-24T00:48:48Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 15
+    min_child_samples: 100
+    min_child_weight: 1.0
+    feature_fraction: 0.6
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l1: 0.0
+    lambda_l2: 10.0
+    path_smooth: 5.0
+    cat_smooth: 20.0
+    cat_l2: 20.0
+    min_data_per_group: 100
+    max_cat_threshold: 32
+    max_depth: 5
+    learning_rate: 0.03
+  best_iteration: 865
+  threshold: 0.4843571354246866
+  valid_pr_auc: 0.7563894204666565
+  valid_top50_precision: 0.944
+  valid_top50_recall: 0.2371859296482412
+  valid_top50_fp_per_day: 2.8
+  valid_precision_at_recall_06: 0.7158273381294964
+  test_status: not_evaluated
+  status: fail_relative
+  note: Regularisasi C1 tidak mengalahkan baseline Top-50; FP/hari naik 2,4 -> 2,8 dan P@R0,6 tetap.
+  output: data\gold\models\tuning\lgbm-fp\C1
+- id: lgbm-fp-c3-2026-11-24T01:11:07Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 31
+    min_child_samples: 100
+    min_child_weight: 1.0
+    feature_fraction: 0.7
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l1: 0.0
+    lambda_l2: 5.0
+    path_smooth: 2.0
+    cat_smooth: 20.0
+    cat_l2: 20.0
+    min_data_per_group: 100
+    max_cat_threshold: 32
+    max_depth: 7
+    learning_rate: 0.03
+  best_iteration: 397
+  threshold: 0.3774809090193114
+  valid_pr_auc: 0.7558456418272429
+  valid_top50_precision: 0.94
+  valid_top50_recall: 0.23618090452261306
+  valid_top50_fp_per_day: 3.0
+  valid_precision_at_recall_06: 0.7031802120141343
+  test_status: not_evaluated
+  status: fail_relative
+  note: C3 kapasitas menengah lebih buruk dari baseline; P@50 turun, FP/hari naik, P@R0,6 turun.
+  output: data\gold\models\tuning\lgbm-fp\C3
+- id: lgbm-fp-c2-2026-11-24T01:15:55Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 7
+    min_child_samples: 200
+    min_child_weight: 5.0
+    feature_fraction: 0.5
+    bagging_fraction: 0.7
+    bagging_freq: 1
+    lambda_l1: 0.1
+    lambda_l2: 20.0
+    path_smooth: 10.0
+    cat_smooth: 50.0
+    cat_l2: 50.0
+    min_data_per_group: 200
+    max_cat_threshold: 32
+    max_depth: 4
+    learning_rate: 0.03
+  best_iteration: 478
+  threshold: 0.3540201664696034
+  valid_pr_auc: 0.7317587046940356
+  valid_top50_precision: 0.896
+  valid_top50_recall: 0.22512562814070353
+  valid_top50_fp_per_day: 5.2
+  valid_precision_at_recall_06: 0.6893764434180139
+  test_status: not_evaluated
+  status: fail_relative
+  note: C2 regularisasi kuat underfit; P@50 turun tajam, FP/hari naik, PR-AUC turun.
+  output: data\gold\models\tuning\lgbm-fp\C2
+- id: lgbm-fp-c4-2026-11-24T01:33:03Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 15
+    min_child_samples: 100
+    min_child_weight: 1.0
+    feature_fraction: 0.6
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l1: 0.0
+    lambda_l2: 10.0
+    path_smooth: 5.0
+    cat_smooth: 20.0
+    cat_l2: 20.0
+    min_data_per_group: 100
+    max_cat_threshold: 32
+    max_depth: 5
+    learning_rate: 0.03
+  monotone_constraints:
+    - 1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - -1
+    - 0
+    - -1
+    - 0
+    - 0
+    - 0
+    - 0
+  best_iteration: 817
+  threshold: 0.4882767706767019
+  valid_pr_auc: 0.7569824826004963
+  valid_top50_precision: 0.936
+  valid_top50_recall: 0.23517587939698492
+  valid_top50_fp_per_day: 3.2
+  valid_precision_at_recall_06: 0.7107142857142857
+  test_status: not_evaluated
+  status: fail_relative
+  note: Monotonic constraints terpasang dan tervalidasi, tetapi tidak mengalahkan baseline; P@50 turun, FP/hari naik.
+  output: data\gold\models\tuning\lgbm-fp\C4
+- id: lgbm-fp-c5-2026-11-24T01:48:48Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 15
+    min_child_samples: 100
+    min_child_weight: 1.0
+    feature_fraction: 0.6
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l1: 0.0
+    lambda_l2: 10.0
+    path_smooth: 5.0
+    cat_smooth: 20.0
+    cat_l2: 20.0
+    min_data_per_group: 100
+    max_cat_threshold: 32
+    max_depth: 5
+  learning_rate: 0.02
+  n_estimators: 4000
+  early_stopping_rounds: 100
+  best_iteration: 1019
+  threshold: 0.39294756346431375
+  valid_pr_auc: 0.7562335782800051
+  valid_top50_precision: 0.928
+  valid_top50_recall: 0.23316582914572864
+  valid_top50_fp_per_day: 3.6
+  valid_precision_at_recall_06: 0.7098692033293698
+  test_status: not_evaluated
+  status: fail_relative
+  note: Learning rate lebih rendah tidak membantu; P@50 turun, FP/hari naik, P@R0,6 turun.
+  output: data\gold\models\tuning\lgbm-fp\C5
+- id: lgbm-fp-c7-seeds-2026-11-24T02:22:02Z
+  model: lgbm
+  features: t3
+  params:
+    num_leaves: 31
+    min_child_samples: 100
+    min_child_weight: 1.0
+    feature_fraction: 0.5
+    bagging_fraction: 0.6
+    bagging_freq: 1
+    lambda_l1: 0.0
+    lambda_l2: 10.0
+    path_smooth: 5.0
+    cat_smooth: 20.0
+    cat_l2: 20.0
+    min_data_per_group: 100
+    max_cat_threshold: 32
+    max_depth: 7
+    learning_rate: 0.03
+    extra_trees: true
+  n_estimators: 3000
+  early_stopping_rounds: 75
+  seeds: [42, 43, 44]
+  best_iteration: [1484, 865, 1007]
+  valid_top50_precision_mean: 0.928
+  valid_top50_precision_sd: 0.008
+  valid_top50_fp_per_day_mean: 3.6
+  valid_precision_at_recall_06_mean: 0.6876
+  valid_pr_auc_mean: 0.7306
+  test_status: not_evaluated
+  status: fail_relative
+  note: Extra trees/randomness tidak menstabilkan atau menaikkan performa; P@50 mean 0,928 dan FP/hari 3,6.
+  output: data\gold\models\tuning\lgbm-fp\C7
+- id: c0-spatial-density-2026-11-24T05:33:39Z
+  model: lgbm
+  features: t3+neighbor
+  new_features: [neigh3_hotspot_sum, neigh3_frp_max, neigh3_hotspot_ratio, neigh5_hotspot_sum, neigh5_frp_max, neigh5_hotspot_ratio]
+  best_iteration: 88
+  valid_top50_precision: 0.956
+  valid_top50_recall: 0.24020100502512562
+  valid_top50_fp_per_day: 2.2
+  valid_precision_at_recall_06: 0.7115613825983313
+  valid_pr_auc: 0.7515058562699335
+  test_status: not_evaluated
+  status: fail_relative
+  note: Top-50 membaik tipis, tetapi P@R0,6 dan PR-AUC turun; belum mengalahkan C0.
+  output: data\gold\models\experiments\c0-spatial-density
+  config_file: experiments/c0-spatial-density.yaml
+  config_hash: 007aa3dbc96535b43fc38ae084f937ad283a52f77dc55135dd6a305429f0517c
+  frozen_at: 2026-11-24
+  freeze_manifest: data\gold\models\experiments\c0-spatial-density\freeze_manifest.json
 decisions:
 - id: lr-c1-over-c10
   date: '2026-11-16'
@@ -623,3 +867,107 @@ decisions:
   note: 39 fitur tidak lebih baik dari 29 fitur; seleksi VIF tidak merugikan LightGBM.
     Dilaporkan sebagai sekunder.
   artifact: data/gold/models/lgbm-t3all/comparison.json
+- id: lgbm-fp-c1-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.944
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 2.8
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.7158273381294964
+  note: >-
+    Regularisasi C1 tidak menaikkan precision@50 maupun precision pada recall 0,6;
+    FP/hari naik dari 2,4 menjadi 2,8. Baseline tetap.
+  artifact: data/gold/models/tuning/lgbm-fp/C1/metrics.json
+- id: lgbm-fp-c3-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.94
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 3.0
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.7031802120141343
+  note: >-
+    Kapasitas menengah C3 juga tidak mengalahkan baseline; P@50 dan P@R0,6 turun,
+    FP/hari naik. Tuning hyperparameter belum menunjukkan perbaikan.
+  artifact: data/gold/models/tuning/lgbm-fp/C3/metrics.json
+- id: lgbm-fp-c2-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.896
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 5.2
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.6893764434180139
+  note: >-
+    Regularisasi kuat C2 underfit: P@50 turun 0,056, FP/hari naik 2,8, P@R0,6
+    turun 0,026, dan PR-AUC turun di bawah guardrail. Baseline tetap.
+  artifact: data/gold/models/tuning/lgbm-fp/C2/metrics.json
+- id: lgbm-fp-c4-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.936
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 3.2
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.7107142857142857
+  note: >-
+    Monotonic constraints berhasil diterapkan dan lolos uji arah, tetapi tidak
+    menaikkan P@50/P@R0,6 dan FP/hari naik. Baseline tetap.
+  artifact: data/gold/models/tuning/lgbm-fp/C4/metrics.json
+- id: lgbm-fp-c5-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.928
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 3.6
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.7098692033293698
+  note: >-
+    Learning rate 0,02 + early stopping 100 tidak menstabilkan ranking; P@50
+    turun 0,024 dan FP/hari naik 1,2. Baseline tetap.
+  artifact: data/gold/models/tuning/lgbm-fp/C5/metrics.json
+
+- id: lgbm-fp-c7-rejected
+  date: '2026-11-24'
+  experiment: lgbm-fp-tuning
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision_mean: 0.928
+  candidate_top50_precision_sd: 0.008
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day_mean: 3.6
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate_mean: 0.6876
+  pr_auc_baseline: 0.7640590871063904
+  pr_auc_candidate_mean: 0.7306
+  note: >-
+    Extra trees/randomness tidak menaikkan P@50 atau P@R0,6; performa mean lebih
+    buruk dan variance seed tidak cukup kecil untuk klaim stabilitas.
+  artifact: data/gold/models/tuning/lgbm-fp/C7/seed_summary.json
+- id: c0-spatial-density-rejected
+  date: '2026-11-24'
+  experiment: c0-spatial-density
+  result: rejected
+  baseline_top50_precision: 0.952
+  candidate_top50_precision: 0.956
+  baseline_fp_per_day: 2.4
+  candidate_fp_per_day: 2.2
+  precision_at_recall_06_baseline: 0.7158273381294964
+  precision_at_recall_06_candidate: 0.7115613825983313
+  pr_auc_baseline: 0.7640590871063904
+  pr_auc_candidate: 0.7515058562699335
+  note: >-
+    Neighbor density menaikkan Top-50 precision 0,004 dan menurunkan FP/hari 0,2,
+    tetapi P@R0,6 dan PR-AUC turun. Bukan pengganti C0.
+  artifact: data/gold/models/experiments/c0-spatial-density/metrics.json

@@ -1,0 +1,101 @@
+id: c0-spatial-density-v1
+experiment: c0-spatial-density
+status: rejected
+model: lgbm
+baseline_id: lgbm-2026-09-vif-protected
+baseline_run: 20261122T072446Z
+baseline_model: data/gold/models/temporal/20261122T072446Z/lgbm-temporal-29
+script: scripts/c0_spatial_experiment.py
+frozen_at: '2026-11-24T05:34:05.166623+00:00'
+feature_group: t3+neighbor
+features:
+  baseline_count: 29
+  neighbor:
+  - neigh3_hotspot_sum
+  - neigh3_frp_max
+  - neigh3_hotspot_ratio
+  - neigh5_hotspot_sum
+  - neigh5_frp_max
+  - neigh5_hotspot_ratio
+  total: 35
+neighbor_rule:
+  window:
+  - 3x3
+  - 5x5
+  same_day: true
+  exclude_self: true
+  aggregation: sum(n_hotspot), max(frp_max), ratio to own n_hotspot
+params:
+  objective: binary
+  metric: average_precision
+  boosting_type: gbdt
+  learning_rate: 0.03
+  n_estimators: 2000
+  num_leaves: 31
+  min_child_samples: 50
+  min_child_weight: 0.001
+  max_depth: -1
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l1: 0.0
+  lambda_l2: 1.0
+  scale_pos_weight: 1.0
+  random_state: 42
+  deterministic: true
+  force_col_wise: true
+  n_jobs: 4
+  min_split_gain: 0.0
+  subsample_for_bin: 200000
+  verbose: -1
+training:
+  train_rows: 8554
+  valid_rows: 6332
+  best_iteration: 88
+  early_stopping_rounds: 50
+  seed: 42
+split:
+  train:
+  - '2026-09-01'
+  - '2026-09-07'
+  valid:
+  - '2026-09-11'
+  - '2026-09-15'
+  test:
+  - '2026-09-19'
+  - '2026-09-23'
+  purge_days: 3
+metrics:
+  valid:
+    precision_at_50: 0.956
+    recall_at_50: 0.24020100502512562
+    f1_at_50: 0.38393574297188754
+    f05_at_50: 0.5989974937343358
+    fp_per_day: 2.2
+    total_fp: 11
+    precision_at_recall_06: 0.7115613825983313
+    pr_auc: 0.7515058562699335
+    brier: 0.07228659477925689
+    days_precision_70: 5
+    cutoff_mean: 0.8056525584941865
+  baseline_c0:
+    precision_at_50: 0.952
+    recall_at_50: 0.23919597989949748
+    fp_per_day: 2.4
+    precision_at_recall_06: 0.7158273381294964
+    pr_auc: 0.7640590871063904
+    brier: 0.07338638078900273
+gate:
+  pass: false
+  p50_guardrail: true
+  precision_at_recall_gain: false
+  fp_day_guardrail: true
+  days_precision: true
+  brier_guardrail: true
+  pr_auc_guardrail: false
+  reason: Top-50 sedikit membaik, tetapi P@R0.6 dan PR-AUC turun.
+test_status: not_evaluated
+artifact: data/gold/models/experiments/c0-spatial-density
+decision: rejected
+note: Dibekukan sebagai eksperimen fitur; bukan pengganti C0. Spatial density menaikkan
+  P@50 dan menurunkan FP/hari, tetapi PR-AUC/P@R0.6 turun.

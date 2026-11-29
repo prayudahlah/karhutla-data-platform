@@ -1,0 +1,50 @@
+﻿# C7-s44 - extra trees / randomness untuk stabilitas.
+id: lgbm-fp-c7-s44
+model: lgbm
+baseline_run: data/gold/models/temporal/20261122T072446Z
+baseline_model: data/gold/models/temporal/20261122T072446Z/lgbm-temporal-29
+dataset: data/gold/models/temporal/20261122T072446Z/dataset/dataset.joblib
+output: data/gold/models/tuning/lgbm-fp/C7-s44
+feature_source: baseline_metrics
+test_policy: none
+
+params:
+  objective: binary
+  metric: average_precision
+  boosting_type: gbdt
+  learning_rate: 0.03
+  n_estimators: 3000
+  num_leaves: 31
+  min_child_samples: 100
+  min_child_weight: 1.0
+  max_depth: 7
+  feature_fraction: 0.5
+  bagging_fraction: 0.6
+  bagging_freq: 1
+  lambda_l1: 0.0
+  lambda_l2: 10.0
+  path_smooth: 5.0
+  cat_smooth: 20.0
+  cat_l2: 20.0
+  min_data_per_group: 100
+  max_cat_threshold: 32
+  extra_trees: true
+  scale_pos_weight: 1.0
+  random_state: 44
+  deterministic: true
+  force_col_wise: true
+  n_jobs: 4
+  min_split_gain: 0.0
+  subsample_for_bin: 200000
+  verbose: -1
+
+early_stopping_rounds: 75
+selection:
+  policy: top_k
+  k: 50
+  capacity_per_day: 50
+  precision_target: 0.70
+  recall_target: 0.60
+  tie_break: proba_desc_then_cell_id_asc
+
+

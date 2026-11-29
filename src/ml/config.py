@@ -47,6 +47,7 @@ class MLSettings:
 
     silver_root: Path = Path("data/silver/published")
     gold_cell_root: Path = Path("data/gold/published/hotspot_cell_day")
+    gold_labeled_root: Path = Path("data/gold/published/hotspot_cell_day_labeled")
     gold_root: Path = Path("data/gold")
     gold_prefix: str = "gold"
     feature_cell_root: Path = Path("data/gold/published/ml_feature_cell_day")
@@ -74,6 +75,12 @@ class MLSettings:
             silver_root=Path(_get("ML_SILVER_ROOT", silver_default)),
             gold_cell_root=Path(
                 _get("ML_GOLD_CELL_ROOT", "data/gold/published/hotspot_cell_day")
+            ),
+            gold_labeled_root=Path(
+                _get(
+                    "ML_GOLD_LABELED_ROOT",
+                    "data/gold/published/hotspot_cell_day_labeled",
+                )
             ),
             gold_root=Path(_get("GOLD_ROOT", "data/gold")),
             gold_prefix=_get("GOLD_PREFIX", "gold").strip("/"),
