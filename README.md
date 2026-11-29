@@ -3,8 +3,7 @@
 Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Dashboard Metabase disiapkan; prediksi risiko belum disajikan lewat
-API.
+berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-day sudah aktif. Model D-D+2 belum tersedia.
 
 ## Arsitektur singkat
 
@@ -12,7 +11,7 @@ API.
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Grafana, Loki, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
 
 Detail ada di `docs/architecture.md`.
 
@@ -70,8 +69,7 @@ task gold-maintenance # expire snapshot + backup katalog + verify
 | `burn_scar_monthly` | `burn_month` × `province` | 34 |
 
 Semua uji rekonsiliasi lulus: 486.238 hotspot, 36.916 piksel scar (7.922 km²),
-6.377 label positif. Katalog Gold memuat 4 tabel (3 `implemented`, 1 `planned`
-untuk ML) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
+6.377 label positif. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
 Gold. **Iceberg v2 adalah jalur resmi Gold**: Parquet hanya staging dbt,
 Postgres adalah serving cache, dan ML membaca Iceberg. Detail ada di
 `docs/roadmap-gold.md` dan `docs/adr/ADR-002-storage.md`.
@@ -184,6 +182,24 @@ bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
 `/predictions/daily` mengembalikan 503 sampai model ML tersedia.
 Portal HTML disajikan di `/portal` bila `src/serving/portal/index.html` ada.
 Detail ada di `docs/serving.md`.
+
+## Operasional
+
+| Perintah | Fungsi |
+|---|---|
+| `task up-obs` | Prometheus, Alertmanager, dan Grafana provisioning |
+| `task backup` | Backup Postgres + Iceberg ke `backups/` |
+| `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji |
+| `task benchmark` | Benchmark API + Gold check, CSV dan grafik |
+
+Endpoint operasional:
+
+- Prometheus: <http://127.0.0.1:9090>
+- Alertmanager: <http://127.0.0.1:9093>
+- Grafana: lewat SSO di `https://grafana.127.0.0.1.nip.io:18443`
+- Audit log: `data/audit/access.jsonl`
+
+`AUTH_REQUIRED=false` dipakai untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan set `AUTH_REQUIRED=true`.
 
 ## Struktur
 

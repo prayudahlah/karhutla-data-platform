@@ -49,10 +49,10 @@ Semua kontrak Silver dan Gold saat ini berstatus `implemented`.
 | `cell_daily` | Kelompok 8 - Batch | sel grid 0,25° × tanggal | `cell_id, date` | `gold/cell_daily` | `date=` |
 | `province_daily` | Kelompok 8 - Batch | provinsi × tanggal | `province, date` | `gold/province_daily` | `date=` |
 | `burn_scar_monthly` | Kelompok 8 - Batch | bulan terbakar × provinsi | `burn_month, province` | `gold/burn_scar_monthly` | `burn_month=` |
+| `risk_prediction_daily` | Kelompok 8 - Batch | tanggal prediksi x target x sel | `date, target_date, cell_id` | `gold/risk_prediction_daily` | `date=` |
 
-Gold dibangun dbt dari Silver dengan `dbt build --select tag:gold`. Tabel
-`risk_prediction_daily` disiapkan sebagai folder tujuan inference ML, jadi belum
-punya kontrak sampai modelnya ada. Tabel ML `hotspot_cell_day` (label same-day)
+Gold dibangun dbt dari Silver dengan `dbt build --select tag:gold`. `risk_prediction_daily` dihasilkan oleh inference ML same-day dan sudah punya
+kontrak Gold; isinya 1.192 baris untuk 30 September 2026. Tabel ML `hotspot_cell_day` (label same-day)
 juga berada di luar kontrak Gold serving; kontrak dan alurnya ada di
 `docs/ml-temporal-pipeline.md`.
 

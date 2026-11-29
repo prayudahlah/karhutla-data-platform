@@ -10,7 +10,7 @@ diimplementasikan.
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Grafana, Loki, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
 
 Penyimpanan objek memakai **Garage** (S3-compatible), bucket `lakehouse`, bukan
 MinIO. Format analitik **Parquet zstd**, transformasi **dbt + DuckDB**, dan Gold
@@ -79,8 +79,8 @@ flowchart LR
 |---|---|---|
 | Bronze | JSON/JSONL/HDF + manifest + checksum, prefix `bronze/` | jalan |
 | Silver | 6 tabel Parquet, dedup, DQ, karantina, prefix `silver/` | jalan |
-| Gold | 3 tabel Parquet, prefix `gold/` | jalan |
-| Serving | 3 mart Postgres + FastAPI 10 endpoint | jalan (API); dashboard HTML menyusul |
+| Gold | 3 mart dbt + 1 tabel prediksi, prefix `gold/` | jalan |
+| Serving | 4 mart Postgres + FastAPI 10 endpoint | jalan (API + dashboard HTML) |
 
 ### Gold
 
@@ -89,14 +89,14 @@ flowchart LR
 | `cell_daily` | `cell_id` × `date` (grid 0,25°) | 95.360 |
 | `province_daily` | `province` × `date` | 1.216 |
 | `burn_scar_monthly` | `burn_month` × `province` | 34 |
-| `risk_prediction_daily` | `input_record_id` | menunggu ML |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 1.192 baris (30 Sep 2026, same-day) |
 
 Rekonsiliasi: total hotspot 486.238, tier kuat 45.869 / sedang 17.969 / lemah
 11.531 / kandidat 410.869, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
 di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
-(3 `implemented`, `risk_prediction_daily` masih `planned`) dengan owner,
+(4 `implemented`) dengan owner,
 klasifikasi, retensi, dan schema; `lineage.json` memuat 13 node dan 13 edge
 Bronze → Silver → Gold.
 
@@ -106,7 +106,7 @@ Perintah: `task gold-build` (bangun + katalog), `task gold-test` (uji),
 ### Serving
 
 FastAPI read-only membaca Parquet Gold lewat DuckDB, jadi API bisa jalan tanpa
-Postgres. `serving.sync_marts` menyalin 3 mart ke Postgres
+Postgres. `serving.sync_marts` menyalin 4 mart ke Postgres
 (`gold_cell_daily`, `gold_province_daily`, `gold_burn_scar_monthly`) untuk
 Metabase.
 
@@ -121,12 +121,21 @@ bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
 `/predictions/daily` mengembalikan 503 sampai ML tersedia. Detail dan panel
 dashboard ada di `docs/serving.md`.
 
+## Observability dan keamanan
+
+- API menyediakan `/metrics` (counter request + histogram latency).
+- Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
+- Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
+- Alertmanager aktif; Telegram memakai `scripts/render_alertmanager.py`.
+- Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.
+- Akses `/admin` dan `/predictions` dicatat ke `data/audit/access.jsonl`.
+
 ## Keputusan yang masih terbuka
 
 - Table format Gold: Iceberg canonical; Parquet staging; Postgres cache
   (ADR-002), snapshot 30 hari, katalog SQLite.
-- Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML menyusul;
+- Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
   Metabase opsional.
-- Dashboard: HTML portal (bukan Metabase) menyusul; Metabase service opsional.
-- ML: dataset, training, MLflow, dan inference belum dikerjakan.
+- Dashboard: HTML portal sudah ada; Metabase service opsional.
+- ML: training, Feast, MLflow, dan inference same-day sudah berjalan; API/panel prediksi same-day aktif, model D-D+2 belum.
 - Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.

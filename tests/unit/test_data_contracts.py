@@ -18,6 +18,7 @@ EXPECTED_CONTRACTS = {
     "cell_daily",
     "province_daily",
     "burn_scar_monthly",
+    "risk_prediction_daily",
 }
 REQUIRED_FIELDS = {
     "name",
@@ -74,7 +75,10 @@ def test_contract_location(path: Path) -> None:
     assert ".parquet" in location["pattern"] and "=" in location["pattern"]
 
     publish = location["publish"]
-    assert publish["materialization"] == "external parquet (dbt-duckdb)"
+    if contract["name"] == "risk_prediction_daily":
+        assert publish["materialization"] == "external parquet (python inference)"
+    else:
+        assert publish["materialization"] == "external parquet (dbt-duckdb)"
     assert publish["local_root"].startswith(f"data/{layer}/published/")
     if layer == "silver":
         assert publish["uploader"] == "python -m batch.silver.sync push"

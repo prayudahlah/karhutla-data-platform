@@ -16,6 +16,7 @@ def test_active_snapshots_reads_current_pointer(tmp_path: Path) -> None:
                     "cell_daily": 1,
                     "province_daily": 2,
                     "burn_scar_monthly": 3,
+                    "risk_prediction_daily": 4,
                 }
             }
         ),
@@ -26,6 +27,7 @@ def test_active_snapshots_reads_current_pointer(tmp_path: Path) -> None:
         "cell_daily": 1,
         "province_daily": 2,
         "burn_scar_monthly": 3,
+        "risk_prediction_daily": 4,
     }
 
 
