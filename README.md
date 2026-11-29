@@ -3,7 +3,7 @@
 Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Tabel prediksi same-day sudah terisi; API prediksi belum tersedia.
+berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-day sudah aktif. Model D-D+2 belum tersedia.
 
 ## Arsitektur singkat
 

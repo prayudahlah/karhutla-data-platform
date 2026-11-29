@@ -128,5 +128,5 @@ dashboard ada di `docs/serving.md`.
 - Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
   Metabase opsional.
 - Dashboard: HTML portal (bukan Metabase) menyusul; Metabase service opsional.
-- ML: training, Feast, MLflow, dan inference same-day sudah berjalan; API/panel prediksi belum.
+- ML: training, Feast, MLflow, dan inference same-day sudah berjalan; API/panel prediksi same-day aktif, model D-D+2 belum.
 - Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.

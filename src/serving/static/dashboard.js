@@ -324,9 +324,147 @@
     button.setAttribute("title", title);
   }
 
+  function renderPrediction(payload) {
+    const data = payload || {};
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    const tiers = data.tier_counts || {};
+    const low = Number(tiers.rendah || 0);
+    const medium = Number(tiers.sedang || 0);
+    const high = Number(tiers.tinggi || 0);
+    const total = low + medium + high;
+    const average = rows.length ? sum(rows, "risk_score") / rows.length : 0;
+    const horizon = Number(data.horizon_days || 0);
+    const date = data.date || state.end;
+    const model = data.model_version || "model same-day";
+
+    const title = $("prediction-title");
+    if (title) {
+      title.textContent =
+        horizon === 0 ? "Risiko hari ini." : "Risiko D-D+" + horizon + ".";
+    }
+    $("prediction-sub").textContent =
+      (horizon === 0 ? "Model same-day" : "Model D-D+" + horizon) +
+      ", " +
+      dateLong(date);
+    $("prediction-badge").textContent = horizon === 0 ? "D+0" : "D-D+" + horizon;
+
+    $("prediction-high").textContent = number.format(high);
+    $("prediction-high-sub").textContent = total
+      ? decimal.format((high / total) * 100) + "% dari " + number.format(total) + " sel"
+      : "Belum ada prediksi";
+
+    const byProvince = new Map();
+    rows.forEach((row) => {
+      if (row.risk_tier !== "tinggi") return;
+      const province = row.province || "Tidak diketahui";
+      byProvince.set(province, (byProvince.get(province) || 0) + 1);
+    });
+    const provinceRows = [...byProvince.entries()]
+      .map(([province, count]) => ({ province, risk_high: count }))
+      .sort(
+        (a, b) =>
+          b.risk_high - a.risk_high || a.province.localeCompare(b.province),
+      );
+    const topProvince = provinceRows[0];
+    $("prediction-province").textContent = topProvince
+      ? topProvince.province
+      : "-";
+    $("prediction-province-sub").textContent = topProvince
+      ? number.format(topProvince.risk_high) + " sel tinggi"
+      : "Tidak ada sel tinggi";
+
+    $("prediction-score").textContent = rows.length
+      ? decimal.format(average * 100) + "%"
+      : "-";
+    $("prediction-score-sub").textContent = rows.length
+      ? "rata-rata " + number.format(rows.length) + " sel"
+      : "Belum ada data";
+
+    const tierHost = $("prediction-tier");
+    const segments = [
+      { key: "rendah", label: "Rendah", value: low },
+      { key: "sedang", label: "Sedang", value: medium },
+      { key: "tinggi", label: "Tinggi", value: high },
+    ];
+    tierHost.innerHTML = total
+      ? segments
+          .map((segment) => {
+            const width = (segment.value / total) * 100;
+            return (
+              '<div class="pred-tier-row"><span>' +
+              segment.label +
+              '</span><div class="pred-tier-track"><i class="' +
+              segment.key +
+              '" style="width:' +
+              width.toFixed(1) +
+              '%"></i></div><b>' +
+              number.format(segment.value) +
+              "</b></div>"
+            );
+          })
+          .join("")
+      : '<p class="dash-empty">Belum ada distribusi risiko.</p>';
+
+    renderTop(
+      "prediction-top",
+      provinceRows,
+      "risk_high",
+      true,
+      high || 1,
+      8,
+      0,
+    );
+
+    const cellHost = $("prediction-cells");
+    const topCells = [...rows]
+      .sort((a, b) => Number(b.risk_score) - Number(a.risk_score))
+      .slice(0, 8);
+    cellHost.innerHTML = topCells.length
+      ? '<div class="pred-cell-head"><span>Sel</span><span>Provinsi</span>' +
+        "<span>Skor</span><span>Tier</span></div>" +
+        topCells
+          .map(
+            (row) =>
+              '<div class="pred-cell-row"><span class="mono">' +
+              row.cell_id +
+              "</span><span>" +
+              (row.province || "-") +
+              '</span><span class="mono">' +
+              decimal.format(Number(row.risk_score || 0) * 100) +
+              '%</span><span class="pred-pill ' +
+              row.risk_tier +
+              '">' +
+              row.risk_tier +
+              "</span></div>",
+          )
+          .join("")
+      : "";
+
+    $("prediction-note").textContent = rows.length
+      ? "Model " +
+        model +
+        ". label_risk tetap label historis, bukan prediksi."
+      : "Belum ada prediksi untuk tanggal ini.";
+
+    $("readiness-table").textContent = total ? number.format(total) : "0";
+    $("readiness-endpoint").textContent = "200";
+    $("readiness-panel").textContent = rows.length ? "Aktif" : "Menunggu data";
+    $("readiness-badge").textContent = rows.length ? "Aktif" : "Menunggu data";
+    $("readiness-note").textContent = rows.length
+      ? "Model same-day: panel menampilkan risiko D+0, bukan D-D+2."
+      : "Endpoint aktif, tetapi belum ada baris prediksi untuk tanggal ini.";
+
+    const readiness = $("model-readiness");
+    if (readiness) {
+      readiness.textContent = rows.length ? "4/4" : "3/4";
+      readiness.classList.toggle("done", rows.length > 0);
+      readiness.classList.toggle("todo", rows.length === 0);
+    }
+  }
+
   function renderAll(data) {
     hideTooltip();
-    const { summaryRows, dailyRows, monthlyRows, health, cells } = data;
+    const { summaryRows, dailyRows, monthlyRows, health, cells, predictions } = data;
     renderSummary(summaryRows, monthlyRows);
     renderSparkline(dailyRows, "spark-total");
     renderSparkline(dailyRows, "spark-peak");
@@ -353,6 +491,7 @@
     );
     renderScarTop(monthlyRows);
     renderDonut(summaryRows);
+    renderPrediction(predictions);
 
     const hotspotTotal = sum(summaryRows, "hotspot_count");
     const kandidat = sum(summaryRows, "hotspot_kandidat");
@@ -1659,12 +1798,22 @@
       });
       if (state.province) cellParams.set("province", state.province);
       const cellsUrl = "/cells/hotspots?" + cellParams.toString();
-      const [summary, daily, monthly, health, cells] = await Promise.all([
+      const predictionParams = new URLSearchParams({ limit: "2000" });
+      if (state.end) predictionParams.set("date", state.end);
+      if (state.province) predictionParams.set("province", state.province);
+      const predictionsUrl = "/predictions/daily?" + predictionParams.toString();
+      const [summary, daily, monthly, health, cells, predictions] = await Promise.all([
         getJson("/hotspots/summary?" + query()),
         getJson("/hotspots/daily/total?" + query({ limit: "1000" })),
         getJson("/burn-scar/monthly?" + scarQuery()),
         getJson("/health"),
         getJson(cellsUrl).catch(() => ({ rows: [] })),
+        getJson(predictionsUrl).catch(() => ({
+          rows: [],
+          count: 0,
+          total: 0,
+          tier_counts: {},
+        })),
       ]);
 
       const summaryRows = summary.rows || [];
@@ -1681,6 +1830,7 @@
         monthlyRows,
         health,
         cells: cells.rows || [],
+        predictions,
       };
       renderAll(lastData);
     } catch (error) {
