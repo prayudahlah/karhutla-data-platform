@@ -1,0 +1,67 @@
+# Override lokal untuk menjalankan stack penuh tanpa bentrok port.
+# File ini hanya untuk mesin ini, bukan untuk produksi.
+#
+# Port yang digeser:
+#   api               8000  -> 8010
+#   postgres          5432  -> 15432  (5432 dipakai PostgreSQL Windows)
+#   caddy             80/443 -> 18088/18443 (80/443 dipakai httpd)
+#   redpanda-console  8080  -> 18080  (8080 dipakai proses lain)
+#
+# Service lain memakai port bawaan compose.
+
+services:
+  api:
+    ports: !override
+      - "8010:8000"
+    environment:
+      AUTH_URL: ${AUTH_URL:-https://auth.127.0.0.1.nip.io:18443}
+      GRAFANA_URL: ${GRAFANA_URL:-https://grafana.127.0.0.1.nip.io:18443}
+      METABASE_URL: ${METABASE_URL:-http://localhost:3000}
+      PREFECT_URL: ${PREFECT_URL:-http://localhost:4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    ports: !override
+      - "15432:5432"
+
+  caddy:
+    ports: !override
+      - "18088:80"
+      - "18443:443"
+
+  redpanda-console:
+    ports: !override
+      - "127.0.0.1:18080:8080"
+
+  prefect-worker:
+    environment:
+      # Di VM asli ini "core"; di Compose lokal nama servicenya prefect-server.
+      PREFECT_API_URL: http://prefect-server:4200/api
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+
+  consumer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.consumer
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  producer:
+    # Root .env memuat FIRMS_MAP_KEY; stream/.env tidak ada di mesin ini.
+    environment:
+      FIRMS_MAP_KEY: ${FIRMS_MAP_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_TOPIC_HOTSPOT: ${TELEGRAM_TOPIC_HOTSPOT:-}
+      TELEGRAM_TOPIC_PIPELINE: ${TELEGRAM_TOPIC_PIPELINE:-}
+      TELEGRAM_TOPIC_DQ: ${TELEGRAM_TOPIC_DQ:-}
+      TELEGRAM_TOPIC_GENERAL: ${TELEGRAM_TOPIC_GENERAL:-}
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: ${SCHEME:-https}://grafana.${BASE_DOMAIN:-127.0.0.1.nip.io}:18443/

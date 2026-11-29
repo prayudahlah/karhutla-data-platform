@@ -5,8 +5,12 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+ENV PIP_RETRIES=10 \
+    PIP_TIMEOUT=120
+
 COPY . .
 
-RUN pip install --no-cache-dir -e ".[dev,ml,feast]"
+COPY docker/constraints.txt /tmp/constraints.txt
+RUN pip install --no-cache-dir -c /tmp/constraints.txt -e ".[dev,ml,feast]"
 
 CMD ["python", "-c", "print('karhutla python skeleton')"]
