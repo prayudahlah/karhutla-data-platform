@@ -1,0 +1,65 @@
+name: risk_prediction_daily
+owner: Kelompok 8 - Batch
+layer: gold
+status: implemented
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  prefix: gold/risk_prediction_daily
+  pattern: date=YYYY-MM-DD/*.parquet
+  publish:
+    materialization: external parquet (python inference)
+    local_root: data/gold/published/risk_prediction_daily
+    uploader: null
+    table_format: Iceberg v2
+    iceberg_prefix: gold/iceberg/risk_prediction_daily
+    iceberg_warehouse: local (Garage path untested)
+    publish_command: python -m batch.gold.publish --table risk_prediction_daily
+    role: canonical
+    staging: parquet
+    serving_reads: postgres (synced from Iceberg active snapshot)
+    ml_reads: none
+  partition_note: >-
+    Satu partisi per tanggal prediksi (D). Manifest inference disimpan di
+    _manifests/ di luar partisi supaya tidak mengganggu pembaca Parquet.
+source_models:
+  - cell_daily
+grain: Satu baris per tanggal prediksi, target date, dan sel grid.
+business_key:
+  - date
+  - target_date
+  - cell_id
+deduplication:
+  key: [date, target_date, cell_id]
+  status: dijamin oleh inference yang menulis ulang partisi tanggal
+schema:
+  date: {type: date, description: tanggal prediksi D}
+  target_date: {type: date, description: akhir jendela prediksi, D + horizon_days}
+  horizon_days: {type: integer, description: 0 untuk model same-day}
+  cell_id: {type: string, description: indeks sel rrrr_cccc}
+  province: {type: string}
+  cell_lat: {type: double, description: lintang pusat sel}
+  cell_lon: {type: double, description: bujur pusat sel}
+  risk_score: {type: double, description: probabilitas risiko 0..1}
+  risk_tier: {type: string, description: rendah, sedang, atau tinggi}
+  model_version: {type: string}
+  predicted_at: {type: timestamp, description: waktu inference UTC tanpa timezone}
+
+freshness:
+  expected: harian setelah Gold dan model inference selesai
+  alert_threshold: tidak ada prediksi baru setelah Gold terbaru lebih dari 26 jam
+  measured_by: predicted_at
+
+retention: mengikuti cell_daily; dibangun ulang oleh inference ML.
+classification: public
+quality_rules:
+  - (date, target_date, cell_id) unik
+  - risk_score berada di rentang 0..1
+  - risk_tier hanya berisi rendah, sedang, atau tinggi
+  - horizon_days 0 untuk model same-day
+  - target_date >= date
+  - model_version tidak null
+consumers:
+  - FastAPI read-only
+  - dashboard prediksi
+  - laporan evaluasi model

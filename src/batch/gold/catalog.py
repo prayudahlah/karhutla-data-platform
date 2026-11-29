@@ -30,11 +30,12 @@ GOLD_TABLES: tuple[str, ...] = (
     "risk_prediction_daily",
 )
 
-# Tiga tabel yang sudah punya model dbt dan kontrak.
+# Empat tabel yang sudah punya model, kontrak, dan jalur publish.
 IMPLEMENTED_TABLES: tuple[str, ...] = (
     "cell_daily",
     "province_daily",
     "burn_scar_monthly",
+    "risk_prediction_daily",
 )
 
 # Sumber mentah -> dataset Silver yang diturunkan darinya.
@@ -71,52 +72,6 @@ DEFAULT_OUTPUT_DIR = Path(
     os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog")
 )
 
-# risk_prediction_daily belum punya model karena ML ditunda. Entri ini tetap
-# dicatat supaya katalog memuat 4 tabel Gold sesuai checklist.
-PLANNED_TABLE: dict[str, Any] = {
-    "name": "risk_prediction_daily",
-    "owner": "Kelompok 8 - Batch",
-    "layer": "gold",
-    "status": "planned",
-    "classification": "public",
-    "retention": "mengikuti cell_daily; dibangun ulang oleh inference ML",
-    "grain": "satu baris per input_record_id",
-    "business_key": ["input_record_id"],
-    "location": {
-        "storage": "Garage (S3-compatible)",
-        "bucket": "lakehouse",
-        "prefix": "gold/risk_prediction_daily",
-        "pattern": "date=YYYY-MM-DD/*.parquet",
-        "publish": {
-            "materialization": "external parquet (dbt-duckdb)",
-            "local_root": "data/gold/published/risk_prediction_daily",
-            "uploader": None,
-        },
-    },
-    "freshness": {
-        "expected": "harian setelah Gold selesai dan model tersedia",
-        "alert_threshold": "belum ada sampai inference berjalan",
-        "measured_by": "predicted_at",
-    },
-    "quality_rules": [
-        "input_record_id unik",
-        "score berada di rentang 0..1",
-        "status hanya berisi nilai yang disepakati",
-    ],
-    "consumers": ["dashboard prediksi", "FastAPI read-only"],
-    "source_models": ["cell_daily"],
-    "schema": {
-        "input_record_id": {
-            "type": "string",
-            "description": "kunci baris cell_daily yang diskor",
-        },
-        "model_version": {"type": "string"},
-        "predicted_at": {"type": "timestamp"},
-        "score": {"type": "double"},
-        "status": {"type": "string"},
-    },
-}
-
 
 def _load_contract(path: Path) -> dict[str, Any]:
     payload = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -134,7 +89,6 @@ def build_catalog(
     for name in IMPLEMENTED_TABLES:
         contract = _load_contract(contract_dir / f"{name}.yml")
         tables.append({field: contract[field] for field in CATALOG_FIELDS})
-    tables.append(dict(PLANNED_TABLE))
     return {
         "layer": "gold",
         "run_id": run_id,
@@ -157,7 +111,6 @@ def build_lineage(
             if source in SILVER_TABLES or source in GOLD_TABLES
         }
         silver_to_gold[name] = sorted(sources)
-    silver_to_gold["risk_prediction_daily"] = ["cell_daily"]
 
     nodes: list[dict[str, str]] = []
     for raw in RAW_TO_SILVER:

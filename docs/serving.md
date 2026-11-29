@@ -2,7 +2,7 @@
 
 Status: **API read-only, mart Postgres, dan dashboard HTML jalan**. API membaca
 Postgres yang disalin dari Iceberg; dashboard tersedia di `/dashboard` dan
-memanggil API serving. Metabase tetap opsional. Panel prediksi menunggu ML.
+memanggil API serving. Metabase tetap opsional. Tabel prediksi same-day sudah ada; endpoint dan panel menyusul.
 
 ## Alur
 
@@ -92,7 +92,7 @@ OpenAPI otomatis di `/openapi.json`.
 | Cuaca | `province_daily` | `temp_max`, `rh_min`, `precip_sum`, `wind_speed_max`, `vpd_max` |
 | Kualitas udara | `province_daily` | `pm25_mean`, `pm25_max` |
 | Freshness | `province_daily` | `max(freshness_at)` |
-| Prediksi | `risk_prediction_daily` | menunggu ML |
+| Prediksi | `risk_prediction_daily` | 1.192 baris same-day (30 Sep 2026); endpoint/panel menyusul |
 
 ### Dashboard HTML
 
@@ -120,8 +120,8 @@ portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
 7. Filter bar: provinsi dan rentang tanggal. Filter pulau belum tersedia
    sampai kolom `island` di-merge dan `serving-sync` dijalankan.
 8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `age_hours`).
-9. Panel prediksi: placeholder "menunggu model ML" sampai
-   `risk_prediction_daily` terisi.
+9. Panel prediksi: placeholder sampai endpoint `/predictions/daily` diaktifkan;
+   tabel `risk_prediction_daily` sudah terisi untuk 30 September 2026.
 
 Data scar saat ini hanya tersedia untuk September 2026; dashboard mengambil
 bulan yang tersedia di dalam rentang filter. Metabase tetap opsional;
@@ -143,7 +143,7 @@ DATABASE_DSN="dbname=... host=..." pytest tests/integration/test_serving_postgre
 - Sebagian hari punya `weather_complete = false` bila jam teramati < 20.
 - API membaca Postgres bila `DATABASE_DSN` diisi; Parquet hanya fallback lokal
   dan tes.
-- `risk_prediction_daily` dan panel prediksi diserahkan ke pemilik ML.
+- `/predictions/daily` dan panel prediksi masih menunggu tahap serving.
 
 ## Portal statis
 

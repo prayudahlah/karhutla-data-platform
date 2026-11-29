@@ -397,7 +397,7 @@ def build_output(
         )
 
     target_date = prediction_date + timedelta(days=bundle.prediction_horizon_days)
-    predicted_at = pd.Timestamp(datetime.now(UTC))
+    predicted_at = pd.Timestamp(datetime.now(UTC).replace(tzinfo=None))
     output = pd.DataFrame(
         {
             "date": pd.Timestamp(prediction_date),

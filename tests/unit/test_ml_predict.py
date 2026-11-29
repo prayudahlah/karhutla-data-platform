@@ -160,7 +160,7 @@ def test_build_output_schema_and_tiers() -> None:
     assert output["target_date"].iloc[0] == date(2026, 10, 2)
     assert output["horizon_days"].iloc[0] == 2
     assert output["risk_tier"].tolist() == ["rendah", "sedang", "tinggi"]
-    assert output["predicted_at"].dt.tz is not None
+    assert output["predicted_at"].dt.tz is None
 
 
 def test_write_predictions_is_idempotent(tmp_path: Path) -> None:

@@ -3,8 +3,7 @@
 Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Dashboard Metabase disiapkan; prediksi risiko belum disajikan lewat
-API.
+berjalan**. Tabel prediksi same-day sudah terisi; API prediksi belum tersedia.
 
 ## Arsitektur singkat
 
@@ -70,8 +69,7 @@ task gold-maintenance # expire snapshot + backup katalog + verify
 | `burn_scar_monthly` | `burn_month` × `province` | 34 |
 
 Semua uji rekonsiliasi lulus: 486.238 hotspot, 36.916 piksel scar (7.922 km²),
-6.377 label positif. Katalog Gold memuat 4 tabel (3 `implemented`, 1 `planned`
-untuk ML) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
+6.377 label positif. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
 Gold. **Iceberg v2 adalah jalur resmi Gold**: Parquet hanya staging dbt,
 Postgres adalah serving cache, dan ML membaca Iceberg. Detail ada di
 `docs/roadmap-gold.md` dan `docs/adr/ADR-002-storage.md`.
