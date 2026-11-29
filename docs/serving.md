@@ -92,7 +92,7 @@ OpenAPI otomatis di `/openapi.json`.
 | Cuaca | `province_daily` | `temp_max`, `rh_min`, `precip_sum`, `wind_speed_max`, `vpd_max` |
 | Kualitas udara | `province_daily` | `pm25_mean`, `pm25_max` |
 | Freshness | `province_daily` | `max(freshness_at)` |
-| Prediksi | `risk_prediction_daily` | 1.192 baris same-day + 2.963 baris D-D+2 (30 Sep 2026); endpoint dan panel aktif |
+| Prediksi | `risk_prediction_daily` | 1.192 baris same-day + 3.524 baris D-D+2 (30 Sep 2026); endpoint dan panel aktif |
 
 ### Dashboard HTML
 

@@ -86,13 +86,13 @@ flowchart LR
 
 | Tabel | Grain | Baris (Sep–Nov 2026) |
 |---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 95.360 |
-| `province_daily` | `province` × `date` | 1.216 |
-| `burn_scar_monthly` | `burn_month` × `province` | 34 |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 1.192 baris (30 Sep 2026, same-day) |
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
+| `province_daily` | `province` × `date` | 3.420 |
+| `burn_scar_monthly` | `burn_month` × `province` | 68 |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 baris (1.192 same-day + 3.524 D-D+2) |
 
-Rekonsiliasi: total hotspot 486.238, tier kuat 45.869 / sedang 17.969 / lemah
-11.531 / kandidat 410.869, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
+Rekonsiliasi: total hotspot 1.064.494, tier kuat 47.773 / sedang 21.013 / lemah
+17.019 / kandidat 978.689, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
 di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
