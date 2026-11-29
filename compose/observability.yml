@@ -53,11 +53,58 @@ services:
     networks:
       - karhutla
 
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: karhutla-loki
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ../infra/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: karhutla-alloy
+    restart: unless-stopped
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ../infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      - loki
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   prometheus-data:
     name: karhutla-prometheus-data
   alertmanager-data:
     name: karhutla-alertmanager-data
+  loki-data:
+    name: karhutla-loki-data
+  alloy-data:
+    name: karhutla-alloy-data
 
 networks:
   karhutla:

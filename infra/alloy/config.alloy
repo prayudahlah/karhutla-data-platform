@@ -1,0 +1,70 @@
+logging {
+  level = "info"
+}
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "^karhutla$"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(karhutla-alloy|karhutla-loki)"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.redact.receiver]
+}
+
+loki.process "redact" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.replace {
+    expression = "bot[0-9]+:([A-Za-z0-9_-]+)"
+    replace    = "<redacted>"
+  }
+
+  stage.replace {
+    expression = "(?i)authorization:\\s*bearer\\s+([^\\s]+)"
+    replace    = "<redacted>"
+  }
+
+  stage.replace {
+    expression = "(?i)(?:token|api[_-]?key|password|secret)\\s*[=:]\\s*([^\\s,;]+)"
+    replace    = "<redacted>"
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
