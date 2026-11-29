@@ -451,7 +451,9 @@
     $("readiness-panel").textContent = rows.length ? "Aktif" : "Menunggu data";
     $("readiness-badge").textContent = rows.length ? "Aktif" : "Menunggu data";
     $("readiness-note").textContent = rows.length
-      ? "Model same-day: panel menampilkan risiko D+0, bukan D-D+2."
+      ? horizon === 0
+        ? "Model same-day: panel menampilkan risiko D+0."
+        : "Model 3 hari: panel menampilkan risiko D-D+" + horizon + "."
       : "Endpoint aktif, tetapi belum ada baris prediksi untuk tanggal ini.";
 
     const readiness = $("model-readiness");
@@ -1798,7 +1800,10 @@
       });
       if (state.province) cellParams.set("province", state.province);
       const cellsUrl = "/cells/hotspots?" + cellParams.toString();
-      const predictionParams = new URLSearchParams({ limit: "2000" });
+      const predictionParams = new URLSearchParams({
+        limit: "5000",
+        horizon_days: "2",
+      });
       if (state.end) predictionParams.set("date", state.end);
       if (state.province) predictionParams.set("province", state.province);
       const predictionsUrl = "/predictions/daily?" + predictionParams.toString();

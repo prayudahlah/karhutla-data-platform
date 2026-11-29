@@ -40,7 +40,8 @@ def _iso(value: Any) -> str | None:
 def predictions_daily(
     prediction_date: date | None = Query(default=None, alias="date"),
     province: str | None = Query(default=None),
-    limit: int = Query(default=1000, ge=1, le=2000),
+    horizon_days: int = Query(default=0, ge=0, le=2),
+    limit: int = Query(default=1000, ge=1, le=5000),
     store: GoldStore = Depends(get_store),
     _identity: Identity = Depends(require_user),
 ) -> dict[str, Any]:
@@ -58,7 +59,7 @@ def predictions_daily(
     if selected_date is None:
         return {
             "date": None,
-            "horizon_days": None,
+            "horizon_days": horizon_days,
             "model_version": None,
             "count": 0,
             "total": 0,
@@ -66,8 +67,8 @@ def predictions_daily(
             "rows": [],
         }
 
-    clauses = ["date = ?"]
-    params: list[Any] = [selected_date]
+    clauses = ["date = ?", "horizon_days = ?"]
+    params: list[Any] = [selected_date, horizon_days]
     if province:
         clauses.append("province = ?")
         params.append(province)
@@ -101,7 +102,8 @@ def predictions_daily(
     first = rows[0] if rows else {}
     return {
         "date": _iso(selected_date),
-        "horizon_days": first.get("horizon_days"),
+        "target_date": first.get("target_date"),
+        "horizon_days": first.get("horizon_days", horizon_days),
         "model_version": first.get("model_version"),
         "count": len(rows),
         "total": sum(tier_counts.values()),

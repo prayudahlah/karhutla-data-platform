@@ -341,3 +341,22 @@ sensitivitas urutan baris LightGBM; beberapa run validasi LightGBM bergerak di
 kisaran 0,764–0,769. Test tidak dievaluasi. Angka ini menggantikan klaim
 0,7675 untuk kondisi setelah unifikasi grid, tetapi konfigurasi beku
 (`experiments/lgbm-baseline.yaml`) tidak diubah.
+
+
+## Model risiko 3 hari (D-D+2) - 29 November 2026
+
+Dataset: `cell_daily`; target `label_risk` (hotspot kuat/sedang pada D..D+2).
+Split: train 1-12 Sep, purge 13-15, valid 16-20, purge 21-23, test 24-28.
+Fitur: 41 kolom. `label_*`, `gap_days_min`, `hotspot_kuat`, dan `hotspot_sedang`
+dibuang; dua kolom tier terakhir ikut menentukan label D sehingga menjadi leakage.
+
+| Model | Fitur | PR-AUC valid | PR-AUC test | ROC-AUC test | Brier test |
+|---|---:|---:|---:|---:|---:|
+| LightGBM cell-risk-3d | 41 | 0,8605 | 0,8154 | 0,9847 | 0,0453 |
+
+Precision@100 test: 0,848. Threshold valid: 0,9125. Artefak:
+`data/gold/models/cell-risk-3d/20261129T093801Z/lgbm-cell-risk-3d/`.
+
+Catatan: target D..D+2 masih mencakup hari D. Model ini adalah risiko tiga hari
+termasuk hari ini, bukan early warning murni. Data hanya September dan test
+hanya lima tanggal; angka belum bisa diklaim sebagai generalisasi.

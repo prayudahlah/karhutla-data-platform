@@ -35,7 +35,7 @@ deduplication:
 schema:
   date: {type: date, description: tanggal prediksi D}
   target_date: {type: date, description: akhir jendela prediksi, D + horizon_days}
-  horizon_days: {type: integer, description: 0 untuk model same-day}
+  horizon_days: {type: integer, description: 0 untuk same-day, 2 untuk D-D+2}
   cell_id: {type: string, description: indeks sel rrrr_cccc}
   province: {type: string}
   cell_lat: {type: double, description: lintang pusat sel}
@@ -56,8 +56,8 @@ quality_rules:
   - (date, target_date, cell_id) unik
   - risk_score berada di rentang 0..1
   - risk_tier hanya berisi rendah, sedang, atau tinggi
-  - horizon_days 0 untuk model same-day
-  - target_date >= date
+  - horizon_days 0 untuk same-day atau 2 untuk D-D+2
+  - target_date = date + horizon_days
   - model_version tidak null
 consumers:
   - FastAPI read-only
