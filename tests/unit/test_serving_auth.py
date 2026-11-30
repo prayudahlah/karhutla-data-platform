@@ -79,3 +79,53 @@ def test_predictions_require_login_when_auth_enabled(tmp_path: Path) -> None:
         response = client.get("/predictions/daily")
 
     assert response.status_code == 401
+
+
+def test_ops_requires_login_when_auth_enabled(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        response = client.get("/ops/status")
+
+    assert response.status_code == 401
+
+
+def test_ops_forbids_viewer(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        response = client.get(
+            "/ops/status",
+            headers={"Remote-User": "viewer", "Remote-Groups": "viewer"},
+        )
+
+    assert response.status_code == 403
+
+
+def test_ops_allows_operator_and_admin(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        operator = client.get(
+            "/ops/status",
+            headers={"Remote-User": "ops", "Remote-Groups": "operator"},
+        )
+        admin = client.get(
+            "/ops/status",
+            headers={"Remote-User": "admin", "Remote-Groups": "admin"},
+        )
+
+    assert operator.status_code == 200
+    assert operator.json()["role"] == "operator"
+    assert admin.status_code == 200
+    assert admin.json()["role"] == "admin"
+
+
+def test_audit_log_records_ops_access(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        client.get(
+            "/ops/status",
+            headers={"Remote-User": "ops", "Remote-Groups": "operator"},
+        )
+
+    records = [
+        json.loads(line)
+        for line in (tmp_path / "audit.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert records[-1]["path"] == "/ops/status"
+    assert records[-1]["status"] == 200
+    assert records[-1]["user"] == "ops"

@@ -2,7 +2,8 @@
 
 Status: **API read-only, mart Postgres, dan dashboard HTML jalan**. API membaca
 Postgres yang disalin dari Iceberg; dashboard tersedia di `/dashboard` dan
-memanggil API serving. Metabase tetap opsional. Tabel prediksi same-day dan D-D+2, endpoint, dan panel sudah aktif.
+memanggil API serving. Metabase menyediakan dashboard operasional tambahan
+**Karhutla Overview**. Tabel prediksi same-day dan D-D+2, endpoint, dan panel sudah aktif.
 
 ## Alur
 
@@ -124,8 +125,10 @@ portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
    dan tabel `risk_prediction_daily`.
 
 Data scar saat ini hanya tersedia untuk September 2026; dashboard mengambil
-bulan yang tersedia di dalam rentang filter. Metabase tetap opsional;
-service-nya ada di compose, tetapi bukan dashboard utama.
+bulan yang tersedia di dalam rentang filter. Metabase tersedia sebagai dashboard
+operasional di `http://127.0.0.1:13000/dashboard/2` (lokal); koneksi database
+memakai Postgres `karhutla` dan empat card: tren hotspot, tier risiko D-D+2,
+top provinsi risiko tinggi, dan prediksi terbaru.
 
 ## Verifikasi
 
