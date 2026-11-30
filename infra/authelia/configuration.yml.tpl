@@ -53,6 +53,22 @@ access_control:
         - '^/admin(.*)$'
       policy: 'deny'
 
+    # Operasi read-only untuk grup operator; admin tetap boleh.
+    - domain: 'app.__BASE_DOMAIN__'
+      resources:
+        - '^/ops(.*)$'
+      subject: 'group:operator'
+      policy: 'one_factor'
+    - domain: 'app.__BASE_DOMAIN__'
+      resources:
+        - '^/ops(.*)$'
+      subject: 'group:admin'
+      policy: 'one_factor'
+    - domain: 'app.__BASE_DOMAIN__'
+      resources:
+        - '^/ops(.*)$'
+      policy: 'deny'
+
     # Portal dan Grafana cukup satu faktor untuk semua peran yang login.
     - domain: 'app.__BASE_DOMAIN__'
       policy: 'one_factor'

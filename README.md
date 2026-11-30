@@ -141,7 +141,7 @@ MLflow berjalan di node batch:
 docker compose -f compose/base.yml -f compose/vps-batch.yml up -d mlflow
 ```
 
-UI: <http://localhost:5000>.
+UI: <http://localhost:15000> (lokal; Compose internal tetap `mlflow:5000`).
 
 ### Pipeline temporal (Feast + Prefect)
 
@@ -202,6 +202,8 @@ Endpoint operasional:
 - Grafana: lewat SSO di `https://grafana.127.0.0.1.nip.io:18443`
 - Loki: <http://127.0.0.1:3100> (debug lokal)
 - Alloy: <http://127.0.0.1:12345> (debug lokal)
+- MLflow: <http://127.0.0.1:15000>
+- Metabase: <http://127.0.0.1:13000/dashboard/2>
 - Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 

@@ -87,6 +87,9 @@ Karena MCD64A1 belum tersedia, label scar Oktober–November belum final:
 - Threshold tinggi: 0,9125; status model: `candidate`.
 - Prediksi: 3.524 baris untuk 30 September 2026.
 - Tier: 168 tinggi, 113 sedang, 3.243 rendah.
+- Retrain 30 November tercatat di MLflow: run
+  `1d4de84b91b34012ad411b212ad11d5b`, artefak
+  `20261130T023327Z/lgbm-cell-risk-3d`.
 
 Catatan: target D-D+2 masih mencakup hari D, jadi model ini adalah “risiko
 tiga hari termasuk hari ini”, bukan early warning murni.
@@ -98,6 +101,7 @@ tiga hari termasuk hari ini”, bukan early warning murni.
 - Tabel Postgres: `gold_cell_daily`, `gold_province_daily`,
   `gold_burn_scar_monthly`, `gold_risk_prediction_daily`.
 - Dashboard menampilkan panel same-day dan D-D+2.
+- Metabase **Karhutla Overview** menampilkan tren hotspot, tier risiko, top provinsi, dan prediksi terbaru; screenshot `docs/screenshots/metabase-overview.jpg`.
 - Katalog dan lineage tersedia di `/catalog` dan `/lineage`.
 
 ## 6. Observability dan alert
@@ -141,24 +145,20 @@ teredaksi.
 1. MCD64A1 Oktober–November belum tersedia; label scar belum final.
 2. Weather November belum lengkap.
 3. Model belum dilatih ulang dengan data Oktober–November.
-4. Prediksi masih untuk 30 September 2026.
-5. Role operator belum diimplementasikan.
-6. Backup bucket Garage belum dibuat.
-7. Panel Metabase belum dibuat.
-8. Benchmark belum mewakili SLA produksi.
-9. Laporan/PPT ini adalah versi demo, bukan dokumen final yang sudah
+4. Prediksi yang disajikan masih untuk 30 September 2026.
+5. Role operator baru tersedia untuk `/ops/status`; job yang mengubah data belum ada.
+6. Benchmark belum mewakili SLA produksi.
+7. Laporan/PPT ini adalah versi demo, bukan dokumen final yang sudah
    disetujui.
 
 ## 10. Next step
 
 1. Review/merge PR #26, lalu PR `feat/cell-risk-3d` dan
    `feat/centralized-log`.
-2. Selesaikan role operator dan backup bucket Garage.
-3. Buat panel Metabase.
-4. Jalankan integration Postgres dan full test dengan waktu yang cukup.
-5. Setelah MCD64A1 tersedia: rebuild label, retrain, evaluasi, dan buat
+2. Setelah MCD64A1 tersedia: rebuild label, retrain, evaluasi, dan buat
    prediksi tanggal terbaru.
-6. Lengkapi benchmark/SLA dan deploy VM produksi.
+3. Lengkapi benchmark/SLA dan deploy VM produksi.
+4. Tambahkan job operator yang mengubah data bila dibutuhkan.
 
 ## 11. Evidence
 

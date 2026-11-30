@@ -352,10 +352,16 @@ dibuang; dua kolom tier terakhir ikut menentukan label D sehingga menjadi leakag
 
 | Model | Fitur | PR-AUC valid | PR-AUC test | ROC-AUC test | Brier test |
 |---|---:|---:|---:|---:|---:|
-| LightGBM cell-risk-3d | 41 | 0,8605 | 0,8154 | 0,9847 | 0,0453 |
+| LightGBM cell-risk-3d (29 Nov) | 41 | 0,8605 | 0,8154 | 0,9847 | 0,0453 |
+| LightGBM cell-risk-3d (30 Nov, MLflow) | 41 | 0,8558 | 0,8149 | 0,9870 | 0,0397 |
 
-Precision@100 test: 0,848. Threshold valid: 0,9125. Artefak:
+Precision@100 test: 0,848. Threshold valid: 0,9125 (run 29 Nov);
+0,9342 (run 30 Nov). Artefak run 29 Nov:
 `data/gold/models/cell-risk-3d/20261129T093801Z/lgbm-cell-risk-3d/`.
+Run 30 Nov: `20261130T023327Z/lgbm-cell-risk-3d`, MLflow run
+`1d4de84b91b34012ad411b212ad11d5b` di experiment
+`karhutla-hotspot-risk`. Run ini mencatat parameter, metrik, artifact, dan
+model LightGBM ke MLflow.
 
 Catatan: target D..D+2 masih mencakup hari D. Model ini adalah risiko tiga hari
 termasuk hari ini, bukan early warning murni. Data hanya September dan test

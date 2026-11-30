@@ -97,6 +97,15 @@ def gold_root(tmp_path: Path) -> Path:
         "cell_daily",
         "risk_prediction_daily",
     ):
+        if table == "province_daily":
+            for day in ("2026-09-01", "2026-09-02"):
+                folder = tmp_path / table / f"date={day}"
+                folder.mkdir(parents=True)
+                con.execute(
+                    f"copy (select * from province_daily where date = date '{day}') "
+                    f"to '{(folder / 'part.parquet').as_posix()}' (format parquet)"
+                )
+            continue
         folder = tmp_path / table / (
             "burn_month=2026-09" if table == "burn_scar_monthly" else "date=2026-09-01"
         )
@@ -421,3 +430,61 @@ def test_health_marks_missing_iceberg(gold_root: Path) -> None:
 
     assert payload["iceberg"]["status"] == "missing"
     assert payload["iceberg"]["stale"] is True
+
+
+def test_hotspot_api_matches_sql_for_two_ranges(gold_root: Path) -> None:
+    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    connection = duckdb.connect()
+    try:
+        for start, end in (
+            ("2026-09-01", "2026-09-01"),
+            ("2026-09-01", "2026-09-02"),
+        ):
+            expected_count, expected_sum = connection.execute(
+                f"""
+                select count(*), coalesce(sum(hotspot_count), 0)
+                from read_parquet(
+                    '{(gold_root / 'province_daily' / '*/*.parquet').as_posix()}',
+                    hive_partitioning=true
+                )
+                where date between date '{start}' and date '{end}'
+                """,
+            ).fetchone()
+            payload = client.get(
+                "/hotspots/daily",
+                params={"start": start, "end": end, "limit": 1000},
+            ).json()
+            assert payload["count"] == expected_count
+            assert sum(row["hotspot_count"] for row in payload["rows"]) == expected_sum
+    finally:
+        connection.close()
+
+
+def test_predictions_api_matches_sql_for_both_horizons(gold_root: Path) -> None:
+    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    connection = duckdb.connect()
+    try:
+        for horizon in (0, 2):
+            expected = connection.execute(
+                f"""
+                select count(*)
+                from read_parquet(
+                    '{(gold_root / 'risk_prediction_daily' / '*/*.parquet').as_posix()}',
+                    hive_partitioning=true
+                )
+                where date = date '2026-09-01' and horizon_days = ?
+                """,
+                [horizon],
+            ).fetchone()[0]
+            payload = client.get(
+                "/predictions/daily",
+                params={
+                    "date": "2026-09-01",
+                    "horizon_days": horizon,
+                    "limit": 1000,
+                },
+            ).json()
+            assert payload["count"] == expected
+            assert payload["total"] == expected
+    finally:
+        connection.close()
