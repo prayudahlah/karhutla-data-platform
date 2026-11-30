@@ -79,7 +79,10 @@ def gold_root(tmp_path: Path) -> Path:
              'model-1', timestamp '2026-09-01 00:00:00'),
             (date '2026-09-01', date '2026-09-01', 0,
              '0044_0034', 'Aceh', 3.375, 103.625, 0.12, 'rendah',
-             'model-1', timestamp '2026-09-01 00:00:00')
+             'model-1', timestamp '2026-09-01 00:00:00'),
+            (date '2026-09-01', date '2026-09-03', 2,
+             '0044_0035', 'Aceh', 3.625, 103.875, 0.70, 'sedang',
+             'model-3d', timestamp '2026-09-01 00:00:00')
         ) as t(
             date, target_date, horizon_days, cell_id, province,
             cell_lat, cell_lon, risk_score, risk_tier,
@@ -275,6 +278,21 @@ def test_predictions_daily_defaults_to_latest_date(client: TestClient) -> None:
     payload = response.json()
     assert payload["date"] == "2026-09-01"
     assert payload["count"] == 2
+
+
+def test_predictions_daily_filters_horizon(client: TestClient) -> None:
+    response = client.get(
+        "/predictions/daily",
+        params={"date": "2026-09-01", "horizon_days": 2},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["horizon_days"] == 2
+    assert payload["count"] == 1
+    assert payload["total"] == 1
+    assert payload["tier_counts"] == {"sedang": 1}
+    assert payload["rows"][0]["model_version"] == "model-3d"
 
 
 def test_invalid_date_returns_400(client: TestClient) -> None:

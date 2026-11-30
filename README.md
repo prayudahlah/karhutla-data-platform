@@ -3,7 +3,7 @@
 Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-day sudah aktif. Model D-D+2 belum tersedia.
+berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel prediksi aktif.
 
 ## Arsitektur singkat
 
@@ -64,19 +64,19 @@ task gold-maintenance # expire snapshot + backup katalog + verify
 
 | Tabel | Grain | Baris |
 |---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 95.360 |
-| `province_daily` | `province` × `date` | 1.216 |
-| `burn_scar_monthly` | `burn_month` × `province` | 34 |
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
+| `province_daily` | `province` × `date` | 3.420 |
+| `burn_scar_monthly` | `burn_month` × `province` | 68 |
 
-Semua uji rekonsiliasi lulus: 486.238 hotspot, 36.916 piksel scar (7.922 km²),
-6.377 label positif. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
+Semua uji rekonsiliasi lulus: 1.064.494 hotspot, 36.916 piksel scar (7.922 km²),
+6.493 label positif September. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
 Gold. **Iceberg v2 adalah jalur resmi Gold**: Parquet hanya staging dbt,
-Postgres adalah serving cache, dan ML membaca Iceberg. Detail ada di
+Postgres adalah serving cache, dan Gold canonical berada di Iceberg. Detail ada di
 `docs/roadmap-gold.md` dan `docs/adr/ADR-002-storage.md`.
 
-Catatan transisi: pipeline ML temporal saat ini masih membaca Parquet
-`hotspot_cell_day` (label same-day) agar baseline 29 fitur tidak berubah.
-Migrasi ke `cell_daily`/Iceberg dan label D..D+2 adalah pekerjaan lanjutan.
+Catatan transisi: baseline same-day masih membaca Parquet `hotspot_cell_day`
+agar 29 fitur tidak berubah; model D-D+2 sudah membaca `cell_daily`. Migrasi
+konsumen ML ke Iceberg belum selesai.
 
 Garage dan browser bucket-nya jalan lewat Compose, lalu web UI ada di
 <http://localhost:3909>:

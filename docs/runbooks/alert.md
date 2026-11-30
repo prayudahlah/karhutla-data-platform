@@ -31,16 +31,46 @@
 
 ## Telegram
 
-Isi `.env`:
+Isi `.env` root repo:
 
 ```text
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_CHAT_ID=...
 ```
 
-Lalu:
+Render dan restart:
 
 ```powershell
-python scripts/render_alertmanager.py
+task render-alertmanager
 docker restart karhutla-alertmanager
+docker exec karhutla-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+curl.exe -s http://127.0.0.1:9093/-/healthy
+```
+
+Uji kirim tanpa mencetak token:
+
+```powershell
+@'
+from dotenv import load_dotenv
+import os, requests
+
+load_dotenv(".env")
+token = os.environ["TELEGRAM_BOT_TOKEN"]
+chat_id = os.environ["TELEGRAM_CHAT_ID"]
+r = requests.post(
+    f"https://api.telegram.org/bot{token}/sendMessage",
+    data={"chat_id": chat_id, "text": "Tes Telegram Alertmanager"},
+    timeout=20,
+).json()
+print("sendMessage:", r.get("ok"))
+'@ | .\.venv\Scripts\python.exe -
+```
+
+Kalau container Alertmanager gagal resolve `api.telegram.org` dengan
+`server misbehaving`, pastikan service `alertmanager` memakai DNS publik
+(`dns: [8.8.8.8, 1.1.1.1]` di `compose/observability.yml`) lalu recreate
+service. Cek metrik notifikasi:
+
+```powershell
+curl.exe -s http://127.0.0.1:9093/metrics | Select-String 'notifications_(total|failed_total).*telegram'
 ```

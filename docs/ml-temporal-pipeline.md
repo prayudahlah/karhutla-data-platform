@@ -191,3 +191,28 @@ paired_bootstrap_delta`) dan metrik Brier. Kriteria default:
 | `Konteks cuaca/AQ kosong` | jalankan `task silver-openmeteo` lalu `task dbt-build` |
 | MLflow tidak bisa dihubungi | nyalakan service `mlflow` atau set `MLFLOW_TRACKING_URI` ke `mlruns/` |
 | Daftar fitur bergeser | periksa data/konfigurasi VIF; perbarui freeze secara sadar, jangan paksa |
+
+
+## Model risiko 3 hari: `cell-risk-3d`
+
+Model ini memakai Gold `cell_daily`, bukan `hotspot_cell_day`, dan target
+`label_risk` D..D+2. Fitur yang dipakai adalah kondisi D: hotspot tanpa tier
+langsung, FRP, scar, cuaca, AQ, lokasi, dan musim. `hotspot_kuat`,
+`hotspot_sedang`, `label_*`, dan `gap_days_min` tidak dipakai karena ikut
+menentukan atau membawa informasi label.
+
+```bash
+python -m ml.train_cell_risk
+python -m ml.predict   --model-dir data/gold/models/cell-risk-3d/<run_id>/lgbm-cell-risk-3d   --date 2026-09-30
+```
+
+Split default: train 1-12 Sep, valid 16-20 Sep, test 24-28 Sep, dengan purge
+3 hari. Artefak menyimpan `metrics.json`, `threshold.json`, `inference.json`,
+`feature_importance.csv`, dan `split_manifest.json`.
+
+Hasil run `20261129T093801Z`: PR-AUC valid 0,8605; PR-AUC test 0,8154;
+ROC-AUC test 0,9847; Brier test 0,0453; precision@100 test 0,848.
+
+Keterbatasan: label D..D+2 masih mencakup hari D, jadi model ini adalah risiko
+tiga hari termasuk hari ini, bukan early warning murni. Data hanya September
+dan test hanya lima tanggal.

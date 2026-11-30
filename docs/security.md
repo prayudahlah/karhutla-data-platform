@@ -22,4 +22,4 @@
 - API langsung di `127.0.0.1:8010` tidak mewajibkan header SSO saat `AUTH_REQUIRED=false`.
 - Role `operator` belum diimplementasikan di API.
 - Kebijakan network antar-container masih mengandalkan Compose network, belum NetworkPolicy.
-- Telegram Alertmanager membutuhkan `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`; tanpa itu alert hanya terlihat di UI.
+- Telegram Alertmanager aktif; token/chat id hanya di `.env` dan file hasil render yang gitignored.

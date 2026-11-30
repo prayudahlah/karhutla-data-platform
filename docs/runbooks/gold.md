@@ -95,6 +95,7 @@ cron/Task Scheduler adalah jadwal resmi.
 ## Batasan
 
 - Bukti F-07 memakai warehouse lokal; jalur Garage belum diuji.
-- Serving (`sync_marts`) dan ML masih membaca Parquet sampai migrasi G2/G3.
-  Sampai itu selesai, `current.json` adalah pointer Gold canonical, bukan
-  pointer konsumen.
+- Serving membaca Postgres hasil `sync_marts`; baseline ML same-day masih
+  membaca Parquet `hotspot_cell_day`, sedangkan model D-D+2 membaca
+  `cell_daily`. `current.json` adalah pointer Gold canonical, bukan pointer
+  konsumen.

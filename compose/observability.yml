@@ -25,6 +25,9 @@ services:
     image: prom/alertmanager:v0.28.1
     container_name: karhutla-alertmanager
     restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager

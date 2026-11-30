@@ -86,13 +86,13 @@ flowchart LR
 
 | Tabel | Grain | Baris (Sep–Nov 2026) |
 |---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 95.360 |
-| `province_daily` | `province` × `date` | 1.216 |
-| `burn_scar_monthly` | `burn_month` × `province` | 34 |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 1.192 baris (30 Sep 2026, same-day) |
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
+| `province_daily` | `province` × `date` | 3.420 |
+| `burn_scar_monthly` | `burn_month` × `province` | 68 |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 baris (1.192 same-day + 3.524 D-D+2) |
 
-Rekonsiliasi: total hotspot 486.238, tier kuat 45.869 / sedang 17.969 / lemah
-11.531 / kandidat 410.869, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
+Rekonsiliasi: total hotspot 1.064.494, tier kuat 47.773 / sedang 21.013 / lemah
+17.019 / kandidat 978.689, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
 di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
@@ -126,7 +126,7 @@ dashboard ada di `docs/serving.md`.
 - API menyediakan `/metrics` (counter request + histogram latency).
 - Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
 - Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
-- Alertmanager aktif; Telegram memakai `scripts/render_alertmanager.py`.
+- Alertmanager aktif; Telegram aktif memakai `scripts/render_alertmanager.py`.
 - Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.
 - Akses `/admin` dan `/predictions` dicatat ke `data/audit/access.jsonl`.
 
@@ -137,5 +137,5 @@ dashboard ada di `docs/serving.md`.
 - Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
   Metabase opsional.
 - Dashboard: HTML portal sudah ada; Metabase service opsional.
-- ML: training, Feast, MLflow, dan inference same-day sudah berjalan; API/panel prediksi same-day aktif, model D-D+2 belum.
+- ML: training, Feast, MLflow, inference same-day, dan model D-D+2 (`cell-risk-3d`) sudah berjalan; panel memakai horizon 2.
 - Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.
