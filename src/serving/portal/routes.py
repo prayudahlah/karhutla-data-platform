@@ -66,16 +66,15 @@ def _render(
         {"name": name, "url": url, "note": note}
         for name, url, note in (
             ("Grafana", settings.grafana_url, "Metrik dan log operasional"),
-            ("Metabase", settings.metabase_url, "Dashboard mart Gold"),
+            ("Metabase", settings.metabase_dashboard_url or settings.metabase_url,
+             "Dashboard mart Gold"),
+            ("MLflow", settings.mlflow_url, "Experiment dan model"),
+            ("Loki", settings.loki_url, "Log terpusat"),
             ("Prefect", settings.prefect_url, "Jadwal dan riwayat job"),
         )
         if url
     ]
-    dashboard_url = (
-        settings.metabase_dashboard_url
-        or settings.metabase_url
-        or "/dashboard"
-    )
+    dashboard_url = "/dashboard"
     payload = {
         "user": user,
         "role": role,
