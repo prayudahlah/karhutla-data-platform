@@ -74,11 +74,7 @@ def _render(
         )
         if url
     ]
-    dashboard_url = (
-        settings.metabase_dashboard_url
-        or settings.metabase_url
-        or "/dashboard"
-    )
+    dashboard_url = "/dashboard"
     payload = {
         "user": user,
         "role": role,
