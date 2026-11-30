@@ -101,16 +101,6 @@ Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Template
 `src/serving/templates/dashboard.html` memakai `base.html` (nav dan footer
 portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
 
-Fitur UI terbaru:
-
-- rentang default mengikuti `latest_date` dari `/health` (30 hari terakhir);
-- filter `start`, `end`, `province`, `horizon`, dan tab disimpan di URL;
-- preset 7/30/90 hari dan toggle **Same-day / D–D+2**;
-- banner memisahkan tanggal data hotspot dan tanggal prediksi terbaru;
-- tombol CSV untuk hotspot harian dan prediksi;
-- quick link ke Grafana, Metabase, MLflow, Loki, Prefect, API, dan katalog;
-- loading state `aria-busy` dan empty/error state yang lebih jelas.
-
 1. Dashboard memanggil API yang sama:
    `/hotspots/summary`, `/hotspots/daily/total`, `/burn-scar/monthly`,
    `/cells/hotspots`, `/meta/provinces`, dan `/health`.

@@ -21,11 +21,9 @@ observability, keamanan, dan batasan.
    - `python -m batch.gold.publish --check`.
    - Sebutkan 202/202 uji dbt lulus.
 5. **Prediksi**
-   - Dashboard default memakai 30 hari terakhir dari data terbaru.
-   - Tunjukkan toggle **Same-day / D–D+2**.
+   - Buka `/dashboard#tren`.
    - Tunjukkan panel same-day: 1.192 sel untuk 30 September 2026.
    - Tunjukkan panel D-D+2: 3.524 sel; 168 tinggi, 113 sedang, 3.243 rendah.
-   - Jelaskan banner bahwa data hotspot terbaru 29 November, sedangkan prediksi masih 30 September.
    - API: `/predictions/daily?horizon_days=0` dan `horizon_days=2`.
 6. **Observability**
    - Prometheus `http://localhost:9090/targets`.

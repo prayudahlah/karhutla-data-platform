@@ -101,7 +101,6 @@ tiga hari termasuk hari ini”, bukan early warning murni.
 - Tabel Postgres: `gold_cell_daily`, `gold_province_daily`,
   `gold_burn_scar_monthly`, `gold_risk_prediction_daily`.
 - Dashboard menampilkan panel same-day dan D-D+2.
-- Dashboard default memakai 30 hari terakhir dari `latest_date`; filter tersimpan di URL, ada preset 7/30/90 hari, toggle horizon, CSV, dan quick link layanan.
 - Metabase **Karhutla Overview** menampilkan tren hotspot, tier risiko, top provinsi, dan prediksi terbaru; screenshot `docs/screenshots/metabase-overview.jpg`.
 - Katalog dan lineage tersedia di `/catalog` dan `/lineage`.
 

@@ -11,7 +11,7 @@
   } catch (error) {}
 })();
 </script>
-<link rel="stylesheet" href="/static/dashboard.css?v=20261130UI3">
+<link rel="stylesheet" href="/static/dashboard.css?v=20261123V">
 {% endblock %}
 {% block content %}
 <section class="dash-hero">
@@ -19,13 +19,6 @@
     <div class="hero-copy">
       <div class="breadcrumb"><a href="/">Ringkasan</a> / Dashboard</div>
       <h1 class="serif">Pantau Karhutla</h1>
-    </div>
-    <div class="dash-quicklinks" aria-label="Tautan layanan">
-      {% for service in services %}
-      <a href="{{ service.url }}" target="_blank" rel="noopener">{{ service.name }}</a>
-      {% endfor %}
-      <a href="/docs">API</a>
-      <a href="/catalog">Katalog</a>
     </div>
   </div>
 </section>
@@ -45,8 +38,8 @@
       </button>
     </div>
     <form class="dash-toolbar dash-form-row" id="dash-filter" aria-label="Filter data">
-      <label class="dash-field">Mulai<input type="date" id="dash-start" aria-label="Tanggal mulai" value=""></label>
-      <label class="dash-field">Selesai<input type="date" id="dash-end" aria-label="Tanggal selesai" value=""></label>
+      <label class="dash-field">Mulai<input type="date" id="dash-start" value="2026-09-01"></label>
+      <label class="dash-field">Selesai<input type="date" id="dash-end" value="2026-09-30"></label>
       <label class="dash-field">Provinsi
         <select id="dash-province">
           <option value="">Semua provinsi</option>
@@ -54,17 +47,9 @@
       </label>
       <button class="btn btn-primary" id="dash-apply" type="submit">Terapkan</button>
     </form>
-    <div class="dash-presets" id="dash-presets" role="group" aria-label="Rentang cepat">
-      <button type="button" data-days="7">7 hari</button>
-      <button type="button" data-days="30">30 hari</button>
-      <button type="button" data-days="90">90 hari</button>
-      <button type="button" data-days="all">Semua</button>
-    </div>
   </div>
 
   <div class="notice dash-error" id="dash-error" hidden role="alert"></div>
-  <div class="dash-coverage" id="dash-coverage" hidden aria-live="polite"></div>
-  <div class="dash-freshness-wrap"><span class="dash-freshness" id="freshness" role="status">Memuat status data…</span></div>
 
   <section class="dash-tabpanel" id="panel-sebaran" role="tabpanel" aria-labelledby="tab-sebaran" tabindex="0">
     <div class="tab-kpis">
@@ -88,7 +73,6 @@
             <h2 class="dash-title">Peta sebaran hotspot</h2>
             <p class="dash-sub" id="map-date">30 Sep 2026</p>
           </div>
-          <button class="btn-ghost" id="map-reset" type="button">Reset fokus</button>
         </div>
         <div class="map-frame">
           <svg id="map-hotspot" viewBox="-30 0 700 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Peta sebaran sel hotspot"></svg>
@@ -123,9 +107,6 @@
             <p class="dash-sub">Harian · garis putus rata-rata 7 hari</p>
           </div>
           <span class="dash-badge" id="daily-badge">—</span>
-        </div>
-        <div class="dash-panel-tools">
-          <button type="button" class="btn-ghost" id="daily-csv">CSV</button>
         </div>
         <div class="trend-frame">
           <svg id="chart-daily" viewBox="0 0 720 270" role="img" aria-label="Tren hotspot harian"></svg>
@@ -250,14 +231,8 @@
             <h2 class="dash-title" id="prediction-title">Risiko D-D+2.</h2>
             <p class="dash-sub" id="prediction-sub">Model 3 hari</p>
           </div>
-          <span class="dash-badge done" id="prediction-badge">D-D+2</span>
+          <span class="dash-badge done" id="prediction-badge">D+0</span>
         </div>
-        <div class="dash-horizon" id="dash-horizon" role="group" aria-label="Horizon prediksi">
-          <button type="button" data-horizon="0">Same-day</button>
-          <button type="button" data-horizon="2" aria-pressed="true">D–D+2</button>
-          <button type="button" class="btn-ghost" id="prediction-csv">CSV</button>
-        </div>
-        <div class="prediction-status" id="prediction-status" hidden aria-live="polite"></div>
         <div class="pred-kpis">
           <div class="pred-kpi">
             <span class="kicker">Sel risiko tinggi</span>
@@ -285,18 +260,18 @@
         <div class="dash-head">
           <div>
             <div class="kicker">Kesiapan</div>
-            <h2 class="dash-title">Status model.</h2>
-            <p class="dash-sub">Model dan prediksi aktif</p>
+            <h2 class="dash-title">Menuju prediksi.</h2>
+            <p class="dash-sub">Checklist integrasi ML</p>
           </div>
           <span class="dash-badge done" id="readiness-badge">Aktif</span>
         </div>
         <ul class="readiness-list">
           <li><span>Model artifact</span><b class="status done" id="readiness-model">Ada</b></li>
           <li><span>Endpoint <span class="mono">/predictions/daily</span></span><b class="status done" id="readiness-endpoint">200</b></li>
-          <li><span>Tabel <span class="mono">risk_prediction_daily</span></span><b class="status done" id="readiness-table">4.716</b></li>
+          <li><span>Tabel <span class="mono">risk_prediction_daily</span></span><b class="status done" id="readiness-table">1.192</b></li>
           <li><span>Panel dashboard</span><b class="status done" id="readiness-panel">Aktif</b></li>
         </ul>
-        <p class="panel-note" id="readiness-note">Model D–D+2 aktif. Prediksi tersedia untuk 30 September 2026.</p>
+        <p class="panel-note" id="readiness-note">Model same-day: panel menampilkan risiko D+0, bukan D-D+2.</p>
       </article>
     </div>
   </section>
@@ -304,4 +279,4 @@
 <div class="chart-tooltip" id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script src="/static/dashboard.js?v=20261130UI3" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="/static/dashboard.js?v=20261129M8" defer></script>{% endblock %}
