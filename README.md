@@ -5,6 +5,9 @@ Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
 berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel prediksi aktif.
 
+- Laporan akhir: `docs/final-report.md`
+- Slide demo: `docs/slides-karhutla.pptx`
+
 ## Arsitektur singkat
 
 | VM | Peran | Isi |
@@ -24,11 +27,11 @@ Detail ada di `docs/data-sources.md`.
 
 ## Quick start
 
-Belum bisa dijalankan karena service Compose masih placeholder.
-
 1. Copy `.env.example` menjadi `.env` untuk node batch dan core, lalu `stream/.env.example` menjadi `stream/.env` untuk node stream. Keduanya `chmod 600`.
 2. Install [Task](https://taskfile.dev): `winget install Task.Task` di Windows.
-3. Lihat daftar perintah.
+3. Lihat daftar perintah: `task --list`.
+4. Nyalakan observability: `task up-obs`.
+5. Nyalakan API/serving sesuai kebutuhan: lihat `docs/runbooks/deploy.md`.
 
 ```bash
 task --list
