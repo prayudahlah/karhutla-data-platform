@@ -3,7 +3,15 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { start: "2026-09-01", end: "2026-09-30", province: "" };
+  const state = {
+    start: "",
+    end: "",
+    province: "",
+    horizon: 2,
+  };
+  let latestHealth = null;
+  let lastPrediction = null;
+  let mapResetFocus = null;
 
   const number = new Intl.NumberFormat("id-ID");
   const decimal = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
@@ -20,6 +28,13 @@
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return year + "-" + month + "-" + day;
+  };
+
+  const shiftIso = (iso, days) => {
+    if (!iso) return "";
+    const date = new Date(iso + "T00:00:00");
+    date.setDate(date.getDate() + days);
+    return isoDate(date);
   };
 
   const dateLong = (iso) => {
@@ -108,6 +123,7 @@
     const box = $("dash-error");
     box.textContent = message;
     box.hidden = false;
+    console.error(message);
   };
 
   const hideError = () => {
@@ -117,8 +133,13 @@
   const setLoading = (loading) => {
     const button = $("dash-apply");
     if (button) button.disabled = loading;
+    const wrap = document.querySelector(".dash-wrap");
+    if (wrap) {
+      wrap.classList.toggle("is-loading", loading);
+      wrap.setAttribute("aria-busy", String(loading));
+    }
     const fresh = $("freshness");
-    if (loading && fresh) fresh.textContent = "Memuat data…";
+    if (loading && fresh) fresh.textContent = "Memuat data...";
   };
 
   const query = (extra = {}) => {
@@ -336,6 +357,7 @@
     const horizon = Number(data.horizon_days || 0);
     const date = data.date || state.end;
     const model = data.model_version || "model same-day";
+    lastPrediction = data;
 
     const title = $("prediction-title");
     if (title) {
@@ -450,10 +472,45 @@
     $("readiness-endpoint").textContent = "200";
     $("readiness-panel").textContent = rows.length ? "Aktif" : "Menunggu data";
     $("readiness-badge").textContent = rows.length ? "Aktif" : "Menunggu data";
+    const requestedDate = data.requestedDate || "";
+    const statusBox = $("prediction-status");
+    if (statusBox) {
+      let message = "";
+      if (!rows.length) {
+        message = "Belum ada prediksi untuk tanggal ini.";
+      } else if (requestedDate && date && requestedDate !== date) {
+        message =
+          "Prediksi untuk " +
+          dateLong(requestedDate) +
+          " belum tersedia. Menampilkan prediksi terbaru " +
+          dateLong(date) +
+          ".";
+      }
+      statusBox.textContent = message;
+      statusBox.hidden = !message;
+    }
+
+    const coverage = $("dash-coverage");
+    if (coverage) {
+      const dataDate = latestHealth && latestHealth.latest_date;
+      if (dataDate && date && dataDate !== date) {
+        coverage.textContent =
+          "Data hotspot terbaru " +
+          dateLong(dataDate) +
+          " | prediksi tersedia " +
+          dateLong(date) +
+          ". Pilih tanggal prediksi untuk melihat panel yang sesuai.";
+        coverage.hidden = false;
+      } else {
+        coverage.hidden = true;
+      }
+    }
+
+    $("readiness-model").textContent = model ? "Ada" : "Belum";
     $("readiness-note").textContent = rows.length
       ? horizon === 0
-        ? "Model same-day: panel menampilkan risiko D+0."
-        : "Model 3 hari: panel menampilkan risiko D-D+" + horizon + "."
+        ? "Model same-day aktif untuk " + dateLong(date) + "."
+        : "Model D-D+" + horizon + " aktif untuk " + dateLong(date) + "."
       : "Endpoint aktif, tetapi belum ada baris prediksi untuk tanggal ini.";
 
     const readiness = $("model-readiness");
@@ -467,6 +524,7 @@
   function renderAll(data) {
     hideTooltip();
     const { summaryRows, dailyRows, monthlyRows, health, cells, predictions } = data;
+    latestHealth = health;
     renderSummary(summaryRows, monthlyRows);
     renderSparkline(dailyRows, "spark-total");
     renderSparkline(dailyRows, "spark-peak");
@@ -1562,6 +1620,7 @@
           : "—";
     };
     setFocus(defaultProvince);
+    mapResetFocus = () => setFocus(top ? top.province : "");
 
     const colors = palette();
     const land =
@@ -1800,26 +1859,42 @@
       });
       if (state.province) cellParams.set("province", state.province);
       const cellsUrl = "/cells/hotspots?" + cellParams.toString();
-      const predictionParams = new URLSearchParams({
+      const predictionBase = new URLSearchParams({
         limit: "5000",
-        horizon_days: "2",
+        horizon_days: String(state.horizon),
       });
-      if (state.end) predictionParams.set("date", state.end);
-      if (state.province) predictionParams.set("province", state.province);
-      const predictionsUrl = "/predictions/daily?" + predictionParams.toString();
-      const [summary, daily, monthly, health, cells, predictions] = await Promise.all([
-        getJson("/hotspots/summary?" + query()),
-        getJson("/hotspots/daily/total?" + query({ limit: "1000" })),
-        getJson("/burn-scar/monthly?" + scarQuery()),
-        getJson("/health"),
-        getJson(cellsUrl).catch(() => ({ rows: [] })),
-        getJson(predictionsUrl).catch(() => ({
-          rows: [],
-          count: 0,
-          total: 0,
-          tier_counts: {},
-        })),
-      ]);
+      if (state.province) predictionBase.set("province", state.province);
+      const latestPredictionsUrl =
+        "/predictions/daily?" + predictionBase.toString();
+      const selectedPredictionParams = new URLSearchParams(
+        predictionBase.toString(),
+      );
+      if (state.end) selectedPredictionParams.set("date", state.end);
+      const selectedPredictionsUrl =
+        "/predictions/daily?" + selectedPredictionParams.toString();
+      const emptyPrediction = {
+        rows: [],
+        count: 0,
+        total: 0,
+        tier_counts: {},
+      };
+      const [summary, daily, monthly, health, cells, latestPrediction, selectedPrediction] =
+        await Promise.all([
+          getJson("/hotspots/summary?" + query()),
+          getJson("/hotspots/daily/total?" + query({ limit: "1000" })),
+          getJson("/burn-scar/monthly?" + scarQuery()),
+          getJson("/health"),
+          getJson(cellsUrl).catch(() => ({ rows: [] })),
+          getJson(latestPredictionsUrl).catch(() => emptyPrediction),
+          getJson(selectedPredictionsUrl).catch(() => emptyPrediction),
+        ]);
+      const predictions = (selectedPrediction.rows || []).length
+        ? { ...selectedPrediction, requestedDate: state.end }
+        : {
+            ...latestPrediction,
+            requestedDate: state.end,
+            fallback: Boolean(latestPrediction.date && latestPrediction.date !== state.end),
+          };
 
       const summaryRows = summary.rows || [];
       const dailyRows = daily.rows || [];
@@ -1861,16 +1936,59 @@
     }
   }
 
+  function syncUrl() {
+    const params = new URLSearchParams(location.search);
+    params.set("start", state.start);
+    params.set("end", state.end);
+    params.set("horizon", String(state.horizon));
+    if (state.province) params.set("province", state.province);
+    else params.delete("province");
+    history.replaceState(
+      null,
+      "",
+      location.pathname + "?" + params.toString() + location.hash,
+    );
+  }
+
+  function setDateInputs() {
+    $("dash-start").value = state.start;
+    $("dash-end").value = state.end;
+  }
+
+  function setHorizonButtons() {
+    document
+      .querySelectorAll("#dash-horizon button[data-horizon]")
+      .forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(Number(button.dataset.horizon) === state.horizon),
+        );
+      });
+  }
+
   function applyFilters() {
     const start = $("dash-start").value;
     const end = $("dash-end").value;
     if (!start || !end || start > end) {
-      showError("Rentang tanggal tidak valid.");
+      showError("Rentang tanggal tidak valid. Pastikan tanggal mulai sebelum tanggal selesai.");
       return;
     }
     state.start = start;
     state.end = end;
     state.province = $("dash-province").value;
+    syncUrl();
+    load();
+  }
+
+  function applyPreset(days) {
+    const end = (latestHealth && latestHealth.latest_date) || state.end;
+    if (!end) return;
+    const start =
+      days === "all" ? shiftIso(end, -365) : shiftIso(end, -(Number(days) - 1));
+    state.start = start;
+    state.end = end;
+    setDateInputs();
+    syncUrl();
     load();
   }
 
@@ -1879,6 +1997,94 @@
       event.preventDefault();
       applyFilters();
     });
+    document.querySelectorAll("#dash-presets button").forEach((button) => {
+      button.addEventListener("click", () => applyPreset(button.dataset.days));
+    });
+    document.querySelectorAll("#dash-horizon button[data-horizon]").forEach(
+      (button) => {
+        button.addEventListener("click", () => {
+          state.horizon = Number(button.dataset.horizon) === 0 ? 0 : 2;
+          setHorizonButtons();
+          syncUrl();
+          load();
+        });
+      },
+    );
+  }
+
+  function downloadCsv(filename, rows) {
+    if (!rows || !rows.length) return;
+    const headers = Object.keys(rows[0]);
+    const escape = (value) => {
+      const text = value == null ? "" : String(value);
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const lines = [
+      headers.join(","),
+      ...rows.map((row) => headers.map((key) => escape(row[key])).join(",")),
+    ];
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function bindMapReset() {
+    const button = $("map-reset");
+    if (button) {
+      button.addEventListener("click", () => {
+        if (mapResetFocus) mapResetFocus();
+      });
+    }
+  }
+
+  function bindCsv() {
+    $("daily-csv").addEventListener("click", () => {
+      downloadCsv("hotspot-harian.csv", (lastData && lastData.dailyRows) || []);
+    });
+    $("prediction-csv").addEventListener("click", () => {
+      downloadCsv(
+        state.horizon === 0
+          ? "prediksi-same-day.csv"
+          : "prediksi-d-d-plus-2.csv",
+        (lastPrediction && lastPrediction.rows) || [],
+      );
+    });
+  }
+
+  async function bootstrap() {
+    const params = new URLSearchParams(location.search);
+    let health = null;
+    try {
+      health = await getJson("/health");
+      latestHealth = health;
+    } catch (_) {
+      /* Rentang default tetap memakai tanggal hari ini bila health gagal. */
+    }
+    const latest = (health && health.latest_date) || isoDate(new Date());
+    let start = params.get("start") || shiftIso(latest, -29);
+    let end = params.get("end") || latest;
+    if (!start || !end || start > end) {
+      start = shiftIso(end, -29);
+    }
+    state.start = start;
+    state.end = end;
+    state.province = params.get("province") || "";
+    state.horizon = params.get("horizon") === "0" ? 0 : 2;
+    setDateInputs();
+    setHorizonButtons();
+    syncUrl();
+    await loadProvinces();
+    const province = $("dash-province");
+    if (province && state.province) province.value = state.province;
+    await load();
   }
 
   const TABS = ["sebaran", "tren"];
@@ -1894,7 +2100,7 @@
       panel.hidden = !active;
     });
     if (focus) $("tab-" + next).focus();
-    if (updateHash) history.replaceState(null, "", "#" + next);
+    if (updateHash) history.replaceState(null, "", location.pathname + location.search + "#" + next);
   }
 
   function bindTabs() {
@@ -1927,7 +2133,8 @@
     bindTooltips();
     bindTabs();
     bindFilters();
-    loadProvinces();
-    load();
+    bindCsv();
+    bindMapReset();
+    bootstrap();
   });
 })();
