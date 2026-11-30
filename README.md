@@ -5,13 +5,16 @@ Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
 berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel prediksi aktif.
 
+- Laporan akhir: `docs/final-report.md`
+- Slide demo: `docs/slides-karhutla.pptx`
+
 ## Arsitektur singkat
 
 | VM | Peran | Isi |
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
 
 Detail ada di `docs/architecture.md`.
 
@@ -24,11 +27,11 @@ Detail ada di `docs/data-sources.md`.
 
 ## Quick start
 
-Belum bisa dijalankan karena service Compose masih placeholder.
-
 1. Copy `.env.example` menjadi `.env` untuk node batch dan core, lalu `stream/.env.example` menjadi `stream/.env` untuk node stream. Keduanya `chmod 600`.
 2. Install [Task](https://taskfile.dev): `winget install Task.Task` di Windows.
-3. Lihat daftar perintah.
+3. Lihat daftar perintah: `task --list`.
+4. Nyalakan observability: `task up-obs`.
+5. Nyalakan API/serving sesuai kebutuhan: lihat `docs/runbooks/deploy.md`.
 
 ```bash
 task --list
@@ -187,7 +190,7 @@ Detail ada di `docs/serving.md`.
 
 | Perintah | Fungsi |
 |---|---|
-| `task up-obs` | Prometheus, Alertmanager, dan Grafana provisioning |
+| `task up-obs` | Prometheus, Alertmanager, Grafana, Loki, dan Alloy |
 | `task backup` | Backup Postgres + Iceberg ke `backups/` |
 | `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji |
 | `task benchmark` | Benchmark API + Gold check, CSV dan grafik |
@@ -197,6 +200,9 @@ Endpoint operasional:
 - Prometheus: <http://127.0.0.1:9090>
 - Alertmanager: <http://127.0.0.1:9093>
 - Grafana: lewat SSO di `https://grafana.127.0.0.1.nip.io:18443`
+- Loki: <http://127.0.0.1:3100> (debug lokal)
+- Alloy: <http://127.0.0.1:12345> (debug lokal)
+- Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
 `AUTH_REQUIRED=false` dipakai untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan set `AUTH_REQUIRED=true`.

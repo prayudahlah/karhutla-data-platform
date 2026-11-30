@@ -27,7 +27,7 @@ Parquet untuk tes lokal.
 |---|---|
 | `task gold-refresh` | build Gold + publish Iceberg strict |
 | `task serving-dev` | jalankan API di `http://127.0.0.1:8000` |
-| `task serving-sync` | salin 3 mart dari Iceberg ke Postgres (butuh `DATABASE_DSN`) |
+| `task serving-sync` | salin 4 mart dari Iceberg ke Postgres (butuh `DATABASE_DSN`) |
 | `task up-core` | nyalakan Prefect, Postgres, API, Metabase (opsional) |
 
 Contoh lokal:
