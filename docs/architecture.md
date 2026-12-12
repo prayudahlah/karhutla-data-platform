@@ -84,16 +84,17 @@ flowchart LR
 
 ### Gold
 
-| Tabel | Grain | Baris (Sep–Nov 2026) |
-|---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
-| `province_daily` | `province` × `date` | 3.420 |
-| `burn_scar_monthly` | `burn_month` × `province` | 68 |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 baris (1.192 same-day + 3.524 D-D+2) |
+| Tabel | Grain |
+|---|---|
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) |
+| `province_daily` | `province` × `date` |
+| `burn_scar_monthly` | `burn_month` × `province` |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` |
 
-Rekonsiliasi: total hotspot 1.064.494, tier kuat 47.773 / sedang 21.013 / lemah
-17.019 / kandidat 978.689, scar 36.924 piksel ≈ 7.923,89 km². Semua diuji otomatis
-di `dbt/tests/`.
+Jumlah baris, rekonsiliasi hotspot/scar, dan label ada di
+`evidence/numbers.json`; ringkasan tabel ada di `README.md`. Skrip
+`scripts/check_docs_numbers.py` memastikan keduanya tidak menyimpang; semua
+rekonsiliasi diuji otomatis di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
 (4 `implemented`) dengan owner,

@@ -13,6 +13,17 @@ Jadwalkan di host (bukan di worker Prefect, karena butuh akses Docker):
 30 4 * * * cd /opt/karhutla && /usr/bin/env task backup >> logs/backup.log 2>&1
 ```
 
+Di Windows (mesin pengembangan ini) jadwal dipasang lewat Task Scheduler:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_schedules.ps1
+schtasks /Run /TN "Karhutla Backup"   # uji sekali
+```
+
+Status lokal: task **Karhutla Backup** aktif harian 04.30; uji manual berhasil
+membuat `backups/<stamp>/` berisi `postgres.dump`, `iceberg/`, dan
+`manifest.json`.
+
 Output di `backups/<timestamp>/`:
 
 - `postgres.dump`

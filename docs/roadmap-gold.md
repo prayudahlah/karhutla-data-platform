@@ -13,13 +13,11 @@ Status per 29 November 2026. Basis: `dev` setelah Silver selesai; build terbaru 
 
 Total `dbt build`: **202 lulus, 0 gagal**, ±2 menit.
 
-Rekonsiliasi yang diuji otomatis:
+Rekonsiliasi yang diuji otomatis (angka kanonik di `evidence/numbers.json`):
 
-- hotspot: 1.064.494 baris; tier kuat 47.773, sedang 21.013, lemah 17.019,
-  kandidat 978.689
-- label September: 6.493 positif dari 105.720 sel-hari; Oktober 471 dari
-  109.244; November menunggu scar MCD64A1
-- scar: 36.924 piksel = 7.923,89 km², tersebar di 34 provinsi
+- hotspot dan tier (kuat/sedang/lemah/kandidat)
+- label September, Oktober, dan November (menunggu scar MCD64A1)
+- scar: piksel dan km², tersebar di 34 provinsi
 - dua build berturut-turut menghasilkan isi identik (0 baris berbeda)
 - Iceberg v2: 4 tabel, ≥3 snapshot per tabel, upsert 1 partisi,
   schema evolution, backup/restore katalog (`task gold-publish`)
@@ -64,8 +62,8 @@ Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi
    disimpan untuk audit.
 4. Semesta sel hanya sel yang pernah ada hotspot, jadi sel daratan yang tidak
    pernah terbakar tidak menjadi contoh negatif.
-5. Scar di `cell_daily` hanya dari sel dalam semesta (36.803 dari 36.924
-   piksel); rekonsiliasi penuh memakai `burn_scar_monthly` dan
+5. Scar di `cell_daily` hanya dari sel dalam semesta (sebagian piksel scar;
+   total di `evidence/numbers.json`); rekonsiliasi penuh memakai `burn_scar_monthly` dan
    `province_daily`.
 
 ## Berikutnya (di luar ML)

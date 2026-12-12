@@ -128,6 +128,22 @@ def _restore_postgres(dump: Path) -> dict[str, int]:
     return counts
 
 
+def _iceberg_published_at(target: Path) -> str | None:
+    """Ambil published_at dari pointer Iceberg hasil restore."""
+    for name in ("current.json", "publish_state.json"):
+        path = target / name
+        if not path.is_file():
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        value = payload.get("published_at")
+        if value:
+            return str(value)
+    return None
+
+
 def _restore_iceberg(source: Path, target: Path) -> dict[str, object]:
     if target.exists():
         shutil.rmtree(target)
@@ -145,7 +161,12 @@ def _restore_iceberg(source: Path, target: Path) -> dict[str, object]:
         capture_output=True,
         text=True,
     )
-    return {"path": str(target), "check_exit": check.returncode, "check": check.stdout[-2000:]}
+    return {
+        "path": str(target),
+        "published_at": _iceberg_published_at(target),
+        "check_exit": check.returncode,
+        "check": check.stdout[-2000:],
+    }
 
 
 def main() -> int:

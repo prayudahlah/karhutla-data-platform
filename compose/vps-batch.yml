@@ -148,8 +148,10 @@ services:
       - path: ../.env
         required: false
     environment:
-      # Alamat dari dalam jaringan compose, bukan dari host.
-      PREFECT_API_URL: http://core:4200/api
+      # Alamat Prefect dari dalam container. Produksi: http://core:4200/api.
+      # Lokal Docker Desktop: http://host.docker.internal:14200/api.
+      PREFECT_API_URL: ${WORKER_PREFECT_API_URL:-http://core:4200/api}
+      DATABASE_DSN: ${WORKER_DATABASE_DSN:-}
       GARAGE_ENDPOINT: http://garage:3900
       GARAGE_FORCE_PATH_STYLE: "true"
       MLFLOW_TRACKING_URI: http://mlflow:5000

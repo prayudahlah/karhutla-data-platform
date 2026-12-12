@@ -85,8 +85,10 @@ butuh akses Docker, bukan dari worker Prefect.
 Daftarkan deployment: `prefect deploy --all`.
 
 Status lokal 2026-12-12: 6 deployment terdaftar di Prefect (port host
-`PREFECT_HOST_PORT`, default 4200), worker `default` aktif, dan run manual
-`gold-daily/gold-daily` selesai **COMPLETED**.
+`PREFECT_HOST_PORT`, default 4200), worker `prefect-worker` berjalan sebagai
+container (`restart: unless-stopped`), dan run manual `gold-daily/gold-daily`
+selesai **COMPLETED**. Worker memakai `WORKER_PREFECT_API_URL` dan
+`WORKER_DATABASE_DSN` dari `.env`.
 
 ## Kalau gagal
 

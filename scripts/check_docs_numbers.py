@@ -35,10 +35,11 @@ def _load() -> dict:
 
 def _checks(numbers: dict) -> list[tuple[str, str]]:
     gold = numbers["gold"]
-    labels = numbers["labels"]
     silver = numbers["silver"]
     scar_px = _id(silver["burn_scar_pixels"])
     scar_km2 = _id(silver["burn_scar_area_km2"])
+    # Angka Gold/Silver kanonik hanya di README.md; dokumen lain merujuk
+    # evidence/numbers.json agar tidak ada duplikasi yang bisa menyimpang.
     return [
         ("README.md", _id(gold["cell_daily"])),
         ("README.md", _id(gold["province_daily"])),
@@ -46,19 +47,6 @@ def _checks(numbers: dict) -> list[tuple[str, str]]:
         ("README.md", _id(silver["firms_rows"])),
         ("README.md", scar_px),
         ("README.md", scar_km2),
-        ("docs/architecture.md", _id(gold["cell_daily"])),
-        ("docs/architecture.md", _id(gold["province_daily"])),
-        ("docs/architecture.md", _id(gold["burn_scar_monthly"])),
-        ("docs/architecture.md", _id(gold["risk_prediction_daily"])),
-        ("docs/architecture.md", scar_px),
-        ("docs/architecture.md", scar_km2),
-        ("docs/roadmap-gold.md", _id(silver["firms_rows"])),
-        ("docs/roadmap-gold.md", scar_px),
-        ("docs/roadmap-gold.md", scar_km2),
-        ("docs/roadmap-gold.md", _id(labels["positive_2026_09"])),
-        ("docs/roadmap-gold.md", _id(labels["positive_2026_10"])),
-        ("evidence/README.md", _id(gold["cell_daily"])),
-        ("evidence/README.md", _id(gold["risk_prediction_daily"])),
         ("evidence/README.md", _id(silver["firms_rows"])),
         ("evidence/README.md", f"{numbers['tests']['unit_functions']} unit test"),
         ("evidence/README.md", f"{numbers['tests']['unit_files']} berkas"),

@@ -92,3 +92,19 @@ def test_restore_ok_requires_core_tables() -> None:
         }
     )
     assert not restore._restore_ok({})
+
+
+def test_iceberg_published_at_reads_pointer(tmp_path: Path) -> None:
+    restore = _restore_module()
+    (tmp_path / "current.json").write_text(
+        json.dumps({"published_at": "2026-12-12T07:00:00+00:00"}),
+        encoding="utf-8",
+    )
+
+    assert restore._iceberg_published_at(tmp_path) == "2026-12-12T07:00:00+00:00"
+
+
+def test_iceberg_published_at_handles_missing_pointer(tmp_path: Path) -> None:
+    restore = _restore_module()
+
+    assert restore._iceberg_published_at(tmp_path) is None

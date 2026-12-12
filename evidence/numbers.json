@@ -1,6 +1,7 @@
 {
   "as_of": "2026-11-29",
-  "note": "Angka Gold/Silver yang dipakai di dokumen. Perbarui file ini dan dokumen terkait setelah publish/backfill baru.",
+  "canonical_doc": "README.md",
+  "note": "Angka Gold/Silver kanonik. README memuat ringkasan; dokumen lain merujuk ke file ini. Perbarui setelah publish/backfill baru.",
   "gold": {
     "cell_daily": 317160,
     "province_daily": 3420,
@@ -21,7 +22,7 @@
     "burn_scar_area_km2": 7923.89
   },
   "tests": {
-    "unit_functions": 528,
+    "unit_functions": 530,
     "unit_files": 54
   }
 }
