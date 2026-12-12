@@ -9,6 +9,7 @@ Status per 21 November 2026. Basis: `dev` setelah Silver selesai.
 | `cell_daily` | `cell_id` × `date` | 95.360 | 13 uji + 1 singular |
 | `province_daily` | `province` × `date` | 1.216 | 6 uji + 2 singular |
 | `burn_scar_monthly` | `burn_month` × `province` | 34 | 5 uji + 3 singular |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 1.192 | inference + parity |
 
 Total `dbt build --select tag:gold`: **57 lulus, 0 gagal**, ±7 detik.
 
@@ -20,7 +21,7 @@ Rekonsiliasi yang diuji otomatis:
   `label_complete`
 - scar: 36.916 piksel = 7.922,17 km², tersebar di 34 provinsi
 - dua build berturut-turut menghasilkan isi identik (0 baris berbeda)
-- Iceberg v2: 3 tabel, ≥3 snapshot per tabel, upsert 1 partisi,
+- Iceberg v2: 4 tabel, ≥3 snapshot per tabel, upsert 1 partisi,
   schema evolution, backup/restore katalog (`task gold-publish`)
 
 ## Perintah
@@ -35,11 +36,10 @@ Rekonsiliasi yang diuji otomatis:
 | `task gold-maintenance` | expire snapshot + backup katalog + verify |
 | `task gold-check` | lint, unit test, lalu build Gold |
 
-Katalog memuat 4 tabel Gold (3 `implemented`, `risk_prediction_daily` masih
-`planned`) dengan owner, klasifikasi, retensi, grain, dan schema. Lineage berisi
+Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi, grain, dan schema. Lineage berisi
 13 node dan 13 edge Bronze → Silver → Gold.
 
-`risk_prediction_daily` hanya disiapkan foldernya; isinya menunggu inference ML.
+`risk_prediction_daily` berisi 1.192 baris same-day untuk 30 September 2026.
 
 ## Keputusan desain
 

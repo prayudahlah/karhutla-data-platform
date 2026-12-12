@@ -34,14 +34,15 @@ def test_catalog_tables_have_owner_and_classification() -> None:
         assert table["schema"]
 
 
-def test_planned_table_is_marked() -> None:
+def test_prediction_table_is_implemented() -> None:
     catalog = build_catalog(CONTRACT_DIR)
-    planned = next(
+    prediction = next(
         table for table in catalog["tables"] if table["name"] == "risk_prediction_daily"
     )
 
-    assert planned["status"] == "planned"
-    assert planned["source_models"] == ["cell_daily"]
+    assert prediction["status"] == "implemented"
+    assert prediction["source_models"] == ["cell_daily"]
+    assert prediction["business_key"] == ["date", "target_date", "cell_id"]
 
 
 def test_lineage_edges_connect_known_nodes() -> None:

@@ -19,7 +19,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from serving.audit import install_audit
 from serving.db import GoldStore, GoldUnavailable
+from serving.metrics import install_metrics
 from serving.portal import routes as portal_routes
 from serving.portal.loader import PortalData
 from serving.routers import include_routers
@@ -58,6 +60,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(portal_routes.router)
     include_routers(app)
+    install_metrics(app)
+    install_audit(app, resolved)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

@@ -16,5 +16,16 @@
   {% else %}
     <div class="notice">Tidak ada header identitas. Halaman dibuka langsung, bukan lewat Caddy dan Authelia.</div>
   {% endif %}
+
+  {% if services %}
+    <h2 class="serif">Layanan operasional.</h2>
+    <ul>
+      {% for service in services %}
+        <li><a href="{{ service.url }}">{{ service.name }}</a> — {{ service.note }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p class="lead">Akses sensitif dicatat ke <span class="mono">data/audit/access.jsonl</span>. Port API langsung hanya untuk pengembangan; produksi lewat Caddy/Authelia.</p>
 </div>
 {% endblock %}

@@ -1,12 +1,53 @@
 # Deploy Runbook
 
 ## Prasyarat
-TBD
+
+- Docker Desktop menyala
+- `.env` terisi (Garage, FIRMS, SSO, Telegram opsional)
+- `infra/authelia/configuration.yml` sudah dirender
+- `infra/alertmanager/alertmanager.yml` sudah dirender
 
 ## Urutan deploy
-1. TBD
-2. TBD
-3. TBD
+
+1. Render konfigurasi:
+
+```powershell
+python scripts/render_authelia.py
+python scripts/render_alertmanager.py
+```
+
+2. Nyalakan stack penuh:
+
+```powershell
+docker compose --env-file .env `
+  -f compose/base.yml -f compose/vps-stream.yml -f compose/dev.yml `
+  -f compose/vps-batch.yml -f compose/vps-core.yml `
+  -f compose/vps-portal.yml -f compose/observability.yml `
+  -f compose/local.override.yml --profile full --profile sso up -d
+```
+
+3. Cek status:
+
+```powershell
+docker compose --env-file .env `
+  -f compose/base.yml -f compose/vps-stream.yml -f compose/dev.yml `
+  -f compose/vps-batch.yml -f compose/vps-core.yml `
+  -f compose/vps-portal.yml -f compose/observability.yml `
+  -f compose/local.override.yml --profile full --profile sso ps
+```
 
 ## Health check
-TBD
+
+| Layanan | URL |
+|---|---|
+| API | http://127.0.0.1:8010/health |
+| Prediksi | http://127.0.0.1:8010/predictions/daily |
+| Prometheus | http://127.0.0.1:9090/-/ready |
+| Alertmanager | http://127.0.0.1:9093/-/ready |
+| Prefect | http://127.0.0.1:4200/api/health |
+| MLflow | http://127.0.0.1:5000/health |
+| Metabase | http://127.0.0.1:3000/api/health |
+
+## Stop
+
+Gunakan `down` dengan file Compose yang sama. Jangan menghapus volume tanpa backup.

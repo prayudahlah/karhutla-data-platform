@@ -11,10 +11,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from serving.auth import Identity, require_admin
 from serving.portal.catalog import (
     catalog_summary,
     freshness_view,
@@ -158,19 +159,22 @@ def dataset_page(request: Request, name: str) -> HTMLResponse:
 
 
 @router.get("/admin", response_class=HTMLResponse)
-def admin_page(request: Request) -> HTMLResponse:
+def admin_page(
+    request: Request,
+    identity: Identity = Depends(require_admin),
+) -> HTMLResponse:
     """Halaman khusus admin.
 
-    Akses dijaga Caddy dan Authelia. Halaman ini hanya menampilkan identitas
-    yang dikirim proxy, supaya uji 403 bisa dibedakan dari 404.
+    Akses dijaga Caddy/Authelia dan dependency ``require_admin`` sebagai
+    pertahanan kedua di level API.
     """
     return _render(
         request,
         "admin.html",
         {
             "active": "admin",
-            "user": request.headers.get("Remote-User", ""),
-            "groups": request.headers.get("Remote-Groups", ""),
+            "user": identity.user,
+            "groups": ", ".join(identity.groups),
         },
     )
 

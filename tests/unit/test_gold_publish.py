@@ -58,6 +58,18 @@ def gold_root(tmp_path: Path) -> Path:
             root / "burn_scar_monthly" / "burn_month=2026-09",
             "select 'Aceh' as province, 'Sumatera' as island, 7 as scar_pixels",
         )
+        _write_parquet(
+            connection,
+            root / "risk_prediction_daily" / "date=2026-09-01",
+            "select date '2026-09-01' as date, "
+            "date '2026-09-01' as target_date, "
+            "cast(0 as smallint) as horizon_days, "
+            "'0044_0033' as cell_id, 'Aceh' as province, "
+            "1.0 as cell_lat, 2.0 as cell_lon, "
+            "0.8 as risk_score, 'tinggi' as risk_tier, "
+            "'model-1' as model_version, "
+            "timestamp '2026-09-01 00:00:00' as predicted_at",
+        )
     finally:
         connection.close()
     return root
@@ -68,7 +80,7 @@ def iceberg_root(tmp_path: Path) -> Path:
     return tmp_path / "iceberg"
 
 
-def test_publish_all_creates_three_tables(
+def test_publish_all_creates_four_tables(
     gold_root: Path,
     iceberg_root: Path,
 ) -> None:
@@ -84,6 +96,7 @@ def test_publish_all_creates_three_tables(
         "gold.cell_daily": 1,
         "gold.province_daily": 2,
         "gold.burn_scar_monthly": 1,
+        "gold.risk_prediction_daily": 1,
     }
     assert all(summary["snapshot_count"] >= 1 for summary in summaries)
 
@@ -245,6 +258,7 @@ def test_strict_publish_writes_state_and_current(
         "cell_daily",
         "province_daily",
         "burn_scar_monthly",
+        "risk_prediction_daily",
     }
     for name, info in state["tables"].items():
         assert info["parquet"] == info["iceberg"]

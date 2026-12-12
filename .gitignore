@@ -51,4 +51,6 @@ htmlcov/
 # artefak tooling lokal (.openchamber/screenshots)
 .openchamber/
 infra/authelia/configuration.yml
+infra/alertmanager/alertmanager.yml
 .coverage
+backups/

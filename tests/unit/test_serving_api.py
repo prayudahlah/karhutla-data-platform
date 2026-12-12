@@ -70,7 +70,30 @@ def gold_root(tmp_path: Path) -> Path:
         """
     )
 
-    for table in ("province_daily", "burn_scar_monthly", "cell_daily"):
+    con.execute(
+        """
+        create table risk_prediction_daily as
+        select * from (values
+            (date '2026-09-01', date '2026-09-01', 0,
+             '0044_0033', 'Aceh', 3.125, 103.375, 0.91, 'tinggi',
+             'model-1', timestamp '2026-09-01 00:00:00'),
+            (date '2026-09-01', date '2026-09-01', 0,
+             '0044_0034', 'Aceh', 3.375, 103.625, 0.12, 'rendah',
+             'model-1', timestamp '2026-09-01 00:00:00')
+        ) as t(
+            date, target_date, horizon_days, cell_id, province,
+            cell_lat, cell_lon, risk_score, risk_tier,
+            model_version, predicted_at
+        )
+        """
+    )
+
+    for table in (
+        "province_daily",
+        "burn_scar_monthly",
+        "cell_daily",
+        "risk_prediction_daily",
+    ):
         folder = tmp_path / table / (
             "burn_month=2026-09" if table == "burn_scar_monthly" else "date=2026-09-01"
         )
@@ -206,11 +229,52 @@ def test_cells_hotspots_for_date(client: TestClient) -> None:
     assert rows[0]["hotspot_count"] == 6
 
 
-def test_predictions_are_not_available_yet(client: TestClient) -> None:
+def test_predictions_daily_returns_rows(client: TestClient) -> None:
+    response = client.get("/predictions/daily", params={"date": "2026-09-01"})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 2
+    assert payload["total"] == 2
+    assert payload["tier_counts"] == {"rendah": 1, "tinggi": 1}
+    assert payload["horizon_days"] == 0
+    assert payload["model_version"] == "model-1"
+    assert payload["rows"][0]["risk_tier"] == "tinggi"
+    assert payload["rows"][0]["risk_score"] == 0.91
+
+
+def test_predictions_daily_filters_province_and_limit(client: TestClient) -> None:
+    response = client.get(
+        "/predictions/daily",
+        params={"date": "2026-09-01", "province": "Aceh", "limit": 1},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    assert payload["total"] == 2
+    assert payload["tier_counts"] == {"rendah": 1, "tinggi": 1}
+    assert payload["rows"][0]["cell_id"] == "0044_0033"
+
+
+def test_predictions_daily_empty_for_unknown_date(client: TestClient) -> None:
+    response = client.get("/predictions/daily", params={"date": "2026-09-02"})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 0
+    assert payload["total"] == 0
+    assert payload["tier_counts"] == {}
+    assert payload["rows"] == []
+
+
+def test_predictions_daily_defaults_to_latest_date(client: TestClient) -> None:
     response = client.get("/predictions/daily")
 
-    assert response.status_code == 503
-    assert "belum tersedia" in response.json()["detail"]
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["date"] == "2026-09-01"
+    assert payload["count"] == 2
 
 
 def test_invalid_date_returns_400(client: TestClient) -> None:
@@ -245,6 +309,10 @@ def test_partition_columns_are_read_from_folder_names(tmp_path: Path) -> None:
         "burn_scar_monthly": (
             "burn_month=2026-09",
             "select 'Aceh' as province, 1 as scar_pixels",
+        ),
+        "risk_prediction_daily": (
+            "date=2026-09-01",
+            "select 'Aceh' as province, 0.9 as risk_score",
         ),
     }
     con = duckdb.connect()

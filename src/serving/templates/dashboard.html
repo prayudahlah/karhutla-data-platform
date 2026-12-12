@@ -166,7 +166,7 @@
       <div class="tab-kpi"><span class="kicker">Rata-rata harian</span><b id="tab2-avg">—</b><span id="tab2-avg-sub">—</span></div>
       <div class="tab-kpi"><span class="kicker">Hari terdata</span><b id="tab2-days">—</b><span id="tab2-days-sub">—</span></div>
       <div class="tab-kpi"><span class="kicker">Puncak Σ FRP</span><b id="tab2-frp">—</b><span id="tab2-frp-sub">—</span></div>
-      <div class="tab-kpi text"><span class="kicker">Kesiapan model</span><b class="todo">1/4</b><span>Checklist terpenuhi</span></div>
+      <div class="tab-kpi text"><span class="kicker">Kesiapan model</span><b class="todo" id="model-readiness">1/4</b><span>Checklist terpenuhi</span></div>
     </div>
     <div class="dash-grid">
       <article class="dash-panel span-7">
@@ -224,43 +224,54 @@
         </div>
       </article>
 
-      <article class="dash-panel span-7 dash-prediction">
+            <article class="dash-panel span-7 dash-prediction">
         <div class="dash-head">
           <div>
             <div class="kicker">Prediksi</div>
-            <h2 class="dash-title">Risiko D–D+2.</h2>
-            <p class="dash-sub">Panel menunggu model ML</p>
+            <h2 class="dash-title" id="prediction-title">Risiko hari ini.</h2>
+            <p class="dash-sub" id="prediction-sub">Model same-day, D+0</p>
           </div>
-          <span class="dash-badge warn">Menunggu ML</span>
+          <span class="dash-badge done" id="prediction-badge">D+0</span>
         </div>
-        <p class="pred-copy">Setelah <span class="mono">risk_prediction_daily</span> terisi, panel ini menampilkan probabilitas per sel dan provinsi. <span class="mono">label_risk</span> di Gold adalah label historis untuk latihan, bukan prediksi.</p>
-        <div class="pred-horizon" aria-label="Pratinjau horizon prediksi D sampai D+2">
-          <div class="horizon-day"><span>D</span><div class="horizon-grid">{% for _ in range(8) %}<i></i>{% endfor %}</div></div>
-          <div class="horizon-day"><span>D+1</span><div class="horizon-grid">{% for _ in range(8) %}<i></i>{% endfor %}</div></div>
-          <div class="horizon-day"><span>D+2</span><div class="horizon-grid">{% for _ in range(8) %}<i></i>{% endfor %}</div></div>
+        <div class="pred-kpis">
+          <div class="pred-kpi">
+            <span class="kicker">Sel risiko tinggi</span>
+            <b id="prediction-high">-</b>
+            <span id="prediction-high-sub">-</span>
+          </div>
+          <div class="pred-kpi">
+            <span class="kicker">Provinsi tertinggi</span>
+            <b id="prediction-province">-</b>
+            <span id="prediction-province-sub">-</span>
+          </div>
+          <div class="pred-kpi">
+            <span class="kicker">Rata-rata skor</span>
+            <b id="prediction-score">-</b>
+            <span id="prediction-score-sub">-</span>
+          </div>
         </div>
-        <div class="pred-pipeline">
-          <span class="chip">cell_daily</span><span class="arrow">→</span><span class="chip">model</span><span class="arrow">→</span><span class="chip">risk_prediction_daily</span>
-        </div>
-        <p class="panel-note">Endpoint <span class="mono">/predictions/daily</span> akan mengembalikan 200 setelah model di-deploy.</p>
+        <div class="pred-tier" id="prediction-tier" aria-label="Distribusi tier risiko"></div>
+        <div class="rank-list" id="prediction-top"></div>
+        <div class="pred-cells" id="prediction-cells"></div>
+        <p class="panel-note" id="prediction-note">-</p>
       </article>
 
-      <article class="dash-panel span-5">
+            <article class="dash-panel span-5">
         <div class="dash-head">
           <div>
             <div class="kicker">Kesiapan</div>
             <h2 class="dash-title">Menuju prediksi.</h2>
             <p class="dash-sub">Checklist integrasi ML</p>
           </div>
-          <span class="dash-badge warn">Belum aktif</span>
+          <span class="dash-badge done" id="readiness-badge">Aktif</span>
         </div>
         <ul class="readiness-list">
-          <li><span>Model artifact</span><b class="status todo">Belum</b></li>
-          <li><span>Endpoint <span class="mono">/predictions/daily</span></span><b class="status todo">503</b></li>
-          <li><span>Tabel <span class="mono">risk_prediction_daily</span></span><b class="status todo">Kosong</b></li>
-          <li><span>Panel dashboard</span><b class="status done">Siap</b></li>
+          <li><span>Model artifact</span><b class="status done" id="readiness-model">Ada</b></li>
+          <li><span>Endpoint <span class="mono">/predictions/daily</span></span><b class="status done" id="readiness-endpoint">200</b></li>
+          <li><span>Tabel <span class="mono">risk_prediction_daily</span></span><b class="status done" id="readiness-table">1.192</b></li>
+          <li><span>Panel dashboard</span><b class="status done" id="readiness-panel">Aktif</b></li>
         </ul>
-        <p class="panel-note">Yang perlu disepakati dengan pemilik ML: grain sel, horizon label D–D+2, dan penulisan hasil ke tabel prediksi.</p>
+        <p class="panel-note" id="readiness-note">Model same-day: panel menampilkan risiko D+0, bukan D-D+2.</p>
       </article>
     </div>
   </section>
@@ -268,4 +279,4 @@
 <div class="chart-tooltip" id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script src="/static/dashboard.js?v=20261123V" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="/static/dashboard.js?v=20261129M5" defer></script>{% endblock %}

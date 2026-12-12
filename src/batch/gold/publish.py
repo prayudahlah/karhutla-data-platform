@@ -52,6 +52,7 @@ TABLES: dict[str, str] = {
     "cell_daily": "date",
     "province_daily": "date",
     "burn_scar_monthly": "burn_month",
+    "risk_prediction_daily": "date",
 }
 
 DEFAULT_GOLD_ROOT = Path(
@@ -78,6 +79,11 @@ CHECKSUM_QUERIES: dict[str, str] = {
     "burn_scar_monthly": (
         "select count(*) as row_count, sum(scar_pixels) as scar_sum, "
         "max(burn_month) as max_month from {source}"
+    ),
+    "risk_prediction_daily": (
+        "select count(*) as row_count, sum(risk_score) as score_sum, "
+        "max(date) as max_date, count(distinct cell_id) as cell_count "
+        "from {source}"
     ),
 }
 
@@ -390,7 +396,7 @@ def publish_all(
     if not strict:
         return summaries
 
-    # strict selalu memeriksa ketiga tabel supaya current.json menunjuk
+    # strict selalu memeriksa semua tabel supaya current.json menunjuk
     # snapshot yang konsisten, bukan hanya tabel yang baru dipublish.
     checks = check_all(catalog, connection, gold_root, tuple(TABLES))
     failed = [check for check in checks if not check["ok"]]

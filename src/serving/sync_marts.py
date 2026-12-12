@@ -28,6 +28,7 @@ MART_TABLES: dict[str, str] = {
     "gold_cell_daily": "cell_daily",
     "gold_province_daily": "province_daily",
     "gold_burn_scar_monthly": "burn_scar_monthly",
+    "gold_risk_prediction_daily": "risk_prediction_daily",
 }
 
 
