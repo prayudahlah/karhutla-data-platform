@@ -2,6 +2,11 @@
 
 Status: data asli, 21 November 2026. Branch `feat/gold-layer`.
 
+> Catatan 29 November 2026: build ulang mencakup 1 September–29 November 2026
+> dengan 317.160 `cell_daily`, 3.420 `province_daily`, dan 68
+> `burn_scar_monthly`. Artefak dan snapshot di dokumen ini berasal dari run
+> 21 November 2026; `risk_prediction_daily` tidak termasuk dalam run F-07.
+
 ## Data yang dipakai
 
 Bukan fixture. Ini Gold hasil `dbt build --select tag:gold` dari Silver
@@ -102,8 +107,8 @@ task gold-maintenance
    operasionalnya ada di `docs/runbooks/gold.md` (`task gold-maintenance`);
    deployment cron/Prefect belum dipasang.
 3. Serving sekarang membaca Postgres yang disalin dari Iceberg (`sync_marts`);
-   API memakai Postgres bila `DATABASE_DSN` diisi. ML masih membaca Parquet
-   sampai helper Iceberg dipakai.
+   API memakai Postgres bila `DATABASE_DSN` diisi. ML same-day masih membaca
+   Parquet; model D-D+2 membaca `cell_daily`.
 
 ## Kesimpulan
 

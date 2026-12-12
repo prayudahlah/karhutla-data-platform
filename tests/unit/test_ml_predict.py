@@ -15,6 +15,7 @@ from ml.predict import (
     ModelBundle,
     align_features,
     build_output,
+    load_cell_daily_features,
     load_model_bundle,
     load_same_day_features,
     run_inference,
@@ -194,7 +195,7 @@ def test_write_predictions_is_idempotent(tmp_path: Path) -> None:
     assert len(list(tmp_path.glob("date=*"))) == 1
     assert first["rows"] == second["rows"] == 2
     assert first["tier_counts"] == {"rendah": 1, "tinggi": 1}
-    assert (tmp_path / "_manifests" / "date=2026-09-30.json").is_file()
+    assert (tmp_path / "_manifests" / "date=2026-09-30-h0.json").is_file()
     stored = pd.read_parquet(partition)
     assert len(stored) == 2
 
@@ -268,7 +269,7 @@ def test_run_inference_rejects_non_same_day_model(tmp_path: Path) -> None:
         json.dumps(
             {
                 "prediction_horizon_days": 2,
-                "feature_source": "cell_daily",
+                "feature_source": "unknown",
                 "categorical_columns": ["province"],
             }
         ),
@@ -314,3 +315,79 @@ def test_run_inference_writes_partition(tmp_path: Path) -> None:
     stored = pd.read_parquet(output_root / "date=2026-09-30" / "part-00000.parquet")
     assert len(stored) == 2
     assert stored["risk_score"].between(0, 1).all()
+
+def test_load_cell_daily_features_adds_date_features(tmp_path: Path) -> None:
+    day = date(2026, 9, 30)
+    root = tmp_path / "data" / "gold" / "published" / "cell_daily"
+    frame = pd.DataFrame(
+        {
+            "cell_id": ["c1"],
+            "province": ["Aceh"],
+            "date": [day],
+            "cell_lat": [3.0],
+            "cell_lon": [103.0],
+            "hotspot_count": [4],
+            "label_risk": [1],
+            "label_complete": [True],
+        }
+    )
+    _write_partition(root, day, frame)
+    settings = MLSettings(gold_root=tmp_path / "data" / "gold")
+
+    result = load_cell_daily_features(day, settings)
+
+    assert len(result) == 1
+    assert "doy_sin" in result.columns
+    assert "doy_cos" in result.columns
+    assert "month" in result.columns
+    assert result.loc[0, "center_lat"] == 3.0
+    assert result.loc[0, "center_lon"] == 103.0
+    assert "label_risk" not in result.columns
+
+
+def test_write_predictions_keeps_other_horizon(tmp_path: Path) -> None:
+    day = date(2026, 9, 30)
+    same_day = build_output(
+        pd.DataFrame(
+            {
+                "cell_id": ["c1"],
+                "province": ["Aceh"],
+                "center_lat": [3.0],
+                "center_lon": [103.0],
+            }
+        ),
+        np.array([0.2]),
+        _bundle(),
+        day,
+    )
+    forecast = build_output(
+        pd.DataFrame(
+            {
+                "cell_id": ["c2"],
+                "province": ["Bali"],
+                "center_lat": [4.0],
+                "center_lon": [104.0],
+            }
+        ),
+        np.array([0.8]),
+        _bundle(prediction_horizon_days=2, feature_source="cell_daily"),
+        day,
+    )
+
+    write_predictions(
+        same_day,
+        root=tmp_path,
+        prediction_date=day,
+        bundle=_bundle(),
+    )
+    write_predictions(
+        forecast,
+        root=tmp_path,
+        prediction_date=day,
+        bundle=_bundle(prediction_horizon_days=2, feature_source="cell_daily"),
+    )
+
+    stored = pd.read_parquet(tmp_path / "date=2026-09-30" / "part-00000.parquet")
+    assert stored["horizon_days"].value_counts().to_dict() == {0: 1, 2: 1}
+    assert (tmp_path / "_manifests" / "date=2026-09-30-h0.json").is_file()
+    assert (tmp_path / "_manifests" / "date=2026-09-30-h2.json").is_file()

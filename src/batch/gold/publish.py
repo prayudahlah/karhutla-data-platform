@@ -81,7 +81,7 @@ CHECKSUM_QUERIES: dict[str, str] = {
         "max(burn_month) as max_month from {source}"
     ),
     "risk_prediction_daily": (
-        "select count(*) as row_count, sum(risk_score) as score_sum, "
+        "select count(*) as row_count, round(sum(risk_score), 6) as score_sum, "
         "max(date) as max_date, count(distinct cell_id) as cell_count "
         "from {source}"
     ),

@@ -79,7 +79,10 @@ def gold_root(tmp_path: Path) -> Path:
              'model-1', timestamp '2026-09-01 00:00:00'),
             (date '2026-09-01', date '2026-09-01', 0,
              '0044_0034', 'Aceh', 3.375, 103.625, 0.12, 'rendah',
-             'model-1', timestamp '2026-09-01 00:00:00')
+             'model-1', timestamp '2026-09-01 00:00:00'),
+            (date '2026-09-01', date '2026-09-03', 2,
+             '0044_0035', 'Aceh', 3.625, 103.875, 0.70, 'sedang',
+             'model-3d', timestamp '2026-09-01 00:00:00')
         ) as t(
             date, target_date, horizon_days, cell_id, province,
             cell_lat, cell_lon, risk_score, risk_tier,
@@ -94,6 +97,15 @@ def gold_root(tmp_path: Path) -> Path:
         "cell_daily",
         "risk_prediction_daily",
     ):
+        if table == "province_daily":
+            for day in ("2026-09-01", "2026-09-02"):
+                folder = tmp_path / table / f"date={day}"
+                folder.mkdir(parents=True)
+                con.execute(
+                    f"copy (select * from province_daily where date = date '{day}') "
+                    f"to '{(folder / 'part.parquet').as_posix()}' (format parquet)"
+                )
+            continue
         folder = tmp_path / table / (
             "burn_month=2026-09" if table == "burn_scar_monthly" else "date=2026-09-01"
         )
@@ -277,6 +289,21 @@ def test_predictions_daily_defaults_to_latest_date(client: TestClient) -> None:
     assert payload["count"] == 2
 
 
+def test_predictions_daily_filters_horizon(client: TestClient) -> None:
+    response = client.get(
+        "/predictions/daily",
+        params={"date": "2026-09-01", "horizon_days": 2},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["horizon_days"] == 2
+    assert payload["count"] == 1
+    assert payload["total"] == 1
+    assert payload["tier_counts"] == {"sedang": 1}
+    assert payload["rows"][0]["model_version"] == "model-3d"
+
+
 def test_invalid_date_returns_400(client: TestClient) -> None:
     response = client.get("/hotspots/daily", params={"start": "2026-13-01"})
 
@@ -403,3 +430,61 @@ def test_health_marks_missing_iceberg(gold_root: Path) -> None:
 
     assert payload["iceberg"]["status"] == "missing"
     assert payload["iceberg"]["stale"] is True
+
+
+def test_hotspot_api_matches_sql_for_two_ranges(gold_root: Path) -> None:
+    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    connection = duckdb.connect()
+    try:
+        for start, end in (
+            ("2026-09-01", "2026-09-01"),
+            ("2026-09-01", "2026-09-02"),
+        ):
+            expected_count, expected_sum = connection.execute(
+                f"""
+                select count(*), coalesce(sum(hotspot_count), 0)
+                from read_parquet(
+                    '{(gold_root / 'province_daily' / '*/*.parquet').as_posix()}',
+                    hive_partitioning=true
+                )
+                where date between date '{start}' and date '{end}'
+                """,
+            ).fetchone()
+            payload = client.get(
+                "/hotspots/daily",
+                params={"start": start, "end": end, "limit": 1000},
+            ).json()
+            assert payload["count"] == expected_count
+            assert sum(row["hotspot_count"] for row in payload["rows"]) == expected_sum
+    finally:
+        connection.close()
+
+
+def test_predictions_api_matches_sql_for_both_horizons(gold_root: Path) -> None:
+    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    connection = duckdb.connect()
+    try:
+        for horizon in (0, 2):
+            expected = connection.execute(
+                f"""
+                select count(*)
+                from read_parquet(
+                    '{(gold_root / 'risk_prediction_daily' / '*/*.parquet').as_posix()}',
+                    hive_partitioning=true
+                )
+                where date = date '2026-09-01' and horizon_days = ?
+                """,
+                [horizon],
+            ).fetchone()[0]
+            payload = client.get(
+                "/predictions/daily",
+                params={
+                    "date": "2026-09-01",
+                    "horizon_days": horizon,
+                    "limit": 1000,
+                },
+            ).json()
+            assert payload["count"] == expected
+            assert payload["total"] == expected
+    finally:
+        connection.close()

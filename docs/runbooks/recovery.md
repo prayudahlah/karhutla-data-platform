@@ -12,6 +12,24 @@ Output di `backups/<timestamp>/`:
 - `iceberg/`
 - `manifest.json`
 
+## Backup Garage
+
+```powershell
+python scripts/backup_garage.py backup --prefix silver/firms
+```
+
+Contoh restore ke bucket uji:
+
+```powershell
+python scripts/backup_garage.py restore `
+  --backup backups/<stamp>/garage `
+  --bucket lakehouse-restore `
+  --prefix restore-test/
+```
+
+Manifest Garage menyimpan bucket, prefix, jumlah objek, ukuran, dan daftar
+objek. Jangan menyimpan access key/secret di manifest.
+
 ## Restore
 
 Restore Postgres ke database uji dan Iceberg ke folder uji:
@@ -26,10 +44,10 @@ Verifikasi yang diharapkan:
 
 | Tabel | Baris |
 |---|---:|
-| `gold_cell_daily` | 88.890 |
-| `gold_province_daily` | 1.140 |
+| `gold_cell_daily` | 317.160 |
+| `gold_province_daily` | 3.420 |
 | `gold_burn_scar_monthly` | 68 |
-| `gold_risk_prediction_daily` | 1.192 |
+| `gold_risk_prediction_daily` | 4.716 |
 
 Iceberg `--check` harus `ok` untuk empat tabel.
 

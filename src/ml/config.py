@@ -115,6 +115,10 @@ class MLSettings:
         return self.silver_root / "firms" / "hotspot"
 
     @property
+    def cell_daily_root(self) -> Path:
+        return self.gold_root / "published" / "cell_daily"
+
+    @property
     def weather_root(self) -> Path:
         return self.silver_root / "open_meteo" / "weather"
 

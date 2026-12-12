@@ -31,7 +31,16 @@ LOGGER = logging.getLogger("ml.predict")
 
 DEFAULT_OUTPUT_ROOT = Path("data/gold/published/risk_prediction_daily")
 DEFAULT_MODEL_NAME = "lgbm-temporal-29"
-LABEL_COLUMNS = ("label", "label_complete", "tier", "burn_date", "gap_days")
+LABEL_COLUMNS = (
+    "label",
+    "label_risk",
+    "label_hotspot_count",
+    "label_window_end",
+    "label_complete",
+    "tier",
+    "burn_date",
+    "gap_days",
+)
 
 
 class InferenceError(RuntimeError):
@@ -310,6 +319,31 @@ def load_same_day_features(
     return merged.reset_index(drop=True)
 
 
+def load_cell_daily_features(
+    prediction_date: date,
+    settings: MLSettings,
+) -> pd.DataFrame:
+    """Muat fitur ``cell_daily`` untuk model risiko D-D+2."""
+    root = settings.gold_root / "published" / "cell_daily"
+    frame = _read_partition(root, prediction_date, "cell_daily")
+    frame = _normalise_date_column(frame)
+    frame = frame.loc[frame["date"].dt.date == prediction_date].copy()
+    if frame.empty:
+        raise InferenceError(
+            f"cell_daily untuk {prediction_date.isoformat()} kosong setelah filter"
+        )
+    day = frame["date"].dt.dayofyear
+    frame["doy_sin"] = np.sin(2 * np.pi * day / 365.25)
+    frame["doy_cos"] = np.cos(2 * np.pi * day / 365.25)
+    frame["month"] = frame["date"].dt.month.astype("int8")
+    frame["center_lat"] = pd.to_numeric(frame["cell_lat"], errors="coerce")
+    frame["center_lon"] = pd.to_numeric(frame["cell_lon"], errors="coerce")
+    drop_columns = [column for column in LABEL_COLUMNS if column in frame.columns]
+    if drop_columns:
+        frame = frame.drop(columns=drop_columns)
+    return frame.reset_index(drop=True)
+
+
 def align_features(
     frame: pd.DataFrame,
     bundle: ModelBundle,
@@ -471,6 +505,26 @@ def write_predictions(
 
     root.mkdir(parents=True, exist_ok=True)
     partition = root / f"date={prediction_date.isoformat()}"
+    existing = None
+    if partition.is_dir():
+        parquet_files = list(partition.glob("*.parquet"))
+        if parquet_files:
+            existing = pd.read_parquet(partition)
+            same_date = pd.to_datetime(existing["date"]).dt.date == prediction_date
+            same_horizon = (
+                pd.to_numeric(existing["horizon_days"], errors="coerce")
+                == bundle.prediction_horizon_days
+            )
+            existing = existing.loc[~(same_date & same_horizon)].copy()
+
+    combined = output
+    if existing is not None and not existing.empty:
+        combined = pd.concat([existing, output], ignore_index=True)
+        combined = combined.sort_values(
+            ["date", "horizon_days", "cell_id"],
+            kind="stable",
+        ).reset_index(drop=True)
+
     manifest_dir = root / "_manifests"
     manifest_dir.mkdir(parents=True, exist_ok=True)
     temporary = root / f".tmp-{uuid4().hex}"
@@ -485,12 +539,15 @@ def write_predictions(
         "target_date": output["target_date"].iloc[0].isoformat(),
         "horizon_days": int(bundle.prediction_horizon_days),
         "prediction_type": (
-            "nowcast_same_day" if bundle.prediction_horizon_days == 0 else "forecast"
+            "nowcast_same_day"
+            if bundle.prediction_horizon_days == 0
+            else f"forecast_h{int(bundle.prediction_horizon_days)}"
         ),
         "model_version": bundle.model_version,
         "model_status": bundle.model_status,
         "feature_source": bundle.feature_source,
         "rows": int(len(output)),
+        "combined_rows": int(len(combined)),
         "score": _score_summary(output["risk_score"]),
         "tier_counts": tier_counts,
         "threshold_high": bundle.threshold_high,
@@ -500,7 +557,7 @@ def write_predictions(
     }
 
     try:
-        output.to_parquet(
+        combined.to_parquet(
             temporary / "part-00000.parquet",
             index=False,
             compression="zstd",
@@ -509,7 +566,9 @@ def write_predictions(
             shutil.rmtree(partition)
         temporary.rename(partition)
 
-        manifest_path = manifest_dir / f"date={prediction_date.isoformat()}.json"
+        manifest_path = manifest_dir / (
+            f"date={prediction_date.isoformat()}-h{bundle.prediction_horizon_days}.json"
+        )
         manifest_temporary = manifest_dir / f".tmp-{uuid4().hex}.json"
         manifest_temporary.write_text(
             json.dumps(manifest, indent=2, default=str),
@@ -539,21 +598,26 @@ def run_inference(
     """Jalankan inference same-day dan kembalikan ringkasan."""
     resolved_settings = settings or MLSettings.from_env()
     bundle = load_model_bundle(model_dir)
-    if bundle.feature_source != "gold_features":
-        raise InferenceError(
-            f"Adapter fitur {bundle.feature_source!r} belum tersedia. "
-            "Script ini baru membaca ml_feature_cell_day + ml_feature_province_day."
+    if bundle.feature_source == "gold_features":
+        if bundle.prediction_horizon_days != 0:
+            raise InferenceError(
+                "Model gold_features hanya mendukung horizon 0 (same-day)."
+            )
+        frame = load_same_day_features(
+            prediction_date,
+            resolved_settings,
+            allow_missing_context=allow_missing_context,
         )
-    if bundle.prediction_horizon_days != 0:
+    elif bundle.feature_source == "cell_daily":
+        if bundle.prediction_horizon_days != 2:
+            raise InferenceError(
+                "Model cell_daily harus memakai prediction_horizon_days=2."
+            )
+        frame = load_cell_daily_features(prediction_date, resolved_settings)
+    else:
         raise InferenceError(
-            "Script ini baru mendukung model same-day (horizon 0). "
-            "Model D+1/D+2 butuh adapter dan evaluasi terpisah."
+            f"Adapter fitur {bundle.feature_source!r} belum tersedia."
         )
-    frame = load_same_day_features(
-        prediction_date,
-        resolved_settings,
-        allow_missing_context=allow_missing_context,
-    )
     if limit is not None:
         if limit <= 0:
             raise InferenceError("--limit harus lebih dari 0")

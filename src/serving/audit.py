@@ -14,7 +14,7 @@ from serving.settings import Settings
 
 LOGGER = logging.getLogger("serving.audit")
 _LOCK = Lock()
-AUDIT_PREFIXES = ("/admin", "/predictions")
+AUDIT_PREFIXES = ("/admin", "/ops", "/predictions")
 
 
 def _should_audit(path: str) -> bool:

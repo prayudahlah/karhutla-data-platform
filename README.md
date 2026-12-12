@@ -3,7 +3,10 @@
 Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-day sudah aktif. Model D-D+2 belum tersedia.
+berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel prediksi aktif.
+
+- Laporan akhir: `docs/final-report.md`
+- Slide demo: `docs/slides-karhutla.pptx`
 
 ## Arsitektur singkat
 
@@ -11,7 +14,7 @@ berjalan**. Tabel prediksi same-day sudah terisi; API dan panel prediksi same-da
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
 
 Detail ada di `docs/architecture.md`.
 
@@ -24,11 +27,11 @@ Detail ada di `docs/data-sources.md`.
 
 ## Quick start
 
-Belum bisa dijalankan karena service Compose masih placeholder.
-
 1. Copy `.env.example` menjadi `.env` untuk node batch dan core, lalu `stream/.env.example` menjadi `stream/.env` untuk node stream. Keduanya `chmod 600`.
 2. Install [Task](https://taskfile.dev): `winget install Task.Task` di Windows.
-3. Lihat daftar perintah.
+3. Lihat daftar perintah: `task --list`.
+4. Nyalakan observability: `task up-obs`.
+5. Nyalakan API/serving sesuai kebutuhan: lihat `docs/runbooks/deploy.md`.
 
 ```bash
 task --list
@@ -64,19 +67,19 @@ task gold-maintenance # expire snapshot + backup katalog + verify
 
 | Tabel | Grain | Baris |
 |---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 95.360 |
-| `province_daily` | `province` × `date` | 1.216 |
-| `burn_scar_monthly` | `burn_month` × `province` | 34 |
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
+| `province_daily` | `province` × `date` | 3.420 |
+| `burn_scar_monthly` | `burn_month` × `province` | 68 |
 
-Semua uji rekonsiliasi lulus: 486.238 hotspot, 36.916 piksel scar (7.922 km²),
-6.377 label positif. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
+Semua uji rekonsiliasi lulus: 1.064.494 hotspot, 36.916 piksel scar (7.922 km²),
+6.493 label positif September. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
 Gold. **Iceberg v2 adalah jalur resmi Gold**: Parquet hanya staging dbt,
-Postgres adalah serving cache, dan ML membaca Iceberg. Detail ada di
+Postgres adalah serving cache, dan Gold canonical berada di Iceberg. Detail ada di
 `docs/roadmap-gold.md` dan `docs/adr/ADR-002-storage.md`.
 
-Catatan transisi: pipeline ML temporal saat ini masih membaca Parquet
-`hotspot_cell_day` (label same-day) agar baseline 29 fitur tidak berubah.
-Migrasi ke `cell_daily`/Iceberg dan label D..D+2 adalah pekerjaan lanjutan.
+Catatan transisi: baseline same-day masih membaca Parquet `hotspot_cell_day`
+agar 29 fitur tidak berubah; model D-D+2 sudah membaca `cell_daily`. Migrasi
+konsumen ML ke Iceberg belum selesai.
 
 Garage dan browser bucket-nya jalan lewat Compose, lalu web UI ada di
 <http://localhost:3909>:
@@ -138,7 +141,7 @@ MLflow berjalan di node batch:
 docker compose -f compose/base.yml -f compose/vps-batch.yml up -d mlflow
 ```
 
-UI: <http://localhost:5000>.
+UI: <http://localhost:15000> (lokal; Compose internal tetap `mlflow:5000`).
 
 ### Pipeline temporal (Feast + Prefect)
 
@@ -187,7 +190,7 @@ Detail ada di `docs/serving.md`.
 
 | Perintah | Fungsi |
 |---|---|
-| `task up-obs` | Prometheus, Alertmanager, dan Grafana provisioning |
+| `task up-obs` | Prometheus, Alertmanager, Grafana, Loki, dan Alloy |
 | `task backup` | Backup Postgres + Iceberg ke `backups/` |
 | `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji |
 | `task benchmark` | Benchmark API + Gold check, CSV dan grafik |
@@ -197,6 +200,11 @@ Endpoint operasional:
 - Prometheus: <http://127.0.0.1:9090>
 - Alertmanager: <http://127.0.0.1:9093>
 - Grafana: lewat SSO di `https://grafana.127.0.0.1.nip.io:18443`
+- Loki: <http://127.0.0.1:3100> (debug lokal)
+- Alloy: <http://127.0.0.1:12345> (debug lokal)
+- MLflow: <http://127.0.0.1:15000>
+- Metabase: <http://127.0.0.1:13000/dashboard/2>
+- Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
 `AUTH_REQUIRED=false` dipakai untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan set `AUTH_REQUIRED=true`.

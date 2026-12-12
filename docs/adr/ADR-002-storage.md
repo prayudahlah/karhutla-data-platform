@@ -67,9 +67,9 @@ Keputusan: **Iceberg menjadi jalur resmi Gold.** Parquet hanya staging dbt.
 
 ## Bukti dan batasan
 
-- **Pengecualian transisi:** pipeline ML temporal masih membaca Parquet
-  `hotspot_cell_day` (label same-day) untuk menjaga baseline 29 fitur. Migrasi
-  ke `cell_daily`/Iceberg dan label D..D+2 dicatat sebagai pekerjaan lanjutan.
+- **Pengecualian transisi:** baseline same-day masih membaca Parquet
+  `hotspot_cell_day` untuk menjaga 29 fitur; model D-D+2 sudah membaca
+  `cell_daily`. Migrasi konsumen ML ke Iceberg belum selesai.
 - Bukti F-07 saat ini memakai **warehouse lokal**
   (`data/gold/_iceberg_evidence`).
 - Jalur Garage `s3://lakehouse/gold/iceberg` belum diuji. Sampai integration
@@ -94,7 +94,9 @@ Keputusan: **Iceberg menjadi jalur resmi Gold.** Parquet hanya staging dbt.
 
 Bukti F-07:
 
-- publish penuh pada data asli 95.360 / 1.216 / 34 baris;
+- publish penuh pada data asli 95.360 / 1.216 / 34 baris (build 21 November
+  2026; build 29 November 2026 telah diperluas menjadi 317.160 / 3.420 / 68
+  baris);
 - `current.json` menunjuk snapshot ID yang sama untuk ketiga tabel;
 - upsert satu partisi menghasilkan snapshot `delete` + `append`;
 - schema evolution menambah kolom tanpa rewrite;
