@@ -9,7 +9,7 @@ PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-compl
 |---|---|---|
 | P0-1 Auth | selesai | default `true`, loopback, audit identitas; 401/403/200 terverifikasi |
 | P0-2 Kredensial | selesai kecuali riwayat | `users.yml` keluar dari Git, wajib-env, gitleaks; token & sandi dirotasi |
-| P0-3 Backup/restore | selesai lokal | drill 225.648 / 2.736 / 34 / 6.716; parity 4/4; RTO 8,56 dtk; RPO 3,70 dtk |
+| P0-3 Backup/restore | selesai lokal | drill 225.648 / 2.736 / 34 / 6.716; parity 4/4; RTO 8,56 dtk; RPO 3,70 dtk. **317.160 tidak tersedia** di host yang bisa diakses |
 | P0-4 Prediksi | selesai lokal | 2026-12-12: 181 same-day + 3.134 D-D+2; total 6.716 baris |
 | P0-5 Dokumen | selesai | `evidence/numbers.json` kanonik + cek CI |
 | P1-1 backfill | selesai | `flows/backfill.py`, `task backfill` diperbaiki |
@@ -19,7 +19,7 @@ PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-compl
 | P1-5 s.d. P1-12 | selesai | DQ, secret, port, CORS, Alloy proxy, healthcheck, paginasi, ADR-009 |
 | P2-1 s.d. P2-5 | selesai | run_id, benchmark SLA, angka, evidence, penamaan |
 | P3 | sebagian | expire/retensi diuji; deploy bersih valid; runtime host belum |
-| Deploy host | belum | branch sudah di-push; batch/core belum menerima perubahan |
+| Deploy host | tidak mungkin | teman tidak punya host/SSH/SMB; semua di laptopnya via Docker |
 
 ## Selesai (bukti)
 
@@ -33,11 +33,11 @@ PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-compl
 
 ## Belum (butuh data/host/keputusan)
 
-1. **Riwayat Git** — hash demo masih di history; butuh `git filter-repo` + force-push.
-2. **Angka 317.160 / 3.420 / 68 / 4.716** — snapshot tidak ada di mesin ini; drill harus di host audit.
+1. **Riwayat Git** — hash demo masih di history; force-push hanya di branch kerja kami (`fix/md-completion`), bukan `feat/ui-react`/dev/main.
+2. **Angka 317.160 / 3.420 / 68 / 4.716** — tidak ada di host yang bisa diakses; data teman 95.360 dan lokal 225.648. Pakai baseline yang tersedia, jangan klaim 317k.
 3. **Scar Oktober–November** — MCD64A1 belum dirilis.
-4. **Deploy ke batch/core** — pull branch di host, deploy flow, pasang jadwal.
-5. **Operasional host** — restart Alertmanager dengan token baru, cek Authelia/audit, isi bind IP privat.
+4. **Deploy ke host** — tidak ada host bersama/SSH/SMB; teman menjalankan perintah di laptopnya dan mengirim log.
+5. **Operasional host** — restart Alertmanager dilakukan teman di Docker lokalnya; tidak bisa kami akses.
 
 ## Commit
 
