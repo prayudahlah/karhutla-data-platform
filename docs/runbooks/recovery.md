@@ -73,21 +73,20 @@ bukan dari tabel ini.
 
 ### Hasil drill 2026-12-12
 
-Drill dijalankan dari Postgres lokal hasil build ulang: Bronze/Silver disalin
-dari `batch` (Tailscale), November di-backfill di lokal, lalu dbt + publish
-Iceberg lokal.
+Drill gabungan Postgres + Iceberg dari Gold lokal hasil build ulang (Bronze/
+Silver dari `batch`, November di-backfill lokal, prediksi D-D+2 tersedia).
 
 | Tabel | Baris |
 |---|---:|
 | `gold_cell_daily` | 189.344 |
 | `gold_province_daily` | 2.318 |
 | `gold_burn_scar_monthly` | 34 |
-| `gold_risk_prediction_daily` | 0 (tabel kosong; inferensi belum ada) |
+| `gold_risk_prediction_daily` | 3.104 |
 
-- `ok`: **true**
-- RTO: **3,74 detik** (restore Postgres ke `karhutla_restore`)
-- Umur backup saat restore: **1,53 detik** (proxy RPO)
-- Commit: `7bf078e`; laporan: `backups/restore-report.json`; data terakhir 2026-12-11
+- `ok`: **true**; parity Iceberg **4/4** (`check_exit: 0`)
+- RTO: **12,39 detik** (restore Postgres + Iceberg)
+- Umur backup saat restore: **10,46 detik** (proxy RPO)
+- Commit: `b41bc1a`; laporan: `backups/restore-report.json`; data terakhir 2026-12-11
 
 Snapshot 2026-11-29 (317.160 / 3.420 / 68 / 4.716) belum ada di mesin ini;
 drill untuk snapshot itu tetap harus dijalankan di host yang memilikinya.

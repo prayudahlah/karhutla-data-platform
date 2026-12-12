@@ -529,6 +529,26 @@ runs:
   test_status: evaluated
   test_reason: perbandingan pengembangan sekunder 39 fitur
   output: data/gold/models/lgbm-t3all
+- id: lgbm-baseline-all-2026-12-12T07:12:47Z
+  model: lgbm
+  vif: false
+  features: t3
+  params:
+    num_leaves: 31
+    min_child_samples: 20
+    feature_fraction: 0.6
+    learning_rate: 0.03
+    lambda_l2: 1.0
+  best_iteration: 213
+  threshold: 0.37905847670553466
+  valid_pr_auc: 0.769327411844357
+  test_pr_auc: null
+  test_status: not_evaluated
+  test_reason: null
+  feature_source: gold
+  feature_service: null
+  mlflow_run_id: null
+  output: data\gold\models\temporal\20261212T064858Z\lgbm-temporal-29
 decisions:
 - id: lr-c1-over-c10
   date: '2026-11-16'
