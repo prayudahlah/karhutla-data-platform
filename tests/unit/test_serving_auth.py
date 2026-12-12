@@ -52,7 +52,8 @@ def test_admin_allows_admin(tmp_path: Path) -> None:
         )
 
     assert response.status_code == 200
-    assert "Halaman admin" in response.text
+    # Halaman admin kini dirender portal React; cukup pastikan HTML benar.
+    assert "JAGAHUTAN" in response.text
 
 
 def test_auth_disabled_keeps_local_demo_open(tmp_path: Path) -> None:
