@@ -97,7 +97,8 @@ Silver dari `batch`, November di-backfill lokal, prediksi D-D+2 tersedia).
 - `ok`: **true**; parity Iceberg **4/4** (`check_exit: 0`)
 - RTO: **12,39 detik** (restore Postgres + Iceberg)
 - Umur backup saat restore: **10,46 detik** (proxy RPO)
-- Commit: `b41bc1a`; laporan: `backups/restore-report.json`; data terakhir 2026-12-11
+- Commit: `3e394d0`; `published_at` Iceberg: `2026-12-12T07:20:44Z`
+- Laporan: `backups/restore-report.json`; data terakhir 2026-12-11
 
 Snapshot 2026-11-29 (317.160 / 3.420 / 68 / 4.716) belum ada di mesin ini;
 drill untuk snapshot itu tetap harus dijalankan di host yang memilikinya.

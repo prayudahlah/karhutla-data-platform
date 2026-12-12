@@ -594,11 +594,18 @@ def backup_iceberg(iceberg_root: Path, destination: Path) -> dict[str, Any]:
     warehouse = iceberg_root / "warehouse"
     if warehouse.exists():
         shutil.copytree(warehouse, destination / "warehouse", dirs_exist_ok=True)
+    pointers: list[str] = []
+    for name in (CURRENT_FILENAME, STATE_FILENAME):
+        source_path = iceberg_root / name
+        if source_path.is_file():
+            shutil.copy2(source_path, destination / name)
+            pointers.append(name)
     return {
         "source": str(iceberg_root),
         "destination": str(destination),
         "catalog": (destination / "catalog.db").exists(),
         "warehouse": (destination / "warehouse").exists(),
+        "pointers": pointers,
     }
 
 
@@ -609,10 +616,17 @@ def restore_iceberg(iceberg_root: Path, source: Path) -> dict[str, Any]:
     shutil.copytree(
         source / "warehouse", iceberg_root / "warehouse", dirs_exist_ok=True
     )
+    pointers: list[str] = []
+    for name in (CURRENT_FILENAME, STATE_FILENAME):
+        source_path = source / name
+        if source_path.is_file():
+            shutil.copy2(source_path, iceberg_root / name)
+            pointers.append(name)
     return {
         "source": str(source),
         "destination": str(iceberg_root),
         "catalog": (iceberg_root / "catalog.db").exists(),
+        "pointers": pointers,
         "warehouse": (iceberg_root / "warehouse").exists(),
     }
 
