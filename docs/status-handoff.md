@@ -1,6 +1,7 @@
 # Status Handoff — Audit Karhutla
 
-Per 2026-12-12 · branch `fix/md-completion` (belum di-push).
+Per 2026-12-12 · branch `fix/md-completion` (sudah di-push).
+PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-completion`
 
 ## Status
 
