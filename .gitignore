@@ -54,3 +54,7 @@ infra/authelia/configuration.yml
 infra/alertmanager/alertmanager.yml
 .coverage
 backups/
+
+# Node / React (frontend/peta)
+node_modules/
+

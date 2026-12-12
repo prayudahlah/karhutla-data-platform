@@ -91,3 +91,9 @@ session:
       authelia_url: '__SCHEME__://auth.__BASE_DOMAIN__'
       default_redirection_url: '__SCHEME__://app.__BASE_DOMAIN__'
       same_site: 'lax'
+
+# Di sebagian jaringan (mis. kampus atau Docker Desktop) NTP diblokir dan
+# Authelia menolak start. Cek tetap bisa dimatikan tanpa melonggarkan auth.
+ntp:
+  disable_startup_check: true
+  disable_failure: true

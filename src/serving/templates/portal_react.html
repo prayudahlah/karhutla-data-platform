@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<script id="portal-data" type="application/json">{{ data | tojson }}</script>
+<div id="portal-root" data-page="{{ page }}"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script type="module" src="/static/portal-react/portal-react.js?v=20261212a"></script>
+{% endblock %}

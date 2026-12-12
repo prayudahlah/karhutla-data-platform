@@ -233,6 +233,33 @@ html[data-theme="light"] .dash-hero {
 }
 .dash-hero .hero-copy { max-width: 760px; }
 .dash-hero .breadcrumb { margin-bottom: 6px; }
+.hero-map-link {
+  position: absolute;
+  right: clamp(32px, 4vw, 64px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(10, 23, 18, 0.35);
+  color: var(--body);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.hero-map-link:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+@media (max-width: 800px) {
+  .hero-map-link {
+    position: static;
+    transform: none;
+    margin-top: 10px;
+  }
+}
 .dash-hero h1 {
   margin: 6px 0 0;
   font-size: clamp(2rem, 2.1vw, 2.25rem);
