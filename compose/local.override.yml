@@ -13,6 +13,9 @@ services:
   api:
     ports: !override
       - "8010:8000"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     volumes:
       - ../src:/app/src:ro
       - ../data/audit:/app/data/audit

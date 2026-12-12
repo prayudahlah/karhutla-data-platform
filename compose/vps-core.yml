@@ -79,8 +79,10 @@ services:
       AUTH_URL: ${AUTH_URL:-}
       GRAFANA_URL: ${GRAFANA_URL:-}
       METABASE_URL: ${METABASE_URL:-}
-      PREFECT_URL: ${PREFECT_URL:-}
       METABASE_DASHBOARD_URL: ${METABASE_DASHBOARD_URL:-}
+      MLFLOW_URL: ${MLFLOW_URL:-}
+      LOKI_URL: ${LOKI_URL:-}
+      PREFECT_URL: ${PREFECT_URL:-}
       DATABASE_DSN: dbname=${POSTGRES_DB:-karhutla} user=${POSTGRES_USER:-karhutla} password=${POSTGRES_PASSWORD:-karhutla} host=postgres port=5432
       TZ: ${TZ:-Asia/Jakarta}
     ports:

@@ -168,4 +168,6 @@ teredaksi.
 - `evidence/F-07-iceberg.md`
 - `docs/benchmark-results.csv`
 - `docs/screenshots/benchmark.png`
+- `docs/screenshots/same-day-inference.jpg`
+- `docs/screenshots/prediction-table-end-to-end.jpg`
 - `docs/demo.md`
