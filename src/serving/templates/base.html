@@ -18,6 +18,7 @@
     </a>
     <div class="navlinks">
       <a href="/" class="{{ 'on' if active == 'ringkasan' }}">Ringkasan</a>
+      <a href="/peta" class="{{ 'on' if active == 'peta' }}">Peta</a>
       <a href="/catalog" class="{{ 'on' if active == 'katalog' }}">Katalog</a>
       <a href="/lineage" class="{{ 'on' if active == 'lineage' }}">Lineage</a>
       <a href="/docs">API</a>
@@ -38,7 +39,9 @@
           </div>
         </details>
       {% else %}
-        <a class="navbtn navbtn-strong" href="{{ auth_url or '/#masuk' }}">Masuk SSO</a>
+        {% if auth_url %}
+        <a class="navbtn navbtn-strong" href="{{ auth_url }}">Masuk SSO</a>
+        {% endif %}
       {% endif %}
     </div>
   </nav>

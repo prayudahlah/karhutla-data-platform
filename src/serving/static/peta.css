@@ -1,0 +1,509 @@
+/* Halaman peta penuh. Memakai token portal.css; kanvas dibuat gelap agar
+   sel hotspot lebih terbaca daripada di atas citra satelit. */
+
+body {
+  background: #07130f;
+}
+
+main {
+  padding: 0;
+}
+
+/* Footer portal tidak dipakai di halaman peta. */
+.site-footer {
+  display: none;
+}
+
+.peta-shell {
+  position: relative;
+  height: calc(100dvh - var(--peta-top, 73px));
+  min-height: 540px;
+  overflow: hidden;
+  background: #07130f;
+}
+
+.peta-map {
+  position: absolute;
+  inset: 0;
+  background: #07130f;
+}
+
+/* Citra satelit diturunkan sedikit supaya sel dan koroplet tetap terbaca.
+   Lapisan ini berada di atas tile (200) tetapi di bawah marker (410+). */
+.peta-shell[data-base="satellite"] .peta-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+  background: rgba(7, 19, 15, 0.28);
+}
+
+/* ------------------------------------------------------------ Leaflet */
+.leaflet-container {
+  background: #07130f;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.leaflet-control-zoom a {
+  background: rgba(10, 23, 18, 0.94);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.leaflet-control-zoom a:hover {
+  background: #16352a;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 19, 15, 0.82) !important;
+  color: #7fa08f;
+  font-size: 0.66rem;
+}
+
+.leaflet-control-attribution a {
+  color: #a9c9b8;
+}
+
+.leaflet-tooltip.peta-tip {
+  background: rgba(16, 36, 28, 0.97);
+  border: 1px solid #2c5240;
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  padding: 10px 12px;
+  max-width: 250px;
+  white-space: normal;
+}
+
+.leaflet-tooltip.peta-tip::before {
+  border-top-color: #2c5240;
+}
+
+.peta-tip b {
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 1px;
+}
+
+.peta-tip .tip-date {
+  color: var(--label);
+  font-size: 0.7rem;
+  margin-bottom: 6px;
+}
+
+.peta-tip .tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--body);
+  font-size: 0.72rem;
+}
+
+.peta-tip .tip-row i {
+  font-style: normal;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.peta-tip .tip-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid #24412f;
+  font-size: 0.68rem;
+  color: var(--label);
+}
+
+/* -------------------------------------------------------------- Panel */
+.peta-panel {
+  position: absolute;
+  z-index: 1000;
+  top: 16px;
+  left: 16px;
+  width: 312px;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 16px;
+  background: rgba(10, 23, 18, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.peta-shell.is-collapsed .peta-panel {
+  transform: translateX(calc(-100% - 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.peta-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.peta-head-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.peta-panel-head h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  margin: 4px 0 0;
+}
+
+.peta-icon-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0d1f17;
+  color: var(--body);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.peta-icon-btn:hover {
+  border-color: var(--edge);
+  color: var(--text);
+}
+
+.peta-back {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--label);
+}
+
+.peta-back:hover {
+  color: var(--amber);
+}
+
+.peta-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 10px;
+  background: #0d1f17;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.peta-stats span {
+  display: block;
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--label);
+  font-weight: 700;
+}
+
+.peta-stats b {
+  display: block;
+  margin-top: 3px;
+  font-size: 1.02rem;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.peta-cover {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: var(--label);
+}
+
+.peta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.peta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.peta-field > span {
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--label);
+  font-weight: 700;
+}
+
+.peta-field select,
+.peta-field input[type="date"] {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 9px;
+  background: #0d1f17;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  color-scheme: dark;
+}
+
+.peta-field select:focus,
+.peta-field input:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
+.peta-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.peta-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  background: #0d1f17;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.peta-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--body);
+  cursor: pointer;
+}
+
+.peta-toggles input {
+  accent-color: var(--amber);
+  width: 14px;
+  height: 14px;
+}
+
+.peta-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.peta-seg button {
+  padding: 8px 4px;
+  background: #0d1f17;
+  border: 0;
+  color: var(--label);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.peta-seg button + button {
+  border-left: 1px solid var(--line);
+}
+
+.peta-seg button.on {
+  background: rgba(255, 138, 61, 0.16);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.peta-apply {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--amber);
+  color: #1a0e04;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.peta-apply:hover {
+  background: #ff9d5c;
+}
+
+.peta-note {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--label);
+}
+
+/* -------------------------------------------------------- Overlay lain */
+.peta-reopen {
+  position: absolute;
+  z-index: 1000;
+  top: 16px;
+  left: 16px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  background: rgba(10, 23, 18, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.peta-shell.is-collapsed .peta-reopen {
+  display: inline-flex;
+}
+
+.peta-legend {
+  position: absolute;
+  z-index: 900;
+  right: 16px;
+  bottom: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: rgba(10, 23, 18, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.7rem;
+  color: var(--body);
+}
+
+.peta-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.peta-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.peta-legend .t-kuat { background: #ff5a2b; }
+.peta-legend .t-sedang { background: #ff8a3d; }
+.peta-legend .t-lemah { background: #ffb02e; }
+.peta-legend .t-kandidat { background: #4f9c75; }
+
+.peta-legend em {
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 0.62rem;
+  color: var(--label);
+}
+
+.peta-hint {
+  position: absolute;
+  z-index: 900;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  background: rgba(10, 23, 18, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--body);
+  white-space: nowrap;
+}
+
+.peta-status {
+  position: absolute;
+  z-index: 950;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100% - 32px));
+  padding: 9px 14px;
+  background: rgba(255, 138, 61, 0.14);
+  border: 1px solid rgba(255, 138, 61, 0.45);
+  border-radius: 10px;
+  color: var(--warm);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.peta-status[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------ Responsif */
+@media (max-width: 900px) {
+  .peta-shell {
+    height: calc(100dvh - var(--peta-top, 65px));
+    min-height: 460px;
+  }
+
+  .peta-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 60%;
+    transform: translateY(0);
+  }
+
+  .peta-shell.is-collapsed .peta-panel {
+    transform: translateY(calc(100% + 20px));
+  }
+
+  .peta-reopen {
+    top: 8px;
+    left: 8px;
+  }
+
+  .peta-legend {
+    right: 8px;
+    bottom: auto;
+    top: 8px;
+  }
+
+  .peta-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .peta-panel {
+    max-height: 66%;
+    padding: 14px;
+  }
+
+  .peta-panel-head h1 {
+    font-size: 1.3rem;
+  }
+
+  .peta-legend {
+    display: none;
+  }
+
+  .peta-status {
+    top: 8px;
+    max-width: calc(100% - 96px);
+    font-size: 0.72rem;
+  }
+}

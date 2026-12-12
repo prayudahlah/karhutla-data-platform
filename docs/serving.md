@@ -102,9 +102,11 @@ Semua endpoint daftar menerima `province`, `start`, `end`, `limit`, dan
 
 ### Dashboard HTML
 
-Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Template
-`src/serving/templates/dashboard.html` memakai `base.html` (nav dan footer
-portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
+Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Versi default
+memakai React (`src/serving/templates/dashboard_react.html`, sumber di
+`frontend/dashboard`, build ke `src/serving/static/dashboard-react/`). Versi
+Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
+`dashboard.js`) sebagai pembanding dan cadangan.
 
 1. Dashboard memanggil API yang sama:
    `/hotspots/summary`, `/hotspots/daily/total`, `/burn-scar/monthly`,
@@ -135,6 +137,41 @@ bulan yang tersedia di dalam rentang filter. Metabase tersedia sebagai dashboard
 operasional di `http://127.0.0.1:13000/dashboard/2` (lokal); koneksi database
 memakai Postgres `karhutla` dan empat card: tren hotspot, tier risiko D-D+2,
 top provinsi risiko tinggi, dan prediksi terbaru.
+
+### Peta penuh (`/peta`)
+
+Halaman terpisah untuk eksplorasi peta tanpa mengubah dashboard satu layar.
+Versi default memakai React (`src/serving/templates/peta_react.html`) dengan
+sumber di `frontend/peta`; build-nya ditulis ke
+`src/serving/static/peta-react/` lewat `npm run build`. Versi Jinja lama tetap
+tersedia di `/peta/klasik` (`peta.html`, `peta.js`) sebagai cadangan. Leaflet
+1.9.4 ikut dibundel oleh Vite untuk halaman React, dan masih tersedia sebagai
+vendor di `src/serving/static/vendor/leaflet/` untuk versi klasik.
+
+1. Peta memenuhi layar di bawah navbar; panel filter mengambang di kiri dan
+   bisa ditutup.
+2. Koroplet 38 provinsi dari `/hotspots/summary` (opacity mengikuti
+   `hotspot_count`), batas dari
+   `src/serving/static/data/indonesia-provinces.geojson`.
+3. Sel hotspot dari `/cells/hotspots?date=...&limit=1000`; warna mengikuti
+   tier dominan, radius mengikuti akar `hotspot_count`. Ini sel grid 0,25°,
+   bukan titik api.
+4. Basemap Esri (gelap, terang, satelit) tanpa kunci API; CARTO tidak dipakai
+   karena menolak tile tanpa kunci. Satelit jadi tampilan awal, dengan garis
+   tepi terang pada sel agar tetap terbaca di atas citra.
+5. Klik provinsi atau sel memfilter; klik area kosong mereset. State tanggal,
+   provinsi, dan layer disimpan di query string.
+6. Data sel tidak tersedia untuk semua tanggal (September 2026 dan 13–14
+   November 2026 yang terisi); halaman menampilkan pesan bila tanggal kosong.
+
+### Portal React
+
+Halaman `/`, `/catalog`, `/catalog/{name}`, `/lineage`, dan `/admin` memakai
+React bila build `src/serving/static/portal-react/portal-react.js` tersedia.
+Payload halaman dikirim server lewat
+`<script id="portal-data" type="application/json">`, sehingga tidak ada endpoint
+katalog baru. Sumber React ada di `frontend/portal`; fallback Jinja bisa dibuka
+dengan menambahkan `?klasik=1` pada URL.
 
 ## Verifikasi
 

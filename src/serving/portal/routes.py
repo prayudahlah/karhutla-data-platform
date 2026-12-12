@@ -26,6 +26,7 @@ from serving.portal.graph import build_graph
 from serving.portal.loader import PortalData
 
 TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "templates"
+STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 
 templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
 
@@ -89,13 +90,108 @@ def _render(
     )
 
 
+REACT_DASHBOARD_BUILD = STATIC_DIR / "dashboard-react" / "dashboard-react.js"
+REACT_PORTAL_BUILD = STATIC_DIR / "portal-react" / "portal-react.js"
+
+
+def _identity(request: Request) -> dict[str, Any]:
+    """Identitas SSO dan daftar layanan, tanpa merender template."""
+    settings = request.app.state.settings
+    user = request.headers.get("Remote-User", "")
+    groups = request.headers.get("Remote-Groups", "")
+    role = (
+        "admin"
+        if "admin" in groups
+        else ("operator" if "operator" in groups else ("viewer" if user else ""))
+    )
+    services = [
+        {"name": name, "url": url, "note": note}
+        for name, url, note in (
+            ("Grafana", settings.grafana_url, "Metrik dan log operasional"),
+            (
+                "Metabase",
+                settings.metabase_dashboard_url or settings.metabase_url,
+                "Dashboard mart Gold",
+            ),
+            ("MLflow", settings.mlflow_url, "Experiment dan model"),
+            ("Loki", settings.loki_url, "Log terpusat"),
+            ("Prefect", settings.prefect_url, "Jadwal dan riwayat job"),
+        )
+        if url
+    ]
+    return {"user": user, "groups": groups, "role": role, "services": services}
+
+
+def _react_portal(
+    request: Request,
+    *,
+    page: str,
+    title: str,
+    data: dict[str, Any],
+    active: str,
+) -> HTMLResponse:
+    return _render(
+        request,
+        "portal_react.html",
+        {
+            "active": active,
+            "page": page,
+            "page_title": title,
+            "data": data,
+            "catalog_root": _portal(request).root,
+        },
+    )
+
+
+def _wants_react(request: Request) -> bool:
+    return (
+        REACT_PORTAL_BUILD.is_file()
+        and request.query_params.get("klasik") != "1"
+    )
+
+
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
-    """Dashboard Gold yang membaca API serving dari browser."""
+    """Dashboard Gold. React bila build tersedia, fallback ke Jinja."""
+    template = "dashboard_react.html" if REACT_DASHBOARD_BUILD.is_file() else "dashboard.html"
+    return _render(
+        request,
+        template,
+        {"active": "", "catalog_root": _portal(request).root},
+    )
+
+
+@router.get("/dashboard/klasik", response_class=HTMLResponse)
+def dashboard_klasik(request: Request):
+    """Versi Jinja lama; pembanding dan cadangan."""
     return _render(
         request,
         "dashboard.html",
         {"active": "", "catalog_root": _portal(request).root},
+    )
+
+
+REACT_PETA_BUILD = STATIC_DIR / "peta-react" / "peta-react.js"
+
+
+@router.get("/peta", response_class=HTMLResponse)
+def peta(request: Request):
+    """Peta penuh. Memakai React bila build tersedia, dengan fallback Jinja."""
+    template = "peta_react.html" if REACT_PETA_BUILD.is_file() else "peta.html"
+    return _render(
+        request,
+        template,
+        {"active": "peta", "catalog_root": _portal(request).root},
+    )
+
+
+@router.get("/peta/klasik", response_class=HTMLResponse)
+def peta_klasik(request: Request):
+    """Versi Jinja lama; dipakai sebagai pembanding dan cadangan."""
+    return _render(
+        request,
+        "peta.html",
+        {"active": "peta", "catalog_root": _portal(request).root},
     )
 
 
@@ -104,6 +200,21 @@ def index(request: Request) -> HTMLResponse:
     portal = _portal(request)
     catalog = portal.catalog
     lineage = portal.lineage
+    if _wants_react(request):
+        ident = _identity(request)
+        return _react_portal(
+            request,
+            page="home",
+            title="JAGAHUTAN | Platform Data",
+            active="ringkasan",
+            data={
+                "user": ident["user"],
+                "role": ident["role"],
+                "services": ident["services"],
+                "dashboard_url": "/dashboard",
+                "catalog_present": catalog is not None,
+            },
+        )
     return _render(
         request,
         "index.html",
@@ -124,6 +235,20 @@ def catalog_page(request: Request) -> HTMLResponse:
     column_max = max(
         [len(table.get("schema") or {}) for table in tables], default=0
     )
+    if _wants_react(request):
+        return _react_portal(
+            request,
+            page="catalog",
+            title="Katalog | JAGAHUTAN",
+            active="katalog",
+            data={
+                "has_catalog": portal.catalog is not None,
+                "catalog": portal.catalog,
+                "tables": tables,
+                "summary": catalog_summary(tables),
+                "column_max": column_max or 1,
+            },
+        )
     return _render(
         request,
         "catalog.html",
@@ -145,6 +270,20 @@ def dataset_page(request: Request, name: str) -> HTMLResponse:
     table = portal.table(name)
     if table is None:
         raise HTTPException(status_code=404, detail=f"Dataset tidak ditemukan: {name}")
+    if _wants_react(request):
+        return _react_portal(
+            request,
+            page="dataset",
+            title=f"{table.get('name')} | JAGAHUTAN",
+            active="katalog",
+            data={
+                "table": table,
+                "table_names": [str(item.get("name")) for item in portal.tables],
+                "location": location_view(table.get("location")),
+                "freshness": freshness_view(table.get("freshness")),
+                "columns": schema_rows(table),
+            },
+        )
     return _render(
         request,
         "dataset.html",
@@ -171,6 +310,18 @@ def admin_page(
     Akses dijaga Caddy/Authelia dan dependency ``require_admin`` sebagai
     pertahanan kedua di level API.
     """
+    if _wants_react(request):
+        return _react_portal(
+            request,
+            page="admin",
+            title="Admin | JAGAHUTAN",
+            active="admin",
+            data={
+                "user": identity.user,
+                "groups": ", ".join(identity.groups),
+                "services": _identity(request)["services"],
+            },
+        )
     return _render(
         request,
         "admin.html",
@@ -201,6 +352,17 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
     graph = build_graph(
         lineage, {str(table.get("name")) for table in portal.tables}, focus
     )
+    if _wants_react(request):
+        return _react_portal(
+            request,
+            page="lineage",
+            title="Lineage | JAGAHUTAN",
+            active="lineage",
+            data={
+                "graph": graph,
+                "lineage_run": (lineage or {}).get("run_id"),
+            },
+        )
     return _render(
         request,
         "lineage.html",
