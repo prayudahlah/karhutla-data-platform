@@ -75,6 +75,19 @@ def gold_root(tmp_path: Path) -> Path:
         )
         _write_parquet(
             connection,
+            root / "risk_prediction_daily" / "date=2026-09-01",
+            """
+            select date '2026-09-01' as date,
+                   date '2026-09-01' as target_date,
+                   0 as horizon_days, '0044_0033' as cell_id,
+                   'Aceh' as province, 3.125 as cell_lat,
+                   103.375 as cell_lon, 0.82 as risk_score,
+                   'tinggi' as risk_tier, 'test-model' as model_version,
+                   timestamp '2026-09-01 01:00:00' as predicted_at
+            """,
+        )
+        _write_parquet(
+            connection,
             root / "burn_scar_monthly" / "burn_month=2026-09",
             """
             select 'Aceh' as province, 'Sumatera' as island,
@@ -113,6 +126,7 @@ def test_api_reads_postgres_from_iceberg(
         "gold_cell_daily": 1,
         "gold_province_daily": 2,
         "gold_burn_scar_monthly": 1,
+        "gold_risk_prediction_daily": 1,
     }
 
     app = create_app(

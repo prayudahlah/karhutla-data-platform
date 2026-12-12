@@ -10,7 +10,7 @@ diimplementasikan.
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
 
 Penyimpanan objek memakai **Garage** (S3-compatible), bucket `lakehouse`, bukan
 MinIO. Format analitik **Parquet zstd**, transformasi **dbt + DuckDB**, dan Gold
@@ -45,7 +45,7 @@ flowchart LR
     PS["Prefect server"]
     API["FastAPI read-only"]
     MB["Metabase"]
-    OBS["Prometheus + Grafana + Loki"]
+    OBS["Prometheus + Grafana + Loki + Alloy"]
   end
 
   F --> P --> R --> C --> G
@@ -125,6 +125,8 @@ dashboard ada di `docs/serving.md`.
 
 - API menyediakan `/metrics` (counter request + histogram latency).
 - Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
+- Loki menyimpan log container; Alloy membaca Docker socket dan mengirim ke Loki. Datasource Grafana `loki` dan dashboard **Karhutla Logs** menyediakan pencarian log.
+- Retensi Loki 7 hari; token/Authorization/password diredaksi di pipeline Alloy.
 - Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
 - Alertmanager aktif; Telegram aktif memakai `scripts/render_alertmanager.py`.
 - Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.

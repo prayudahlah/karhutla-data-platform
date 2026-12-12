@@ -208,10 +208,10 @@ tasks:
       - 'python scripts/render_alertmanager.py'
 
   up-obs:
-    desc: Nyalakan Prometheus, Alertmanager, dan Grafana dengan provisioning
+    desc: Nyalakan Prometheus, Alertmanager, Grafana, Loki, dan Alloy
     deps: [render-alertmanager]
     cmds:
-      - '{{.OBS_COMPOSE}} up -d prometheus alertmanager grafana'
+      - '{{.OBS_COMPOSE}} up -d prometheus alertmanager grafana loki alloy'
 
   up-demo:
     desc: SSO plus Grafana, Metabase, dan Prefect kosong untuk demo

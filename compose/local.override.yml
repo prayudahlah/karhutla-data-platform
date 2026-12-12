@@ -17,7 +17,7 @@ services:
       - ../src:/app/src:ro
       - ../data/audit:/app/data/audit
     environment:
-      DATABASE_DSN: ""
+      DATABASE_DSN: "dbname=karhutla user=karhutla password=${POSTGRES_PASSWORD:-karhutla} host=postgres port=5432"
       AUDIT_LOG_PATH: /app/data/audit/access.jsonl
       AUTH_URL: ${AUTH_URL:-https://auth.127.0.0.1.nip.io:18443}
       GRAFANA_URL: ${GRAFANA_URL:-https://grafana.127.0.0.1.nip.io:18443}

@@ -44,6 +44,8 @@ docker compose --env-file .env `
 | Prediksi | http://127.0.0.1:8010/predictions/daily |
 | Prometheus | http://127.0.0.1:9090/-/ready |
 | Alertmanager | http://127.0.0.1:9093/-/ready |
+| Loki | http://127.0.0.1:3100/-/ready |
+| Alloy | http://127.0.0.1:12345/-/ready |
 | Prefect | http://127.0.0.1:4200/api/health |
 | MLflow | http://127.0.0.1:5000/health |
 | Metabase | http://127.0.0.1:3000/api/health |
