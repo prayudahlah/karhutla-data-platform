@@ -1,7 +1,8 @@
-"""Salin tiga mart Gold dari Iceberg ke Postgres.
+"""Salin empat mart Gold dari Iceberg ke Postgres.
 
 Sumbernya snapshot Iceberg aktif (``current.json``), bukan Parquet. DuckDB
 membaca Arrow hasil scan pyiceberg lalu menulis lewat extension ``postgres``.
+Mart prediksi boleh belum ada; tabel kosong dibuat agar view API tetap valid.
 
 Contoh::
 
@@ -31,6 +32,16 @@ MART_TABLES: dict[str, str] = {
     "gold_risk_prediction_daily": "risk_prediction_daily",
 }
 
+# Mart yang boleh belum ada (mis. sebelum inferensi pertama berjalan).
+OPTIONAL_TARGETS: frozenset[str] = frozenset({"gold_risk_prediction_daily"})
+EMPTY_TABLE_DDL: dict[str, str] = {
+    "gold_risk_prediction_daily": (
+        "date DATE, target_date DATE, horizon_days INTEGER, cell_id VARCHAR, "
+        "province VARCHAR, cell_lat DOUBLE, cell_lon DOUBLE, risk_score DOUBLE, "
+        "risk_tier VARCHAR, model_version VARCHAR, predicted_at TIMESTAMP"
+    )
+}
+
 
 def _active_snapshots(iceberg_root: Path) -> dict[str, int]:
     current = iceberg_root / "current.json"
@@ -41,12 +52,20 @@ def _active_snapshots(iceberg_root: Path) -> dict[str, int]:
         )
     payload = json.loads(current.read_text(encoding="utf-8"))
     snapshots = payload.get("snapshots", {})
-    missing = [name for name in MART_TABLES.values() if name not in snapshots]
+    missing = [
+        target
+        for target, source in MART_TABLES.items()
+        if source not in snapshots and target not in OPTIONAL_TARGETS
+    ]
     if missing:
         raise ValueError(
             "current.json belum memuat snapshot untuk: " + ", ".join(missing)
         )
-    return {name: int(snapshot) for name, snapshot in snapshots.items()}
+    return {
+        source: int(snapshot)
+        for source, snapshot in snapshots.items()
+        if source in MART_TABLES.values()
+    }
 
 
 def sync_marts(
@@ -69,6 +88,15 @@ def sync_marts(
 
         counts: dict[str, int] = {}
         for target, source in MART_TABLES.items():
+            if source not in snapshots:
+                # Mart opsional (prediksi) belum ada: buat tabel kosong agar
+                # view API tetap valid dan endpoint mengembalikan 0 baris.
+                connection.execute(
+                    f"CREATE OR REPLACE TABLE pg.{schema}.{target} "
+                    f"({EMPTY_TABLE_DDL[target]})"
+                ).fetchall()
+                counts[target] = 0
+                continue
             table = catalog.load_table(f"{NAMESPACE}.{source}")
             arrow = table.scan(snapshot_id=snapshots[source]).to_arrow()
             view = f"source_{source}"

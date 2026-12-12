@@ -171,6 +171,21 @@ def write_artifacts(
     return written
 
 
+def _default_run_id() -> str | None:
+    """Ikuti GOLD_RUN_ID, lalu invocation_id dbt supaya sama dengan publish."""
+    explicit = os.environ.get("GOLD_RUN_ID")
+    if explicit:
+        return explicit
+    path = Path("dbt/target/run_results.json")
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return payload.get("metadata", {}).get("invocation_id")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Hasilkan catalog.json dan lineage.json Gold"
@@ -187,15 +202,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument(
         "--run-id",
-        default=os.environ.get("GOLD_RUN_ID"),
-        help="penanda run, mis. tanggal build",
+        default=None,
+        help="penanda run, mis. tanggal build (default: GOLD_RUN_ID / invocation_id dbt)",
     )
     args = parser.parse_args(argv)
 
+    run_id = args.run_id or _default_run_id()
     contract_dir = Path(args.contracts)
     output_dir = Path(args.out)
-    catalog = build_catalog(contract_dir, args.run_id)
-    lineage = build_lineage(contract_dir, args.run_id)
+    catalog = build_catalog(contract_dir, run_id)
+    lineage = build_lineage(contract_dir, run_id)
     written = write_artifacts(output_dir, catalog, lineage)
     print(
         json.dumps(

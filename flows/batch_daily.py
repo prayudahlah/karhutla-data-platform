@@ -1,0 +1,188 @@
+"""Flow Prefect: publish Gold, sync mart, dan maintenance Iceberg.
+
+Flow ini **tidak** membangun Gold dengan dbt. Yang dijadwalkan adalah langkah
+yang sebelumnya manual:
+
+- ``gold_daily``: katalog → publish Iceberg (parity) → sync Postgres.
+- ``gold_maintenance``: expire snapshot → backup katalog/warehouse → verify.
+
+Bangun Gold tetap lewat ``task gold-build``/dbt; setelah itu flow ini yang
+menjaga Iceberg dan Postgres tetap sinkron.
+
+Contoh manual::
+
+    python -m flows.batch_daily publish
+    python -m flows.batch_daily maintenance
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import duckdb
+from prefect import flow, task
+
+from batch.gold import catalog as gold_catalog
+from batch.gold import publish as gold_publish
+from common.config import load_dotenv
+from serving.sync_marts import sync_marts
+
+
+class BatchDailyError(RuntimeError):
+    """Data atau konfigurasi tidak siap untuk publish/sync."""
+
+
+def _gold_root() -> Path:
+    return Path(os.environ.get("GOLD_PUBLISH_ROOT", "data/gold/published"))
+
+
+def _iceberg_root() -> Path:
+    return Path(os.environ.get("ICEBERG_ROOT", "data/gold/_iceberg"))
+
+
+def _catalog_root() -> Path:
+    return Path(os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog"))
+
+
+@task(name="refresh-catalog", retries=1, retry_delay_seconds=10, log_prints=True)
+def refresh_catalog(run_id: str | None = None) -> dict[str, Any]:
+    contract_dir = Path(
+        os.environ.get("GOLD_CONTRACT_ROOT", gold_catalog.DEFAULT_CONTRACT_DIR)
+    )
+    resolved_run_id = run_id or gold_catalog._default_run_id()
+    catalog = gold_catalog.build_catalog(contract_dir, resolved_run_id)
+    lineage = gold_catalog.build_lineage(contract_dir, resolved_run_id)
+    written = gold_catalog.write_artifacts(_catalog_root(), catalog, lineage)
+    return {"run_id": resolved_run_id, "written": written}
+
+
+@task(name="publish-gold", retries=1, retry_delay_seconds=30, log_prints=True)
+def publish_gold(run_id: str | None = None) -> list[dict[str, Any]]:
+    iceberg_root = _iceberg_root()
+    catalog = gold_publish.load_catalog(iceberg_root)
+    connection = duckdb.connect()
+    try:
+        return gold_publish.publish_all(
+            catalog,
+            connection,
+            _gold_root(),
+            mode="full",
+            strict=True,
+            run_id=run_id or gold_publish._default_run_id(),
+            iceberg_root=iceberg_root,
+        )
+    finally:
+        connection.close()
+
+
+@task(name="sync-serving-marts", retries=1, retry_delay_seconds=30, log_prints=True)
+def sync_serving() -> dict[str, int] | dict[str, str]:
+    dsn = os.environ.get("DATABASE_DSN", "").strip()
+    if not dsn:
+        return {"skipped": "DATABASE_DSN kosong"}
+    schema = os.environ.get("DATABASE_SCHEMA", "public")
+    return sync_marts(_iceberg_root(), dsn, schema)
+
+
+@task(name="expire-snapshots", retries=1, retry_delay_seconds=10, log_prints=True)
+def expire_snapshots(
+    retention_days: int = 30,
+    min_snapshots: int = 2,
+) -> list[dict[str, Any]]:
+    catalog = gold_publish.load_catalog(_iceberg_root())
+    return gold_publish.expire_snapshots(
+        catalog,
+        tuple(gold_publish.TABLES),
+        retention_days,
+        min_snapshots,
+    )
+
+
+@task(name="backup-iceberg", retries=1, retry_delay_seconds=10, log_prints=True)
+def backup_iceberg(destination: str | None = None) -> dict[str, Any]:
+    target = Path(
+        destination or os.environ.get("ICEBERG_BACKUP_ROOT", "data/gold/_iceberg_backup")
+    )
+    return gold_publish.backup_iceberg(_iceberg_root(), target)
+
+
+@task(name="verify-gold", retries=1, retry_delay_seconds=10, log_prints=True)
+def verify_gold() -> list[dict[str, Any]]:
+    catalog = gold_publish.load_catalog(_iceberg_root())
+    return gold_publish.verify_all(catalog)
+
+
+@flow(name="gold-daily", log_prints=True)
+def gold_daily(
+    publish: bool = True,
+    sync: bool = True,
+    run_id: str | None = None,
+) -> dict[str, Any]:
+    """Publish Gold ke Iceberg lalu sinkronkan mart ke Postgres."""
+    load_dotenv(".env")
+    summary: dict[str, Any] = {"run_id": run_id}
+    summary["catalog"] = refresh_catalog(run_id)
+    if publish:
+        summary["published"] = publish_gold(run_id)
+    if sync:
+        summary["sync"] = sync_serving()
+    print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
+    return summary
+
+
+@flow(name="gold-maintenance", log_prints=True)
+def gold_maintenance(
+    retention_days: int = 30,
+    min_snapshots: int = 2,
+    backup: bool = True,
+) -> dict[str, Any]:
+    """Expire snapshot lama, backup katalog/warehouse, lalu verifikasi."""
+    load_dotenv(".env")
+    summary: dict[str, Any] = {
+        "expired": expire_snapshots(retention_days, min_snapshots),
+    }
+    if backup:
+        summary["backup"] = backup_iceberg()
+    summary["verified"] = verify_gold()
+    print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
+    return summary
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Publish/sync Gold harian atau maintenance Iceberg",
+    )
+    parser.add_argument("action", choices=["publish", "maintenance"])
+    parser.add_argument("--skip-publish", action="store_true")
+    parser.add_argument("--skip-sync", action="store_true")
+    parser.add_argument("--no-backup", action="store_true")
+    parser.add_argument("--retention-days", type=int, default=30)
+    parser.add_argument("--min-snapshots", type=int, default=2)
+    parser.add_argument("--run-id", help="run id untuk publish_state")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    if args.action == "publish":
+        gold_daily(
+            publish=not args.skip_publish,
+            sync=not args.skip_sync,
+            run_id=args.run_id,
+        )
+    else:
+        gold_maintenance(
+            retention_days=args.retention_days,
+            min_snapshots=args.min_snapshots,
+            backup=not args.no_backup,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

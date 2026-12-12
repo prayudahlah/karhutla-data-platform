@@ -20,6 +20,7 @@ def weather_daily(
     start: date | None = Query(default=None),
     end: date | None = Query(default=None),
     limit: int = Query(default=200, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
 ) -> dict[str, Any]:
     """Cuaca harian provinsi dan penanda kelengkapan jam."""
@@ -39,8 +40,8 @@ def weather_daily(
         from province_daily
         {where}
         order by date asc, province asc
-        limit ?
+        limit ? offset ?
         """,
-        [*params, limit],
+        [*params, limit, offset],
     )
     return {"count": len(rows), "rows": rows}

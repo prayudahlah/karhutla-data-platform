@@ -40,3 +40,50 @@ deployments:
       model_configs: null
       promote: false
       mlflow_required: true
+
+  # Harian setelah ingestion Open-Meteo (02:00). Flow ini membangun fitur,
+  # menjalankan semua model di run terbaru, publish ke Iceberg, lalu sync.
+  # Refresh Gold tetap manual sampai jadwal Gold (P1-3) dipasang.
+  - name: ml-inference-daily
+    description: Inferensi risiko harian (same-day + D-D+2), publish Iceberg, sync Postgres
+    entrypoint: flows/ml_inference.py:inference_pipeline
+    schedules:
+      - cron: "0 4 * * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      prediction_date: null
+      run_id: null
+      model_dirs: null
+      build_features: true
+      publish: true
+      sync: true
+
+  # Gold dibangun manual dengan dbt; flow ini menjaga Iceberg + Postgres
+  # tetap sinkron tiap hari setelah build.
+  - name: gold-daily
+    description: Katalog + publish Gold ke Iceberg (parity) + sync Postgres
+    entrypoint: flows/batch_daily.py:gold_daily
+    schedules:
+      - cron: "0 3 * * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      publish: true
+      sync: true
+      run_id: null
+
+  - name: gold-maintenance-weekly
+    description: Expire snapshot lama, backup Iceberg, lalu verify
+    entrypoint: flows/batch_daily.py:gold_maintenance
+    schedules:
+      - cron: "0 5 * * 0"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      retention_days: 30
+      min_snapshots: 2
+      backup: true

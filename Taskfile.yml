@@ -192,7 +192,7 @@ tasks:
       - '{{.CORE_COMPOSE}} stop api'
 
   sso-config:
-    desc: Render infra/authelia/configuration.yml dari .env
+    desc: Render infra/authelia/configuration.yml dan users.yml dari .env
     cmds:
       - 'python scripts/render_authelia.py'
 
@@ -435,9 +435,9 @@ tasks:
       - task: test
 
   backfill:
-    desc: 'Backfill batch. Pakai: task backfill START=2026-11-01 END=2026-11-14'
+    desc: 'Backfill FIRMS + Open-Meteo. Pakai: task backfill START=2026-11-01 END=2026-11-14'
     cmds:
-      - 'python -m src.batch.flows --start {{.START}} --end {{.END}}'
+      - 'python -m flows.backfill --start {{.START}} --end {{.END}}'
 
   seed:
     desc: Isi data contoh
@@ -454,7 +454,17 @@ tasks:
     cmds:
       - 'python scripts/backup.py'
 
+  docs-check:
+    desc: Pastikan angka dokumen cocok dengan evidence/numbers.json
+    cmds:
+      - 'python scripts/check_docs_numbers.py'
+
   restore:
     desc: Restore Postgres/Iceberg dari backup
     cmds:
       - 'python scripts/restore.py'
+
+  restore-latest:
+    desc: Restore drill dari backup terbaru dan tulis laporan RTO/RPO
+    cmds:
+      - 'python scripts/restore.py --latest --out backups/restore-report.json'

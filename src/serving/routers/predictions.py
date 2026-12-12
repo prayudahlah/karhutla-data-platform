@@ -41,7 +41,8 @@ def predictions_daily(
     prediction_date: date | None = Query(default=None, alias="date"),
     province: str | None = Query(default=None),
     horizon_days: int = Query(default=0, ge=0, le=2),
-    limit: int = Query(default=1000, ge=1, le=5000),
+    limit: int = Query(default=1000, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
     _identity: Identity = Depends(require_user),
 ) -> dict[str, Any]:
@@ -80,9 +81,9 @@ def predictions_daily(
         from risk_prediction_daily
         {where}
         order by risk_score desc, cell_id asc
-        limit ?
+        limit ? offset ?
         """,
-        [*params, limit],
+        [*params, limit, offset],
     )
     tier_rows = store.query(
         f"""

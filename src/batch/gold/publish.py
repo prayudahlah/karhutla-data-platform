@@ -55,6 +55,9 @@ TABLES: dict[str, str] = {
     "risk_prediction_daily": "date",
 }
 
+# Tabel yang boleh belum punya Parquet (mis. sebelum inferensi pertama).
+OPTIONAL_TABLES: frozenset[str] = frozenset({"risk_prediction_daily"})
+
 DEFAULT_GOLD_ROOT = Path(
     os.environ.get("GOLD_PUBLISH_ROOT", "data/gold/published")
 )
@@ -365,6 +368,24 @@ def _default_run_id() -> str | None:
     return payload.get("metadata", {}).get("invocation_id")
 
 
+def _has_parquet(gold_root: Path, table_name: str) -> bool:
+    folder = gold_root / table_name
+    return folder.is_dir() and any(folder.rglob("*.parquet"))
+
+
+def publishable_tables(
+    gold_root: Path,
+    tables: Sequence[str] | None = None,
+) -> tuple[str, ...]:
+    """Tabel yang punya Parquet; tabel opsional dilewati bila belum ada."""
+    selected = tuple(tables or TABLES)
+    return tuple(
+        table
+        for table in selected
+        if table not in OPTIONAL_TABLES or _has_parquet(gold_root, table)
+    )
+
+
 def publish_all(
     catalog: Catalog,
     connection: duckdb.DuckDBPyConnection,
@@ -376,7 +397,9 @@ def publish_all(
     iceberg_root: Path | None = None,
     partition_value: Any | None = None,
 ) -> list[dict[str, Any]]:
-    selected = tables or tuple(TABLES)
+    selected = publishable_tables(gold_root, tables)
+    if not selected:
+        raise ValueError("Tidak ada tabel Gold yang punya Parquet untuk dipublish")
     if mode == "upsert" and len(selected) != 1:
         raise ValueError("Mode upsert hanya untuk satu tabel")
     if strict and mode == "append":
@@ -396,9 +419,9 @@ def publish_all(
     if not strict:
         return summaries
 
-    # strict selalu memeriksa semua tabel supaya current.json menunjuk
-    # snapshot yang konsisten, bukan hanya tabel yang baru dipublish.
-    checks = check_all(catalog, connection, gold_root, tuple(TABLES))
+    # strict selalu memeriksa semua tabel yang tersedia supaya current.json
+    # menunjuk snapshot yang konsisten, bukan hanya tabel yang baru dipublish.
+    checks = check_all(catalog, connection, gold_root, publishable_tables(gold_root))
     failed = [check for check in checks if not check["ok"]]
     if failed:
         raise ParityError(

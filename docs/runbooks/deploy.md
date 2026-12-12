@@ -3,8 +3,12 @@
 ## Prasyarat
 
 - Docker Desktop menyala
-- `.env` terisi (Garage, FIRMS, SSO, Telegram opsional)
-- `infra/authelia/configuration.yml` sudah dirender
+- `.env` terisi (Garage, FIRMS, SSO, Telegram opsional).
+  Compose sekarang **mewajibkan** `POSTGRES_PASSWORD`, `AUTHELIA_SESSION_SECRET`
+  (minimal 32 karakter), dan `AUTHELIA_VIEWER_PASSWORD_HASH_B64` /
+  `AUTHELIA_ADMIN_PASSWORD_HASH_B64` bila `users.yml` belum ada.
+- `infra/authelia/configuration.yml` **dan** `users.yml` sudah dirender
+  (`task sso-config`)
 - `infra/alertmanager/alertmanager.yml` sudah dirender
 
 ## Urutan deploy

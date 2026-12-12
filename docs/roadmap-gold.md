@@ -19,7 +19,7 @@ Rekonsiliasi yang diuji otomatis:
   kandidat 978.689
 - label September: 6.493 positif dari 105.720 sel-hari; Oktober 471 dari
   109.244; November menunggu scar MCD64A1
-- scar: 36.916 piksel = 7.922,17 km², tersebar di 34 provinsi
+- scar: 36.924 piksel = 7.923,89 km², tersebar di 34 provinsi
 - dua build berturut-turut menghasilkan isi identik (0 baris berbeda)
 - Iceberg v2: 4 tabel, ≥3 snapshot per tabel, upsert 1 partisi,
   schema evolution, backup/restore katalog (`task gold-publish`)
@@ -64,7 +64,7 @@ Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi
    disimpan untuk audit.
 4. Semesta sel hanya sel yang pernah ada hotspot, jadi sel daratan yang tidak
    pernah terbakar tidak menjadi contoh negatif.
-5. Scar di `cell_daily` hanya dari sel dalam semesta (36.803 dari 36.916
+5. Scar di `cell_daily` hanya dari sel dalam semesta (36.803 dari 36.924
    piksel); rekonsiliasi penuh memakai `burn_scar_monthly` dan
    `province_daily`.
 

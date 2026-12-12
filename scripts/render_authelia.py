@@ -1,56 +1,130 @@
-"""Render infra/authelia/configuration.yml dari templat dan environment.
+"""Render infra/authelia/configuration.yml dan users.yml dari templat + environment.
 
 Kenapa dirender, bukan dibaca langsung: Authelia memakai domain dan skema di
 beberapa tempat (cookie, redirect, access control), dan menulisnya sebagai
 variabel environment di YAML tidak selalu jelas urutannya. Satu berkas hasil
 render lebih mudah diperiksa saat demo.
 
+users.yml tidak lagi disimpan di Git: hash kata sandi hanya ada di .env atau
+berkas hasil render yang gitignored. Kalau hash tidak tersedia tetapi
+users.yml sudah ada, rendering dilewati agar demo lokal tidak rusak.
+
 Jalankan: python scripts/render_authelia.py
 """
 
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "infra" / "authelia" / "configuration.yml.tpl"
-OUTPUT = ROOT / "infra" / "authelia" / "configuration.yml"
+CONFIG_TEMPLATE = ROOT / "infra" / "authelia" / "configuration.yml.tpl"
+CONFIG_OUTPUT = ROOT / "infra" / "authelia" / "configuration.yml"
+USERS_TEMPLATE = ROOT / "infra" / "authelia" / "users.yml.tpl"
+USERS_OUTPUT = ROOT / "infra" / "authelia" / "users.yml"
 
-DEFAULT_SECRET = "ganti-secret-ini-di-env-minimal-32-karakter"
+MIN_SECRET_LENGTH = 32
 
 
-def main() -> int:
+def _read_secret(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    # Di .env, "$" sering perlu ditulis "$$" supaya tidak dianggap variabel.
+    return value.replace("$$", "$")
+
+
+def _read_hash(name: str) -> str:
+    """Baca hash dari versi base64 (disarankan) atau plaintext.
+
+    go-task/dotenv memperlakukan "$" sebagai awal variabel, jadi hash argon2
+    yang ditulis langsung di .env bisa terpotong. Versi base64 aman karena
+    tidak memuat "$".
+    """
+    encoded = os.environ.get(f"{name}_B64", "").strip()
+    if encoded:
+        try:
+            decoded = base64.b64decode(encoded, validate=True).decode("utf-8").strip()
+        except (binascii.Error, UnicodeDecodeError):
+            print(f"{name}_B64 bukan base64 yang valid.", file=sys.stderr)
+            return ""
+        return decoded
+    return _read_secret(name)
+
+
+def _render_config() -> bool:
     base_domain = os.environ.get("BASE_DOMAIN", "localhost").strip()
     scheme = os.environ.get("SCHEME", "http").strip().lower()
-    secret = os.environ.get("AUTHELIA_SESSION_SECRET", "").strip()
+    secret = _read_secret("AUTHELIA_SESSION_SECRET")
 
     if scheme not in {"http", "https"}:
         print(f"SCHEME harus http atau https, bukan {scheme!r}", file=sys.stderr)
-        return 2
+        return False
     if not base_domain:
         print("BASE_DOMAIN tidak boleh kosong", file=sys.stderr)
-        return 2
-    if len(secret) < 32:
+        return False
+    if len(secret) < MIN_SECRET_LENGTH:
         print(
-            "AUTHELIA_SESSION_SECRET belum diisi atau kurang dari 32 karakter; "
-            "memakai nilai contoh. Jangan dipakai di luar demo.",
+            "AUTHELIA_SESSION_SECRET wajib diisi minimal "
+            f"{MIN_SECRET_LENGTH} karakter. Generate dengan: "
+            'python -c "import secrets; print(secrets.token_urlsafe(48))"',
             file=sys.stderr,
         )
-        secret = DEFAULT_SECRET
+        return False
 
     rendered = (
-        TEMPLATE.read_text(encoding="utf-8")
+        CONFIG_TEMPLATE.read_text(encoding="utf-8")
         .replace("__BASE_DOMAIN__", base_domain)
         .replace("__SCHEME__", scheme)
         .replace("__SESSION_SECRET__", secret)
         .replace("__COOKIE_SECURE__", "true" if scheme == "https" else "false")
     )
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"ditulis: {OUTPUT.relative_to(ROOT)}")
+    CONFIG_OUTPUT.write_text(rendered, encoding="utf-8")
+    print(f"ditulis: {CONFIG_OUTPUT.relative_to(ROOT)}")
     print(f"domain : {scheme}://app.{base_domain}")
-    return 0
+    return True
+
+
+def _render_users() -> bool:
+    viewer = _read_hash("AUTHELIA_VIEWER_PASSWORD_HASH")
+    admin = _read_hash("AUTHELIA_ADMIN_PASSWORD_HASH")
+
+    if not viewer and not admin and USERS_OUTPUT.is_file():
+        print(
+            "users.yml sudah ada dan hash tidak diisi; rendering dilewati.",
+            file=sys.stderr,
+        )
+        return True
+    if not viewer or not admin:
+        print(
+            "AUTHELIA_VIEWER_PASSWORD_HASH_B64 dan AUTHELIA_ADMIN_PASSWORD_HASH_B64 "
+            "wajib diisi untuk membuat users.yml. Lihat .env.example.",
+            file=sys.stderr,
+        )
+        return False
+    for name, value in (("viewer", viewer), ("admin", admin)):
+        if not value.startswith("$argon2"):
+            print(
+                f"Hash {name} tidak terlihat seperti argon2id (harus diawali $argon2).",
+                file=sys.stderr,
+            )
+            return False
+
+    rendered = (
+        USERS_TEMPLATE.read_text(encoding="utf-8")
+        .replace("__VIEWER_PASSWORD_HASH__", viewer)
+        .replace("__ADMIN_PASSWORD_HASH__", admin)
+    )
+    USERS_OUTPUT.write_text(rendered, encoding="utf-8")
+    print(f"ditulis: {USERS_OUTPUT.relative_to(ROOT)}")
+    return True
+
+
+def main() -> int:
+    ok_config = _render_config()
+    ok_users = _render_users()
+    return 0 if ok_config and ok_users else 2
 
 
 if __name__ == "__main__":

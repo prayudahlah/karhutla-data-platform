@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      - name: Cek angka dokumen
+        run: python scripts/check_docs_numbers.py
+
       - name: Test dan coverage
         run: pytest --cov=src --cov-report=xml
 
@@ -60,3 +63,16 @@ jobs:
         with:
           name: coverage
           path: coverage.xml
+
+  secrets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Hanya working tree: riwayat lama pernah memuat hash demo, dan
+      # pembersihannya butuh force-push yang diputuskan pemilik repo.
+      - name: Scan secret di working tree
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --no-git --source . --redact --exit-code 1

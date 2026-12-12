@@ -35,12 +35,25 @@ class Settings:
         default_factory=lambda: _env_path("GOLD_CATALOG_ROOT", "data/gold/_catalog")
     )
     auth_url: str = os.environ.get("AUTH_URL", "")
+    # Default aman: API menolak request tanpa identitas SSO. Pengembangan lokal
+    # yang memang ingin membuka API tanpa header harus menyetel AUTH_REQUIRED=false
+    # secara eksplisit (lihat compose/local.override.yml).
     auth_required: bool = field(
-        default_factory=lambda: os.environ.get("AUTH_REQUIRED", "false").strip().lower()
+        default_factory=lambda: os.environ.get("AUTH_REQUIRED", "true").strip().lower()
         in {"1", "true", "yes", "on"}
     )
     audit_log_path: Path = field(
         default_factory=lambda: _env_path("AUDIT_LOG_PATH", "data/audit/access.jsonl")
+    )
+    prediction_stale_hours: int = field(
+        default_factory=lambda: int(os.environ.get("PREDICTION_STALE_HOURS", "26"))
+    )
+    cors_origins: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            origin.strip()
+            for origin in os.environ.get("CORS_ORIGINS", "").split(",")
+            if origin.strip()
+        )
     )
     grafana_url: str = os.environ.get("GRAFANA_URL", "")
     metabase_url: str = os.environ.get("METABASE_URL", "")

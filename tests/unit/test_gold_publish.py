@@ -16,6 +16,7 @@ from batch.gold.publish import (
     load_catalog,
     publish_all,
     publish_table,
+    publishable_tables,
     restore_iceberg,
     schema_evolution_demo,
     verify_all,
@@ -381,3 +382,30 @@ def test_expire_keeps_min_snapshots(
     assert result[0]["after"] <= before
     assert result[0]["after"] >= 1
     assert table.current_snapshot() is not None
+
+
+def test_publishable_tables_skips_missing_predictions(tmp_path: Path) -> None:
+    for name in ('cell_daily', 'province_daily', 'burn_scar_monthly'):
+        folder = tmp_path / name / 'date=2026-09-01'
+        folder.mkdir(parents=True)
+        (folder / 'part.parquet').write_bytes(b'x')
+
+    assert publishable_tables(tmp_path) == (
+        'cell_daily',
+        'province_daily',
+        'burn_scar_monthly',
+    )
+
+
+def test_publishable_tables_includes_predictions_when_present(tmp_path: Path) -> None:
+    for name in ('cell_daily', 'province_daily', 'burn_scar_monthly', 'risk_prediction_daily'):
+        folder = tmp_path / name / 'date=2026-09-01'
+        folder.mkdir(parents=True)
+        (folder / 'part.parquet').write_bytes(b'x')
+
+    assert publishable_tables(tmp_path) == (
+        'cell_daily',
+        'province_daily',
+        'burn_scar_monthly',
+        'risk_prediction_daily',
+    )

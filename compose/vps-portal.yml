@@ -13,9 +13,12 @@ services:
     container_name: karhutla-caddy
     restart: unless-stopped
     depends_on:
-      - authelia
-      - api
-      - grafana
+      authelia:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
     environment:
       BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
       SCHEME: ${SCHEME:-http}
@@ -28,6 +31,12 @@ services:
       - caddy-config:/config
     networks:
       - karhutla
+    healthcheck:
+      test: ["CMD", "caddy", "version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -40,7 +49,7 @@ services:
     container_name: karhutla-authelia
     restart: unless-stopped
     environment:
-      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:-ganti-secret-ini-di-env}
+      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?AUTHELIA_SESSION_SECRET wajib diisi di .env (minimal 32 karakter)}
       TZ: ${TZ:-Asia/Jakarta}
     volumes:
       - ../infra/authelia/configuration.yml:/config/configuration.yml:ro
@@ -48,6 +57,12 @@ services:
       - authelia-data:/data
     networks:
       - karhutla
+    healthcheck:
+      test: ["CMD", "/app/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     logging:
       driver: json-file
       options:
@@ -72,6 +87,14 @@ services:
       - grafana-data:/var/lib/grafana
     networks:
       - karhutla
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q --spider http://127.0.0.1:3000/api/health || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     logging:
       driver: json-file
       options:

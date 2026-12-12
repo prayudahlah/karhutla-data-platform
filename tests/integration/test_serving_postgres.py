@@ -135,6 +135,7 @@ def test_api_reads_postgres_from_iceberg(
             iceberg_root=iceberg_root,
             database_dsn=dsn,
             database_schema=schema,
+            auth_required=False,
         )
     )
     client = TestClient(app)

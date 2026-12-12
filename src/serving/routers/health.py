@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -49,6 +49,84 @@ def _iceberg_status(settings: Settings) -> dict[str, Any]:
     }
 
 
+def _as_datetime(value: Any) -> datetime | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        parsed = value
+    elif isinstance(value, date):
+        parsed = datetime(value.year, value.month, value.day)
+    else:
+        try:
+            parsed = datetime.fromisoformat(str(value))
+        except ValueError:
+            return None
+    return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed
+
+
+def _predictions_status(
+    store: GoldStore,
+    settings: Settings,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Kesegaran tabel prediksi: kapan inference terakhir berjalan."""
+    current = now or datetime.now(UTC)
+    try:
+        row = store.query_one(
+            """
+            select
+                count(*) as n,
+                max(date) as latest_date,
+                max(target_date) as latest_target_date,
+                max(predicted_at) as latest_predicted_at
+            from risk_prediction_daily
+            """
+        )
+    except Exception:  # tabel belum ada / Gold tidak bisa dibaca
+        return {
+            "status": "missing",
+            "stale": True,
+            "rows": 0,
+            "latest_date": None,
+            "stale_after_hours": settings.prediction_stale_hours,
+        }
+
+    if not row or int(row["n"] or 0) == 0:
+        return {
+            "status": "missing",
+            "stale": True,
+            "rows": 0,
+            "latest_date": None,
+            "stale_after_hours": settings.prediction_stale_hours,
+        }
+
+    latest_date = row["latest_date"]
+    predicted_at = _as_datetime(row["latest_predicted_at"]) or _as_datetime(latest_date)
+    age_hours = (
+        (current - predicted_at).total_seconds() / 3600 if predicted_at else None
+    )
+    return {
+        "status": "ok" if age_hours is not None else "invalid",
+        "rows": int(row["n"]),
+        "latest_date": (
+            latest_date.isoformat() if hasattr(latest_date, "isoformat") else latest_date
+        ),
+        "latest_target_date": row["latest_target_date"],
+        "latest_predicted_at": (
+            predicted_at.isoformat() if predicted_at else None
+        ),
+        "age_hours": round(age_hours, 2) if age_hours is not None else None,
+        "stale": age_hours is None or age_hours > settings.prediction_stale_hours,
+        "stale_after_hours": settings.prediction_stale_hours,
+    }
+
+
+@router.get("/livez")
+def livez() -> dict[str, str]:
+    """Liveness proses saja; tidak menyentuh Gold/DB. Dipakai healthcheck container."""
+    return {"status": "ok"}
+
+
 @router.get("/health")
 def health(
     store: GoldStore = Depends(get_store),
@@ -75,4 +153,5 @@ def health(
         "latest_ingest": latest["latest_ingest"] if latest else None,
         "province_count": latest["province_count"] if latest else 0,
         "iceberg": _iceberg_status(settings),
+        "predictions": _predictions_status(store, settings),
     }

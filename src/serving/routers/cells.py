@@ -19,6 +19,7 @@ def cells_hotspots(
     province: str | None = Query(default=None),
     min_hotspot: int = Query(default=0, ge=0),
     limit: int = Query(default=500, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
 ) -> dict[str, Any]:
     """Sel grid yang punya hotspot pada satu tanggal, untuk peta dashboard."""
@@ -46,8 +47,8 @@ def cells_hotspots(
         from cell_daily
         where {" and ".join(clauses)}
         order by hotspot_count desc, cell_id asc
-        limit ?
+        limit ? offset ?
         """,
-        [*params, limit],
+        [*params, limit, offset],
     )
     return {"count": len(rows), "rows": rows}

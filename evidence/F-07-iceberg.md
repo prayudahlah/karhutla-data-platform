@@ -66,6 +66,11 @@ Paritas Parquet vs Iceberg (checksum minimum):
 | `province_daily` | 1.216 | hotspot 486.238; scar 721.226 (jumlah kumulatif harian) |
 | `burn_scar_monthly` | 34 | scar 36.916 |
 
+Angka di tabel ini adalah snapshot publish pertama (bukti artefak), bukan angka
+terkini. Jumlah terkini ada di `README.md`, `docs/architecture.md`, dan
+`docs/roadmap-gold.md` (cell_daily 317.160, burn_scar_monthly 68, scar 36.924
+piksel).
+
 ## Artefak
 
 - `evidence/artifacts/iceberg-publish-1.json`

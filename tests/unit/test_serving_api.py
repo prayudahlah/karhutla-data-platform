@@ -120,11 +120,13 @@ def gold_root(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def client(gold_root: Path) -> TestClient:
+    # Auth diuji terpisah di test_serving_auth.py; fixture ini fokus ke data.
     return TestClient(
         create_app(
             Settings(
                 gold_root=gold_root,
                 iceberg_root=gold_root / "iceberg",
+                auth_required=False,
             )
         )
     )
@@ -142,6 +144,10 @@ def test_health_reports_rows(client: TestClient) -> None:
         "cell_daily": 2,
     }
     assert payload["province_count"] == 2
+    assert payload["predictions"]["status"] == "ok"
+    assert payload["predictions"]["latest_date"] == "2026-09-01"
+    # Fixture memakai tanggal lama, jadi prediksi harus ditandai stale.
+    assert payload["predictions"]["stale"] is True
 
 
 def test_meta_provinces(client: TestClient) -> None:
@@ -311,6 +317,34 @@ def test_invalid_date_returns_400(client: TestClient) -> None:
     assert response.json()["detail"] == "Parameter tidak valid"
 
 
+def test_hotspots_support_offset(client: TestClient) -> None:
+    first = client.get("/hotspots/daily", params={"limit": 1}).json()
+    second = client.get("/hotspots/daily", params={"limit": 1, "offset": 1}).json()
+    beyond = client.get("/hotspots/daily", params={"limit": 50, "offset": 100}).json()
+
+    assert first["count"] == 1
+    assert second["count"] == 1
+    assert first["rows"][0] != second["rows"][0]
+    assert beyond["count"] == 0
+
+
+def test_predictions_support_offset(client: TestClient) -> None:
+    first = client.get("/predictions/daily", params={"limit": 1}).json()
+    second = client.get(
+        "/predictions/daily", params={"limit": 1, "offset": 1}
+    ).json()
+
+    assert first["count"] == 1
+    assert second["count"] == 1
+    assert first["rows"][0]["cell_id"] != second["rows"][0]["cell_id"]
+
+
+def test_predictions_limit_is_capped(client: TestClient) -> None:
+    response = client.get("/predictions/daily", params={"limit": 1001})
+
+    assert response.status_code == 400
+
+
 def test_invalid_limit_returns_400(client: TestClient) -> None:
     response = client.get("/hotspots/daily", params={"limit": 0})
 
@@ -324,6 +358,15 @@ def test_missing_gold_returns_503(tmp_path: Path) -> None:
 
     assert response.status_code == 503
     assert "belum ada" in response.json()["detail"]
+
+
+def test_livez_does_not_need_gold(tmp_path: Path) -> None:
+    app = create_app(Settings(gold_root=tmp_path / "tidak-ada"))
+    with TestClient(app) as client:
+        response = client.get("/livez")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
 def test_partition_columns_are_read_from_folder_names(tmp_path: Path) -> None:
@@ -461,7 +504,7 @@ def test_hotspot_api_matches_sql_for_two_ranges(gold_root: Path) -> None:
 
 
 def test_predictions_api_matches_sql_for_both_horizons(gold_root: Path) -> None:
-    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    client = TestClient(create_app(Settings(gold_root=gold_root, auth_required=False)))
     connection = duckdb.connect()
     try:
         for horizon in (0, 2):

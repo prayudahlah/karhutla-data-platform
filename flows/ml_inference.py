@@ -1,0 +1,289 @@
+"""Flow Prefect: inferensi risiko harian ke ``risk_prediction_daily``.
+
+Alur satu run:
+
+1. bangun tabel fitur Gold (``ml.feature_publish``),
+2. tentukan tanggal prediksi (default: partisi fitur terakhir),
+3. jalankan inference untuk setiap model di satu direktori run
+   (same-day ``lgbm-temporal-29`` dan D-D+2 ``cell-risk-3d``),
+4. publish ``risk_prediction_daily`` ke Iceberg dengan parity check,
+5. salin mart ke Postgres bila ``DATABASE_DSN`` tersedia.
+
+Deployment harian ada di ``prefect.yaml`` (``ml-inference-daily``). Flow ini
+tidak membangun Gold; jalankan refresh Gold lebih dulu (lihat P1-3 di roadmap).
+
+Contoh manual::
+
+    python -m flows.ml_inference --date 2026-11-30
+    python -m flows.ml_inference --run-id 20261130T020000Z --skip-sync
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import duckdb
+from prefect import flow, task
+
+from batch.gold import publish as gold_publish
+from common.config import load_dotenv
+from ml.config import MLSettings
+from ml.feature_publish import publish_feature_tables
+from ml.predict import (
+    DEFAULT_MODEL_NAME,
+    InferenceError,
+    latest_feature_date,
+    run_inference,
+)
+from serving.sync_marts import sync_marts
+
+#: Model yang biasanya dilatih dalam satu run temporal.
+INFERENCE_MODEL_NAMES: tuple[str, ...] = (DEFAULT_MODEL_NAME, "cell-risk-3d")
+
+
+class InferencePipelineError(RuntimeError):
+    """Konfigurasi atau data tidak cukup untuk menjalankan inferensi."""
+
+
+def _published_root(settings: MLSettings) -> Path:
+    return Path(os.environ.get("GOLD_PUBLISH_ROOT", settings.gold_root / "published"))
+
+
+def _iceberg_root(settings: MLSettings) -> Path:
+    return Path(os.environ.get("ICEBERG_ROOT", settings.gold_root / "_iceberg"))
+
+
+def discover_model_dirs(
+    settings: MLSettings,
+    *,
+    run_id: str | None = None,
+    model_dirs: list[str] | None = None,
+    model_names: tuple[str, ...] = INFERENCE_MODEL_NAMES,
+) -> list[Path]:
+    """Cari artefak model untuk inferensi.
+
+    Urutan: ``model_dirs`` eksplisit, lalu ``run_id``, lalu run terbaru **per
+    nama model** (model D-D+2 bisa berasal dari run yang lebih lama daripada
+    model same-day).
+    """
+    if model_dirs:
+        resolved = [Path(item) for item in model_dirs]
+        missing = [str(path) for path in resolved if not (path / "model.joblib").is_file()]
+        if missing:
+            raise InferencePipelineError(
+                "Artefak model tidak ditemukan: " + ", ".join(missing)
+            )
+        return resolved
+
+    root = settings.temporal_model_root
+    if run_id:
+        candidates = [root / run_id]
+        found = [
+            candidate / name
+            for candidate in candidates
+            for name in model_names
+            if (candidate / name / "model.joblib").is_file()
+        ]
+        if not found:
+            raise InferencePipelineError(
+                f"Tidak ada artefak model di {root / run_id}. "
+                "Jalankan `task ml-train` lebih dulu."
+            )
+        return found
+
+    if not root.is_dir():
+        raise InferencePipelineError(
+            f"Direktori model tidak ditemukan: {root}. Jalankan `task ml-train`."
+        )
+    runs = sorted(
+        (child for child in root.iterdir() if child.is_dir()),
+        key=lambda path: (path.stat().st_mtime, path.name),
+        reverse=True,
+    )
+    selected: list[Path] = []
+    for name in model_names:
+        for run_dir in runs:
+            candidate = run_dir / name
+            if (candidate / "model.joblib").is_file():
+                selected.append(candidate)
+                break
+    if not selected:
+        raise InferencePipelineError(
+            f"Tidak ada artefak model di {root}. Jalankan `task ml-train` lebih dulu."
+        )
+    return selected
+
+
+def resolve_prediction_date(settings: MLSettings, raw: str | date | None) -> date:
+    if raw is None or raw == "":
+        return latest_feature_date(settings)
+    if isinstance(raw, date):
+        return raw
+    try:
+        return date.fromisoformat(str(raw))
+    except ValueError as exc:
+        raise InferencePipelineError(f"Tanggal prediksi tidak valid: {raw!r}") from exc
+
+
+@task(name="publish-gold-features", retries=1, retry_delay_seconds=30, log_prints=True)
+def publish_features(settings: MLSettings) -> dict[str, Any]:
+    manifest = publish_feature_tables(settings, require_context=True)
+    return {
+        "cell_rows": manifest["cell_rows"],
+        "province_rows": manifest["province_rows"],
+        "dates": manifest["date_range"]["dates"],
+        "manifest_path": manifest["manifest_path"],
+    }
+
+
+@task(name="predict-horizon", retries=1, retry_delay_seconds=10, log_prints=True)
+def predict_horizon(
+    model_dir: str,
+    prediction_date: date,
+    output_root: str,
+    settings: MLSettings,
+) -> dict[str, Any]:
+    return run_inference(
+        model_dir=Path(model_dir),
+        prediction_date=prediction_date,
+        output_root=Path(output_root),
+        settings=settings,
+    )
+
+
+@task(name="publish-predictions", retries=1, retry_delay_seconds=30, log_prints=True)
+def publish_predictions(
+    prediction_date: date,
+    settings: MLSettings,
+    run_id: str | None,
+) -> list[dict[str, Any]]:
+    gold_root = _published_root(settings)
+    iceberg_root = _iceberg_root(settings)
+    catalog = gold_publish.load_catalog(iceberg_root)
+    connection = duckdb.connect()
+    try:
+        return gold_publish.publish_all(
+            catalog,
+            connection,
+            gold_root,
+            mode="upsert",
+            tables=("risk_prediction_daily",),
+            strict=True,
+            run_id=run_id,
+            iceberg_root=iceberg_root,
+            partition_value=prediction_date,
+        )
+    finally:
+        connection.close()
+
+
+@task(name="sync-serving-marts", retries=1, retry_delay_seconds=30, log_prints=True)
+def sync_serving(settings: MLSettings) -> dict[str, int] | dict[str, str]:
+    dsn = os.environ.get("DATABASE_DSN", "").strip()
+    if not dsn:
+        return {"skipped": "DATABASE_DSN kosong"}
+    schema = os.environ.get("DATABASE_SCHEMA", "public")
+    return sync_marts(_iceberg_root(settings), dsn, schema)
+
+
+@flow(name="ml-inference-daily", log_prints=True)
+def inference_pipeline(
+    prediction_date: str | None = None,
+    run_id: str | None = None,
+    model_dirs: list[str] | None = None,
+    build_features: bool = True,
+    publish: bool = True,
+    sync: bool = True,
+) -> dict[str, Any]:
+    """Jalankan inferensi harian untuk semua horizon yang tersedia."""
+    load_dotenv(".env")
+    settings = MLSettings.from_env()
+
+    feature_summary: dict[str, Any] | None = None
+    if build_features:
+        feature_summary = publish_features(settings)
+
+    resolved_date = resolve_prediction_date(settings, prediction_date)
+    selected_models = discover_model_dirs(settings, run_id=run_id, model_dirs=model_dirs)
+    output_root = _published_root(settings) / "risk_prediction_daily"
+
+    model_summaries = [
+        predict_horizon(
+            str(model_dir),
+            resolved_date,
+            str(output_root),
+            settings,
+        )
+        for model_dir in selected_models
+    ]
+
+    publish_summary: list[dict[str, Any]] | None = None
+    if publish:
+        publish_summary = publish_predictions(resolved_date, settings, run_id)
+
+    sync_summary: dict[str, Any] | None = None
+    if sync:
+        sync_summary = sync_serving(settings)
+
+    summary: dict[str, Any] = {
+        "prediction_date": resolved_date.isoformat(),
+        "models": [
+            {
+                "model_dir": str(model_dir),
+                "model_version": item.get("model_version"),
+                "horizon_days": item.get("horizon_days"),
+                "target_date": item.get("target_date"),
+                "rows": item.get("rows"),
+            }
+            for model_dir, item in zip(selected_models, model_summaries, strict=True)
+        ],
+        "features": feature_summary,
+        "published": bool(publish_summary),
+        "sync": sync_summary,
+    }
+    print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
+    return summary
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Inferensi risiko harian lalu publish + sync",
+    )
+    parser.add_argument("--date", help="tanggal prediksi YYYY-MM-DD (default: fitur terakhir)")
+    parser.add_argument("--run-id", help="direktori run di data/gold/models/temporal")
+    parser.add_argument(
+        "--model-dir",
+        action="append",
+        dest="model_dirs",
+        help="direktori artefak model; boleh diulang",
+    )
+    parser.add_argument("--skip-features", action="store_true")
+    parser.add_argument("--skip-publish", action="store_true")
+    parser.add_argument("--skip-sync", action="store_true")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    try:
+        inference_pipeline(
+            prediction_date=args.date,
+            run_id=args.run_id,
+            model_dirs=args.model_dirs,
+            build_features=not args.skip_features,
+            publish=not args.skip_publish,
+            sync=not args.skip_sync,
+        )
+    except (InferenceError, InferencePipelineError) as exc:
+        print(str(exc))
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-11-29",
+  "note": "Angka Gold/Silver yang dipakai di dokumen. Perbarui file ini dan dokumen terkait setelah publish/backfill baru.",
+  "gold": {
+    "cell_daily": 317160,
+    "province_daily": 3420,
+    "burn_scar_monthly": 68,
+    "risk_prediction_daily": 4716
+  },
+  "labels": {
+    "positive_2026_09": 6493,
+    "cell_days_2026_09": 105720,
+    "positive_2026_10": 471,
+    "cell_days_2026_10": 109244
+  },
+  "silver": {
+    "firms_rows": 1064494,
+    "firms_rows_written": 1067504,
+    "firms_duplicates": 3010,
+    "burn_scar_pixels": 36924,
+    "burn_scar_area_km2": 7923.89
+  },
+  "tests": {
+    "unit_functions": 528,
+    "unit_files": 54
+  }
+}

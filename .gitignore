@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# env dari mesin lain (berisi kredensial); jangan pernah di-commit
+/env
 
 # data dan model
 /data/
@@ -51,6 +53,7 @@ htmlcov/
 # artefak tooling lokal (.openchamber/screenshots)
 .openchamber/
 infra/authelia/configuration.yml
+infra/authelia/users.yml
 infra/alertmanager/alertmanager.yml
 .coverage
 backups/

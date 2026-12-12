@@ -60,6 +60,10 @@ dbname=karhutla user=karhutla password=karhutla host=127.0.0.1 port=5432
 API membaca `gold_*` dari schema itu. Ini dipakai tes integrasi Postgres dengan
 schema sementara.
 
+`sync_marts` memakai `CREATE OR REPLACE TABLE` (bukan migrasi Alembic) karena
+tabel adalah cermin snapshot Iceberg. Alasan dan konsekuensinya ada di
+[ADR-009](adr/ADR-009-serving-schema.md).
+
 ## Endpoint
 
 | # | Endpoint | Isi |
@@ -76,10 +80,11 @@ schema sementara.
 | 10 | `GET /air-quality/daily` | PM2.5 harian |
 | 11 | `GET /cells/hotspots` | peta sel 0,25° untuk satu tanggal |
 | - | `GET /predictions/daily` | **200**: prediksi per sel; parameter `horizon_days=0` (same-day) atau `2` (D-D+2) |
+| - | `GET /livez` | liveness proses untuk healthcheck container (tidak menyentuh Gold) |
 
-Semua endpoint menerima `province`, `start`, `end`, dan `limit` bila relevan.
-Tanggal salah atau `limit` di luar 1..1000 mengembalikan **400** (bukan 422).
-OpenAPI otomatis di `/openapi.json`.
+Semua endpoint daftar menerima `province`, `start`, `end`, `limit`, dan
+`offset` bila relevan. Tanggal salah atau `limit` di luar 1..1000 mengembalikan
+**400** (bukan 422). OpenAPI otomatis di `/openapi.json`.
 
 ## Panel dashboard yang sudah bisa dibuat
 
@@ -120,7 +125,8 @@ portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
    lebih lebar dari portal tetapi tetap menyisakan ruang di monitor desktop.
 7. Filter bar: provinsi dan rentang tanggal. Filter pulau belum tersedia
    sampai kolom `island` di-merge dan `serving-sync` dijalankan.
-8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `age_hours`).
+8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `predictions.stale`,
+   `predictions.age_hours`).
 9. Panel prediksi: menampilkan risiko D-D+2 dari `/predictions/daily?horizon_days=2`
    dan tabel `risk_prediction_daily`.
 
@@ -187,13 +193,21 @@ mengubah `/etc/hosts`.
 
 1. Isi `.env`: `BASE_DOMAIN=127.0.0.1.nip.io`, `SCHEME=https`,
    `AUTH_URL=https://auth.127.0.0.1.nip.io`,
-   `AUTHELIA_SESSION_SECRET=<acak minimal 32 karakter>`.
-2. `task up-sso`.
+   `AUTHELIA_SESSION_SECRET=<acak minimal 32 karakter>`,
+   `AUTHELIA_VIEWER_PASSWORD_HASH` dan `AUTHELIA_ADMIN_PASSWORD_HASH`.
+2. `task up-sso` (menjalankan `task sso-config` yang me-render
+   `infra/authelia/configuration.yml` dan `users.yml`).
 3. Buka `https://app.127.0.0.1.nip.io` dan terima peringatan sertifikat
    internal sekali, atau pakai `curl -k` untuk uji.
 
-Akun demo ada di `infra/authelia/users.yml` (viewer dan admin; kata sandi
-`<nama>-demo`).
+`infra/authelia/users.yml` tidak lagi disimpan di Git. Buat hash kata sandi
+dengan `python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('sandi'))"`,
+lalu base64-kan dan isi ke `AUTHELIA_VIEWER_PASSWORD_HASH_B64` /
+`AUTHELIA_ADMIN_PASSWORD_HASH_B64`. Satu langkah:
+
+```powershell
+python -c "import base64; from argon2 import PasswordHasher; print(base64.b64encode(PasswordHasher().hash('sandi').encode()).decode())"
+```
 
 Yang diharapkan:
 

@@ -69,11 +69,20 @@ Buat dua task:
 2. **Gold Maintenance**, mingguan:
    `cmd /c cd /d F:\path\karhutla-data-platform && python -m batch.gold.publish --expire --retention-days 30 --min-snapshots 2 && python -m batch.gold.publish --backup data\gold\_iceberg_backup`
 
-### Prefect (opsional)
+### Prefect (default)
 
-Jika flow `gold_daily` sudah dibuat, deployment-nya menjalankan urutan yang
-sama: build → publish strict → sync marts → maintenance. Sampai flow itu ada,
-cron/Task Scheduler adalah jadwal resmi.
+Flow `flows/batch_daily.py` sudah tersedia dengan dua deployment:
+
+| Deployment | Jadwal | Isi |
+|---|---|---|
+| `gold-daily` | 03.00 WIB setiap hari | katalog → publish Iceberg (`--strict`) → sync Postgres |
+| `gold-maintenance-weekly` | Minggu 05.00 WIB | expire snapshot → backup Iceberg → verify |
+
+Flow **tidak** memanggil dbt. Build Parquet Gold tetap lewat `task gold-build`
+(manual atau cron). Backup Postgres (`task backup`) juga tetap di host karena
+butuh akses Docker, bukan dari worker Prefect.
+
+Daftarkan deployment: `prefect deploy --all`.
 
 ## Kalau gagal
 
