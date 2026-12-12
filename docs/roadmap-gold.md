@@ -1,24 +1,24 @@
 # Roadmap: Gold
 
-Status per 21 November 2026. Basis: `dev` setelah Silver selesai.
+Status per 29 November 2026. Basis: `dev` setelah Silver selesai; build terbaru mencakup 1 September–29 November 2026.
 
 ## Yang sudah jalan
 
 | Tabel | Grain | Baris | Uji |
 |---|---|---|---|
-| `cell_daily` | `cell_id` × `date` | 95.360 | 13 uji + 1 singular |
-| `province_daily` | `province` × `date` | 1.216 | 6 uji + 2 singular |
-| `burn_scar_monthly` | `burn_month` × `province` | 34 | 5 uji + 3 singular |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 1.192 | inference + parity |
+| `cell_daily` | `cell_id` × `date` | 317.160 | 13 uji + 1 singular |
+| `province_daily` | `province` × `date` | 3.420 | 6 uji + 2 singular |
+| `burn_scar_monthly` | `burn_month` × `province` | 68 | 5 uji + 3 singular |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 | inference + parity |
 
-Total `dbt build --select tag:gold`: **57 lulus, 0 gagal**, ±7 detik.
+Total `dbt build`: **202 lulus, 0 gagal**, ±2 menit.
 
 Rekonsiliasi yang diuji otomatis:
 
-- hotspot: 486.238 baris; tier kuat 45.869, sedang 17.969, lemah 11.531,
-  kandidat 410.869
-- label: 6.377 positif dari 95.360 sel-hari (6,69%); 89.400 baris
-  `label_complete`
+- hotspot: 1.064.494 baris; tier kuat 47.773, sedang 21.013, lemah 17.019,
+  kandidat 978.689
+- label September: 6.493 positif dari 105.720 sel-hari; Oktober 471 dari
+  109.244; November menunggu scar MCD64A1
 - scar: 36.916 piksel = 7.922,17 km², tersebar di 34 provinsi
 - dua build berturut-turut menghasilkan isi identik (0 baris berbeda)
 - Iceberg v2: 4 tabel, ≥3 snapshot per tabel, upsert 1 partisi,
@@ -39,7 +39,7 @@ Rekonsiliasi yang diuji otomatis:
 Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi, grain, dan schema. Lineage berisi
 13 node dan 13 edge Bronze → Silver → Gold.
 
-`risk_prediction_daily` berisi 1.192 baris same-day untuk 30 September 2026.
+`risk_prediction_daily` berisi 4.716 baris untuk 30 September 2026: 1.192 same-day + 3.524 D-D+2.
 
 ## Keputusan desain
 
@@ -74,10 +74,11 @@ Kontrak Gold (3 tabel `implemented`), `catalog.json`/`lineage.json`, Iceberg v2
 (ADR-002), serving read-only, dan mart Postgres sudah ada. Serving membaca
 Postgres yang disalin dari Iceberg. Yang belum:
 
-1. Dashboard HTML (bukan Metabase) + info freshness; panel prediksi menunggu ML.
-2. Migrasi pipeline ML ke `cell_daily` dari Iceberg. Saat ini pipeline temporal
-   masih membaca Parquet `hotspot_cell_day` (label same-day) agar baseline 29
-   fitur tidak berubah; lihat `docs/ml-temporal-pipeline.md`.
+1. Migrasi baseline same-day ke Iceberg; saat ini baseline masih membaca
+   Parquet `hotspot_cell_day` agar 29 fitur tidak berubah. Model D-D+2 sudah
+   membaca `cell_daily`.
+2. Penjadwalan expire/backup dan pengujian jalur Garage.
 
 Pipeline ML temporal (`F-11`/`F-12` tahap training) sudah ada. Inference dan
-penyajian prediksi ke API/portal masih pekerjaan lanjutan.
+penyajian prediksi ke API/dashboard sudah aktif; yang tersisa adalah evaluasi
+future-only/spatial holdout dan retrain dengan data Oktober–November.

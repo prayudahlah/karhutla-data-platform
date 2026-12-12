@@ -2,7 +2,7 @@
 
 Status: **API read-only, mart Postgres, dan dashboard HTML jalan**. API membaca
 Postgres yang disalin dari Iceberg; dashboard tersedia di `/dashboard` dan
-memanggil API serving. Metabase tetap opsional. Tabel prediksi same-day, endpoint, dan panel sudah aktif.
+memanggil API serving. Metabase tetap opsional. Tabel prediksi same-day dan D-D+2, endpoint, dan panel sudah aktif.
 
 ## Alur
 
@@ -74,7 +74,7 @@ schema sementara.
 | 9 | `GET /weather/daily` | cuaca harian + `weather_complete` |
 | 10 | `GET /air-quality/daily` | PM2.5 harian |
 | 11 | `GET /cells/hotspots` | peta sel 0,25° untuk satu tanggal |
-| - | `GET /predictions/daily` | **200**: prediksi same-day per sel |
+| - | `GET /predictions/daily` | **200**: prediksi per sel; parameter `horizon_days=0` (same-day) atau `2` (D-D+2) |
 
 Semua endpoint menerima `province`, `start`, `end`, dan `limit` bila relevan.
 Tanggal salah atau `limit` di luar 1..1000 mengembalikan **400** (bukan 422).
@@ -92,7 +92,7 @@ OpenAPI otomatis di `/openapi.json`.
 | Cuaca | `province_daily` | `temp_max`, `rh_min`, `precip_sum`, `wind_speed_max`, `vpd_max` |
 | Kualitas udara | `province_daily` | `pm25_mean`, `pm25_max` |
 | Freshness | `province_daily` | `max(freshness_at)` |
-| Prediksi | `risk_prediction_daily` | 1.192 baris same-day (30 Sep 2026); endpoint dan panel aktif |
+| Prediksi | `risk_prediction_daily` | 1.192 baris same-day + 3.524 baris D-D+2 (30 Sep 2026); endpoint dan panel aktif |
 
 ### Dashboard HTML
 
@@ -120,8 +120,8 @@ portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
 7. Filter bar: provinsi dan rentang tanggal. Filter pulau belum tersedia
    sampai kolom `island` di-merge dan `serving-sync` dijalankan.
 8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `age_hours`).
-9. Panel prediksi: menampilkan risiko same-day dari `/predictions/daily` dan
-   tabel `risk_prediction_daily`; labelnya “Risiko hari ini”.
+9. Panel prediksi: menampilkan risiko D-D+2 dari `/predictions/daily?horizon_days=2`
+   dan tabel `risk_prediction_daily`.
 
 Data scar saat ini hanya tersedia untuk September 2026; dashboard mengambil
 bulan yang tersedia di dalam rentang filter. Metabase tetap opsional;
@@ -143,7 +143,7 @@ DATABASE_DSN="dbname=... host=..." pytest tests/integration/test_serving_postgre
 - Sebagian hari punya `weather_complete = false` bila jam teramati < 20.
 - API membaca Postgres bila `DATABASE_DSN` diisi; Parquet hanya fallback lokal
   dan tes.
-- `/predictions/daily` mengembalikan prediksi same-day; model D-D+2 belum tersedia.
+- `/predictions/daily?horizon_days=2` mengembalikan model D-D+2; horizon 0 tetap tersedia.
 
 ## Portal statis
 
