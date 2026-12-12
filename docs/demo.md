@@ -29,6 +29,7 @@ observability, keamanan, dan batasan.
    - Prometheus `http://localhost:9090/targets`.
    - Grafana dashboard **Karhutla Overview**.
    - Grafana dashboard **Karhutla Logs** (Loki + Alloy).
+   - Metabase **Karhutla Overview**: `http://127.0.0.1:13000/dashboard/2`.
    - Alertmanager `http://localhost:9093`; tunjukkan notifikasi Telegram.
 7. **Security**
    - Buka `/admin` sebagai viewer → 403.
@@ -53,6 +54,7 @@ observability, keamanan, dan batasan.
 | Prediksi | 4.716 baris; 1.192 same-day + 3.524 D-D+2 |
 | Iceberg | `python -m batch.gold.publish --check` |
 | Log | Grafana **Karhutla Logs**; Loki `:3100`, Alloy `:12345` |
+| Metabase | `http://127.0.0.1:13000/dashboard/2`; screenshot `docs/screenshots/metabase-overview.jpg` |
 | Telegram | pesan uji Alertmanager |
 | Backup | `backups/<timestamp>/` dan `restore-report.json` |
 | Benchmark | `docs/benchmark-results.csv`, `docs/screenshots/benchmark.png` |

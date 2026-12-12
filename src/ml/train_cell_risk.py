@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import date
@@ -187,6 +188,8 @@ def train(
     valid_end: date,
     test_start: date,
     test_end: date,
+    log_mlflow: bool = False,
+    mlflow_tracking_uri: str | None = None,
 ) -> Path:
     raw = load_cell_daily(data_root)
     frame = prepare_frame(raw)
@@ -319,8 +322,67 @@ def train(
         json.dumps(metrics, indent=2, default=str),
         encoding="utf-8",
     )
+    mlflow_run_id = None
+    if log_mlflow:
+        mlflow_run_id = _log_mlflow(
+            model=model,
+            model_dir=model_dir,
+            metrics=metrics,
+            tracking_uri=mlflow_tracking_uri,
+        )
+        metrics["mlflow_run_id"] = mlflow_run_id
+        (model_dir / "metrics.json").write_text(
+            json.dumps(metrics, indent=2, default=str),
+            encoding="utf-8",
+        )
     print(json.dumps({**metrics, "model_dir": str(model_dir)}, indent=2, default=str))
     return model_dir
+
+
+def _log_mlflow(
+    *,
+    model: Any,
+    model_dir: Path,
+    metrics: dict[str, Any],
+    tracking_uri: str | None = None,
+) -> str:
+    """Catat run model 3 hari ke MLflow tanpa mengubah artefak lokal."""
+    try:
+        import mlflow
+    except ImportError as exc:
+        raise TrainingError(
+            "MLflow belum terpasang; pasang extra ml atau jalankan tanpa --log-mlflow"
+        ) from exc
+
+    resolved_uri = (
+        tracking_uri
+        or os.getenv("MLFLOW_TRACKING_URI")
+        or "file:./mlruns"
+    )
+    mlflow.set_tracking_uri(resolved_uri)
+    mlflow.set_experiment(MLSettings.from_env().experiment)
+    with mlflow.start_run(run_name=f"cell-risk-3d-{metrics['run_id']}") as run:
+        mlflow.log_params(
+            {
+                "model": metrics["model_name"],
+                "horizon_days": metrics["horizon_days"],
+                "feature_count": metrics["feature_count"],
+                "threshold": metrics["threshold"],
+                "split": "temporal",
+                "git_commit": metrics.get("git_commit") or "unknown",
+            }
+        )
+        for split in ("valid", "test"):
+            for name, value in (metrics.get(split) or {}).items():
+                if value is None:
+                    continue
+                mlflow.log_metric(f"{split}_{name}", float(value))
+        mlflow.log_metric("precision_at_100_test", float(metrics["precision_at_100_test"]))
+        for artifact in model_dir.glob("*"):
+            if artifact.is_file():
+                mlflow.log_artifact(str(artifact))
+        mlflow.lightgbm.log_model(model, artifact_path="model")
+        return run.info.run_id
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -341,6 +403,16 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--valid-end", type=_parse_date, default=date(2026, 9, 20))
     parser.add_argument("--test-start", type=_parse_date, default=date(2026, 9, 24))
     parser.add_argument("--test-end", type=_parse_date, default=date(2026, 9, 28))
+    parser.add_argument(
+        "--log-mlflow",
+        action="store_true",
+        help="Catat parameter, metrik, dan artefak ke MLflow.",
+    )
+    parser.add_argument(
+        "--mlflow-tracking-uri",
+        default=None,
+        help="Override MLFLOW_TRACKING_URI untuk run ini.",
+    )
     return parser
 
 
@@ -356,6 +428,8 @@ def main(argv: list[str] | None = None) -> int:
             valid_end=args.valid_end,
             test_start=args.test_start,
             test_end=args.test_end,
+            log_mlflow=args.log_mlflow,
+            mlflow_tracking_uri=args.mlflow_tracking_uri,
         )
     except (TrainingError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

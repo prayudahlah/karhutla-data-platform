@@ -5,7 +5,7 @@
 | Role | Akses |
 |---|---|
 | viewer | portal, dashboard, endpoint read-only |
-| operator | disiapkan untuk job operasional; belum dipakai di API |
+| operator | `/ops/status` dan job operasional read-only; bukan pengelolaan admin |
 | admin | `/admin`, Prefect, Grafana, pengelolaan layanan |
 
 ## Checklist
@@ -22,7 +22,7 @@
 ## Batasan
 
 - API langsung di `127.0.0.1:8010` tidak mewajibkan header SSO saat `AUTH_REQUIRED=false`.
-- Role `operator` belum diimplementasikan di API.
+- Role `operator` sudah dipakai di `/ops/status`; job operasional yang mengubah data belum tersedia.
 - Kebijakan network antar-container masih mengandalkan Compose network, belum NetworkPolicy.
 - Telegram Alertmanager aktif; token/chat id hanya di `.env` dan file hasil render yang gitignored.
 - Alloy membaca Docker socket untuk log; jangan membuka port Docker socket ke host publik. Untuk produksi, gunakan socket proxy atau driver logging terbatas.

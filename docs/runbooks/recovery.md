@@ -12,6 +12,24 @@ Output di `backups/<timestamp>/`:
 - `iceberg/`
 - `manifest.json`
 
+## Backup Garage
+
+```powershell
+python scripts/backup_garage.py backup --prefix silver/firms
+```
+
+Contoh restore ke bucket uji:
+
+```powershell
+python scripts/backup_garage.py restore `
+  --backup backups/<stamp>/garage `
+  --bucket lakehouse-restore `
+  --prefix restore-test/
+```
+
+Manifest Garage menyimpan bucket, prefix, jumlah objek, ukuran, dan daftar
+objek. Jangan menyimpan access key/secret di manifest.
+
 ## Restore
 
 Restore Postgres ke database uji dan Iceberg ke folder uji:

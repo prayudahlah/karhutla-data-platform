@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from serving.auth import Identity, require_admin
+from serving.auth import Identity, require_admin, require_operator
 from serving.portal.catalog import (
     catalog_summary,
     freshness_view,
@@ -57,7 +57,11 @@ def _render(
     auth_url = (settings.auth_url or "").rstrip("/")
     user = request.headers.get("Remote-User", "")
     groups = request.headers.get("Remote-Groups", "")
-    role = "admin" if "admin" in groups else ("viewer" if user else "")
+    role = (
+        "admin"
+        if "admin" in groups
+        else ("operator" if "operator" in groups else ("viewer" if user else ""))
+    )
     services = [
         {"name": name, "url": url, "note": note}
         for name, url, note in (
@@ -177,6 +181,18 @@ def admin_page(
             "groups": ", ".join(identity.groups),
         },
     )
+
+
+@router.get("/ops/status")
+def ops_status(
+    identity: Identity = Depends(require_operator),
+) -> dict[str, Any]:
+    """Status ringkas untuk operator; read-only dan tidak menjalankan job."""
+    return {
+        "status": "ok",
+        "user": identity.user,
+        "role": "admin" if identity.is_admin else "operator",
+    }
 
 
 @router.get("/lineage", response_class=HTMLResponse)

@@ -70,3 +70,11 @@ services:
   grafana:
     environment:
       GF_SERVER_ROOT_URL: ${SCHEME:-https}://grafana.${BASE_DOMAIN:-127.0.0.1.nip.io}:18443/
+
+  metabase:
+    ports: !override
+      - "13000:3000"
+
+  mlflow:
+    ports: !override
+      - "15000:5000"
