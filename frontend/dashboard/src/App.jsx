@@ -7,8 +7,27 @@ import RankPanel from "./components/RankPanel";
 import DonutPanel from "./components/DonutPanel";
 import DetailTab from "./components/DetailTab";
 
-const EMPTY_RANGE = { start: "", end: "", province: "" };
 const FALLBACK_RANGE = { start: "2026-12-06", end: "2026-12-12", province: "" };
+
+function readRangeFromUrl() {
+  const query = new URLSearchParams(window.location.search);
+  return {
+    start: query.get("start") || "",
+    end: query.get("end") || "",
+    province: query.get("province") || "",
+  };
+}
+
+function openPicker(event) {
+  const input = event.currentTarget;
+  if (input && typeof input.showPicker === "function") {
+    try {
+      input.showPicker();
+    } catch {
+      /* picker tidak tersedia */
+    }
+  }
+}
 
 function readTheme() {
   try {
@@ -22,8 +41,8 @@ function readTheme() {
 export default function App() {
   const [theme, setTheme] = useState(readTheme);
   const [tab, setTab] = useState("sebaran");
-  const [applied, setApplied] = useState(EMPTY_RANGE);
-  const [draft, setDraft] = useState(EMPTY_RANGE);
+  const [applied, setApplied] = useState(readRangeFromUrl);
+  const [draft, setDraft] = useState(readRangeFromUrl);
   const [provinces, setProvinces] = useState([]);
   const [summary, setSummary] = useState([]);
   const [daily, setDaily] = useState([]);
@@ -48,8 +67,9 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Rentang awal mengikuti tanggal terakhir yang ada di Gold.
+  // Rentang awal mengikuti URL, atau tanggal terakhir yang ada di Gold.
   useEffect(() => {
+    if (applied.start && applied.end) return;
     let alive = true;
     getJson("/hotspots/summary")
       .then((data) => {
@@ -193,6 +213,9 @@ export default function App() {
       return;
     }
     setApplied({ ...draft });
+    const query = new URLSearchParams({ start: draft.start, end: draft.end });
+    if (draft.province) query.set("province", draft.province);
+    window.history.replaceState(null, "", `?${query.toString()}`);
   };
 
   return (
@@ -244,6 +267,7 @@ export default function App() {
               <input
                 type="date"
                 value={draft.start}
+                onClick={openPicker}
                 onChange={(event) => setDraft({ ...draft, start: event.target.value })}
               />
             </label>
@@ -252,6 +276,7 @@ export default function App() {
               <input
                 type="date"
                 value={draft.end}
+                onClick={openPicker}
                 onChange={(event) => setDraft({ ...draft, end: event.target.value })}
               />
             </label>

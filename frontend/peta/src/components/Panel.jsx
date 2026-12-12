@@ -1,5 +1,16 @@
 import { compact, nf } from "../api";
 
+function openPicker(event) {
+  const input = event.currentTarget;
+  if (input && typeof input.showPicker === "function") {
+    try {
+      input.showPicker();
+    } catch {
+      /* picker tidak tersedia */
+    }
+  }
+}
+
 function Glyph({ name }) {
   const common = {
     width: 15,
@@ -199,6 +210,7 @@ export default function Panel({
             <input
               type="date"
               value={draft.start}
+              onClick={openPicker}
               onChange={(event) =>
                 onDraft({ ...draft, start: event.target.value })
               }
@@ -209,6 +221,7 @@ export default function Panel({
             <input
               type="date"
               value={draft.end}
+              onClick={openPicker}
               onChange={(event) =>
                 onDraft({ ...draft, end: event.target.value })
               }

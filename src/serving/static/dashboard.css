@@ -420,6 +420,16 @@ html[data-theme="light"] .dash-controlbar {
 }
 .dash-field input:focus,
 .dash-field select:focus { outline: 2px solid var(--amber); outline-offset: 2px; }
+.dash-field input[type="date"] { cursor: pointer; }
+.dash-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+}
+html[data-theme="light"] .dash-field input,
+html[data-theme="light"] .dash-field select { color-scheme: light; }
+html[data-theme="light"] .dash-field input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.85;
+}
 .dash-form-row .btn {
   grid-column: auto;
   width: auto;

@@ -370,6 +370,10 @@ main {
   cursor: pointer;
 }
 
+.peta-field input[type="date"] {
+  cursor: pointer;
+}
+
 .peta-dates {
   display: grid;
   grid-template-columns: 1fr 1fr;
