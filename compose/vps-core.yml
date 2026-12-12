@@ -38,6 +38,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  prefect-services:
+    profiles: ["full", "demo"]
+    image: prefecthq/prefect:3-latest
+    container_name: karhutla-prefect-services
+    restart: unless-stopped
+    user: "0:0"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      TZ: ${TZ:-Asia/Jakarta}
+    command: ["prefect", "server", "services", "start"]
+    volumes:
+      - prefect-data:/var/lib/prefect
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   postgres:
     profiles: ["full"]
     image: postgres:16-alpine

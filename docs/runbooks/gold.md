@@ -85,10 +85,20 @@ butuh akses Docker, bukan dari worker Prefect.
 Daftarkan deployment: `prefect deploy --all`.
 
 Status lokal 2026-12-12: 6 deployment terdaftar di Prefect (port host
-`PREFECT_HOST_PORT`, default 4200), worker `prefect-worker` berjalan sebagai
-container (`restart: unless-stopped`), dan run manual `gold-daily/gold-daily`
-selesai **COMPLETED**. Worker memakai `WORKER_PREFECT_API_URL` dan
-`WORKER_DATABASE_DSN` dari `.env`.
+`PREFECT_HOST_PORT`, default 4200; scheduler berjalan sebagai container
+`prefect-services`). Di Windows, jadwal operasional dijalankan Task Scheduler
+agar tidak bergantung pada scheduler Prefect lokal:
+
+| Task | Jadwal |
+|---|---|
+| `Karhutla Gold Daily` | 03.00 setiap hari |
+| `Karhutla Gold Maintenance` | Minggu 05.00 |
+| `Karhutla Backup` | 04.30 setiap hari |
+| `Karhutla Prefect Worker` | dicek tiap 15 menit + autostart Startup |
+
+Pasang dengan `scripts/install_schedules.ps1` dan
+`scripts/install_worker_startup.ps1`. Task dibuat dengan opsi
+start-on-battery agar tetap jalan saat laptop memakai baterai.
 
 ## Kalau gagal
 

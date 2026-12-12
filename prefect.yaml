@@ -5,6 +5,9 @@
 #
 # Tanpa server, flow tetap bisa dijalankan manual:
 #   python -m flows.openmeteo_ingestion --limit 2
+#
+# Pull step sengaja tidak ditulis: `prefect deploy --all` menambahkan
+# direktori kerja sesuai tempat perintah dijalankan (host: repo; container: /app).
 
 deployments:
   - name: open-meteo-bronze-daily

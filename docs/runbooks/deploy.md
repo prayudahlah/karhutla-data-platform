@@ -40,6 +40,17 @@ docker compose --env-file .env `
   -f compose/local.override.yml --profile full --profile sso ps
 ```
 
+4. Pasang jadwal Windows (lokal):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_schedules.ps1
+powershell -ExecutionPolicy Bypass -File scripts\install_worker_startup.ps1
+```
+
+Task yang dibuat: Gold Daily 03.00, Gold Maintenance Minggu 05.00, Backup
+04.30, dan worker Prefect tiap 15 menit + autostart. Task memakai opsi
+start-on-battery.
+
 ## Health check
 
 | Layanan | URL |
@@ -50,7 +61,7 @@ docker compose --env-file .env `
 | Alertmanager | http://127.0.0.1:9093/-/ready |
 | Loki | http://127.0.0.1:3100/-/ready |
 | Alloy | http://127.0.0.1:12345/-/ready |
-| Prefect | http://127.0.0.1:4200/api/health |
+| Prefect | http://127.0.0.1:4200/api/health (lokal: `:14200`) |
 | MLflow | http://127.0.0.1:5000/health |
 | Metabase | http://127.0.0.1:3000/api/health |
 
