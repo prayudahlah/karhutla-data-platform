@@ -170,7 +170,7 @@ export default function MapPanel({ cells, summary, endDate }) {
         </div>
       </div>
 
-      <p className="panel-note">Natural Earth · 500 sel teratas pada tanggal terakhir periode.</p>
+      <p className="panel-note">Natural Earth · {nf.format(cells.length)} sel pada tanggal terakhir periode.</p>
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getJson, nf, sum } from "./lib";
+import { getJson, nf, shiftDays, sum } from "./lib";
 import Kpis from "./components/Kpis";
 import MapPanel from "./components/MapPanel";
 import TrendPanel from "./components/TrendPanel";
@@ -7,7 +7,8 @@ import RankPanel from "./components/RankPanel";
 import DonutPanel from "./components/DonutPanel";
 import DetailTab from "./components/DetailTab";
 
-const DEFAULT_RANGE = { start: "2026-09-01", end: "2026-09-30", province: "" };
+const EMPTY_RANGE = { start: "", end: "", province: "" };
+const FALLBACK_RANGE = { start: "2026-12-06", end: "2026-12-12", province: "" };
 
 function readTheme() {
   try {
@@ -21,8 +22,8 @@ function readTheme() {
 export default function App() {
   const [theme, setTheme] = useState(readTheme);
   const [tab, setTab] = useState("sebaran");
-  const [applied, setApplied] = useState(DEFAULT_RANGE);
-  const [draft, setDraft] = useState(DEFAULT_RANGE);
+  const [applied, setApplied] = useState(EMPTY_RANGE);
+  const [draft, setDraft] = useState(EMPTY_RANGE);
   const [provinces, setProvinces] = useState([]);
   const [summary, setSummary] = useState([]);
   const [daily, setDaily] = useState([]);
@@ -47,7 +48,33 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // Rentang awal mengikuti tanggal terakhir yang ada di Gold.
   useEffect(() => {
+    let alive = true;
+    getJson("/hotspots/summary")
+      .then((data) => {
+        if (!alive) return;
+        const last = (data.rows || []).reduce(
+          (acc, row) => (row.last_date && row.last_date > acc ? row.last_date : acc),
+          "",
+        );
+        const end = last || FALLBACK_RANGE.end;
+        const next = { start: shiftDays(end, -6), end, province: "" };
+        setApplied(next);
+        setDraft(next);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setApplied(FALLBACK_RANGE);
+        setDraft(FALLBACK_RANGE);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!applied.start || !applied.end) return;
     let alive = true;
     setLoading(true);
     setError("");
@@ -61,6 +88,7 @@ export default function App() {
     const cellQuery = new URLSearchParams({
       date: applied.end,
       limit: "500",
+      min_hotspot: "1",
     });
     if (applied.province) cellQuery.set("province", applied.province);
 

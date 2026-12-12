@@ -126,6 +126,7 @@ export default function App() {
     const cellQuery = new URLSearchParams({
       date: applied.end,
       limit: "1000",
+      min_hotspot: "1",
     });
     if (applied.province) cellQuery.set("province", applied.province);
 

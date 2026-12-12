@@ -52,6 +52,13 @@ export function dateRange(start, end) {
   return out;
 }
 
+export function shiftDays(value, days) {
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return value;
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export function shortProvince(name) {
   const map = {
     "Kalimantan Barat": "Kalbar",

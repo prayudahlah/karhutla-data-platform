@@ -91,14 +91,11 @@ function fmtDate(value) {
   });
 }
 
-function dominantTier(cell) {
-  const tiers = [
-    ["kuat", Number(cell.hotspot_kuat) || 0],
-    ["sedang", Number(cell.hotspot_sedang) || 0],
-    ["lemah", Number(cell.hotspot_lemah) || 0],
-    ["kandidat", Number(cell.hotspot_kandidat) || 0],
-  ].sort((a, b) => b[1] - a[1]);
-  return tiers[0][1] > 0 ? tiers[0][0] : "kandidat";
+function evidenceTier(cell) {
+  if ((Number(cell.hotspot_kuat) || 0) > 0) return "kuat";
+  if ((Number(cell.hotspot_sedang) || 0) > 0) return "sedang";
+  if ((Number(cell.hotspot_lemah) || 0) > 0) return "lemah";
+  return "kandidat";
 }
 
 export class PetaMap {
@@ -404,7 +401,8 @@ export class PetaMap {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
 
       const count = Number(cell.hotspot_count) || 0;
-      const tier = dominantTier(cell);
+      if (count <= 0) continue;
+      const tier = evidenceTier(cell);
       const color = TIER[tier] || TIER.kandidat;
       const radius = 4 + 9 * Math.sqrt(count / max);
       const opacity =
