@@ -52,6 +52,15 @@ def test_discover_model_dirs_uses_explicit_run_id(tmp_path: Path) -> None:
     assert [path.name for path in found] == ["lgbm-temporal-29"]
 
 
+def test_discover_model_dirs_finds_lgbm_cell_risk_name(tmp_path: Path) -> None:
+    run = tmp_path / "models" / "run-1"
+    _make_model(run, "lgbm-cell-risk-3d")
+
+    found = discover_model_dirs(_settings(tmp_path), run_id="run-1")
+
+    assert [path.name for path in found] == ["lgbm-cell-risk-3d"]
+
+
 def test_discover_model_dirs_can_mix_runs(tmp_path: Path) -> None:
     older = tmp_path / "models" / "20261101T000000Z"
     newer = tmp_path / "models" / "20261130T000000Z"

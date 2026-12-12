@@ -89,16 +89,16 @@ Silver dari `batch`, November di-backfill lokal, prediksi D-D+2 tersedia).
 
 | Tabel | Baris |
 |---|---:|
-| `gold_cell_daily` | 189.344 |
-| `gold_province_daily` | 2.318 |
+| `gold_cell_daily` | 225.648 |
+| `gold_province_daily` | 2.736 |
 | `gold_burn_scar_monthly` | 34 |
-| `gold_risk_prediction_daily` | 3.104 |
+| `gold_risk_prediction_daily` | 6.716 |
 
 - `ok`: **true**; parity Iceberg **4/4** (`check_exit: 0`)
-- RTO: **12,39 detik** (restore Postgres + Iceberg)
-- Umur backup saat restore: **10,46 detik** (proxy RPO)
-- Commit: `3e394d0`; `published_at` Iceberg: `2026-12-12T07:20:44Z`
-- Laporan: `backups/restore-report.json`; data terakhir 2026-12-11
+- RTO: **8,56 detik** (restore Postgres + Iceberg)
+- Umur backup saat restore: **3,70 detik** (proxy RPO)
+- Commit: `64fd4af`; `published_at` Iceberg: `2026-12-12T10:02:45Z`
+- Laporan: `backups/restore-report.json`; data terakhir 2026-12-12
 
 Snapshot 2026-11-29 (317.160 / 3.420 / 68 / 4.716) belum ada di mesin ini;
 drill untuk snapshot itu tetap harus dijalankan di host yang memilikinya.

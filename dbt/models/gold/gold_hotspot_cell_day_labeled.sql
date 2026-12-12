@@ -18,8 +18,8 @@ labels as (
 select
     b.* exclude (label, label_complete, audit_tier_max),
     l.label,
-    l.label_status,
-    l.label_complete,
+    coalesce(l.label_status, 'incomplete') as label_status,
+    coalesce(l.label_complete, false) as label_complete,
     l.label_reason,
     l.n_events,
     l.n_positive,
@@ -32,8 +32,8 @@ select
     l.n_no_scar_match,
     l.n_scar_outside_window,
     l.n_valid_evidence,
-    l.audit_tier_max,
-    l.label_rule_version,
+    coalesce(l.audit_tier_max, 'candidate') as audit_tier_max,
+    coalesce(l.label_rule_version, 'pending') as label_rule_version,
     l.fingerprint
 from base b
 left join labels l

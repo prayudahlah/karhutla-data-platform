@@ -43,7 +43,11 @@ from ml.predict import (
 from serving.sync_marts import sync_marts
 
 #: Model yang biasanya dilatih dalam satu run temporal.
-INFERENCE_MODEL_NAMES: tuple[str, ...] = (DEFAULT_MODEL_NAME, "cell-risk-3d")
+INFERENCE_MODEL_NAMES: tuple[str, ...] = (
+    DEFAULT_MODEL_NAME,
+    "lgbm-cell-risk-3d",
+    "cell-risk-3d",
+)
 
 
 class InferencePipelineError(RuntimeError):
