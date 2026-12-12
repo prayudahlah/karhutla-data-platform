@@ -12,12 +12,64 @@ const BOUNDS = [
   [6.5, 141],
 ];
 
+const AIR_STOPS = [
+  [5, "#3f9e6f"],
+  [15, "#8bc34a"],
+  [30, "#ffcf33"],
+  [55, "#ff8a3d"],
+  [85, "#ff4d2e"],
+  [150, "#b44bd8"],
+  [250, "#7d3ca8"],
+];
+
+const TEMP_STOPS = [
+  [20, "#3b82c4"],
+  [24, "#4fb3a5"],
+  [28, "#8bc34a"],
+  [32, "#ffcf33"],
+  [35, "#ff8a3d"],
+  [38, "#ff4d2e"],
+  [42, "#b44bd8"],
+];
+
 function esc(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16),
+  ];
+}
+
+function mixColor(from, to, t) {
+  const a = hexToRgb(from);
+  const b = hexToRgb(to);
+  const channel = (index) =>
+    Math.round(a[index] + (b[index] - a[index]) * t)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(0)}${channel(1)}${channel(2)}`;
+}
+
+function ramp(stops, value) {
+  if (!Number.isFinite(value)) return "#54756a";
+  if (value <= stops[0][0]) return stops[0][1];
+  for (let index = 1; index < stops.length; index += 1) {
+    if (value <= stops[index][0]) {
+      const [v0, c0] = stops[index - 1];
+      const [v1, c1] = stops[index];
+      return mixColor(c0, c1, (value - v0) / (v1 - v0));
+    }
+  }
+  return stops[stops.length - 1][1];
 }
 
 const nf = new Intl.NumberFormat("id-ID");
@@ -54,9 +106,12 @@ export class PetaMap {
     this.el = el;
     this.onSelectProvince = onSelectProvince || (() => {});
     this.base = "satellite";
+    this.metric = "hotspot";
     this.province = "";
-    this.layers = { cells: true, provinces: true, borders: true };
+    this.layers = { cells: true, borders: true };
     this.stats = new Map();
+    this.air = new Map();
+    this.weather = new Map();
     this.max = 1;
     this.geojson = null;
     this.provinceLayer = null;
@@ -167,36 +222,83 @@ export class PetaMap {
 
   provinceStyle(feature) {
     const name = feature?.properties?.province || "";
-    const stat = this.stats.get(name);
-    const showFill = this.layers.provinces;
     const showStroke = this.layers.borders;
     const satellite = this.base === "satellite";
+    const stroke = {
+      color: showStroke ? (satellite ? "rgba(226,244,232,0.62)" : "#5c8f73") : "transparent",
+      weight: showStroke ? (satellite ? 0.7 : 1) : 0,
+      opacity: showStroke ? 0.85 : 0,
+    };
+    const dim = this.province && this.province !== name;
 
+    if (this.metric === "air" || this.metric === "weather") {
+      const table = this.metric === "air" ? this.air : this.weather;
+      const stat = table.get(name);
+      if (!stat) {
+        return {
+          ...stroke,
+          fillColor: "#143026",
+          fillOpacity: satellite ? 0.12 : 0.24,
+        };
+      }
+      const stops = this.metric === "air" ? AIR_STOPS : TEMP_STOPS;
+      return {
+        ...stroke,
+        fillColor: ramp(stops, Number(stat.value)),
+        fillOpacity: dim ? 0.18 : this.metric === "air" ? 0.72 : 0.66,
+      };
+    }
+
+    const stat = this.stats.get(name);
     if (!stat) {
       return {
-        color: showStroke ? "#4f7a63" : "transparent",
-        weight: showStroke ? 1 : 0,
-        opacity: showStroke ? 0.75 : 0,
+        ...stroke,
         fillColor: "#143026",
-        fillOpacity: showFill ? (satellite ? 0.3 : 0.5) : 0,
+        fillOpacity: satellite ? 0.22 : 0.4,
       };
     }
 
     const ratio = Math.sqrt((Number(stat.hotspot_count) || 0) / this.max);
-    const dim = this.province && this.province !== name;
     const baseOpacity =
       (0.06 + 0.34 * Math.min(1, ratio)) * (satellite ? 0.6 : 1);
 
     return {
-      color: showStroke ? "#5c8f73" : "transparent",
-      weight: showStroke ? 1.1 : 0,
-      opacity: showStroke ? (dim ? 0.35 : 0.85) : 0,
+      ...stroke,
       fillColor: "#ff7a2f",
-      fillOpacity: showFill ? (dim ? baseOpacity * 0.22 : baseOpacity) : 0,
+      fillOpacity: dim ? baseOpacity * 0.22 : baseOpacity,
     };
   }
 
   provinceTooltip(name) {
+    if (this.metric === "air") {
+      const stat = this.air.get(name);
+      if (!stat) {
+        return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data PM2.5 pada rentang ini</div>`;
+      }
+      return (
+        `<b>${esc(name)}</b>` +
+        `<div class="tip-date">PM2.5 rata-rata · ${stat.days} hari</div>` +
+        `<div class="tip-row"><span>PM2.5</span><i>${nf1.format(stat.value)} µg/m³</i></div>` +
+        `<div class="tip-row"><span>Puncak harian</span><i>${nf1.format(stat.max)} µg/m³</i></div>`
+      );
+    }
+
+    if (this.metric === "weather") {
+      const stat = this.weather.get(name);
+      if (!stat) {
+        return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data cuaca pada rentang ini</div>`;
+      }
+      return (
+        `<b>${esc(name)}</b>` +
+        `<div class="tip-date">Rata-rata ${stat.days} hari</div>` +
+        `<div class="tip-row"><span>Suhu maks</span><i>${nf1.format(stat.value)} °C</i></div>` +
+        `<div class="tip-row"><span>Hujan</span><i>${nf1.format(stat.rain)} mm</i></div>` +
+        (stat.rh != null
+          ? `<div class="tip-row"><span>RH min</span><i>${nf1.format(stat.rh)} %</i></div>`
+          : "")
+      );
+    }
+
     const stat = this.stats.get(name);
     if (!stat) {
       return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data pada rentang ini</div>`;
@@ -228,15 +330,23 @@ export class PetaMap {
     this.syncProvinceLayer();
   }
 
+  setAir(map) {
+    this.air = new Map(Object.entries(map || {}));
+    if (this.metric === "air") this.syncProvinceLayer();
+  }
+
+  setWeather(map) {
+    this.weather = new Map(Object.entries(map || {}));
+    if (this.metric === "weather") this.syncProvinceLayer();
+  }
+
+  setMetric(metric) {
+    this.metric = metric || "hotspot";
+    this.syncProvinceLayer();
+  }
+
   syncProvinceLayer() {
     if (!this.provinceLayer) return;
-    const visible = this.layers.provinces || this.layers.borders;
-    if (!visible) {
-      if (this.map.hasLayer(this.provinceLayer)) {
-        this.map.removeLayer(this.provinceLayer);
-      }
-      return;
-    }
     if (!this.map.hasLayer(this.provinceLayer)) {
       this.provinceLayer.addTo(this.map);
     }
@@ -269,7 +379,7 @@ export class PetaMap {
   }
 
   setLayers(layers) {
-    this.layers = { ...layers };
+    this.layers = { ...this.layers, ...layers };
     if (this.layers.cells) {
       if (!this.map.hasLayer(this.cellLayer)) this.cellLayer.addTo(this.map);
     } else if (this.map.hasLayer(this.cellLayer)) {
@@ -353,22 +463,22 @@ export class PetaMap {
     for (const marker of this.cellMarkers) {
       marker.setStyle({
         stroke: satellite,
-        color: satellite ? "#eaf3ec" : "#08120d",
-        weight: satellite ? 0.6 : 0,
-        opacity: satellite ? 0.75 : 0,
+        color: satellite ? "#f4fbf6" : "#08120d",
+        weight: satellite ? 0.5 : 0,
+        opacity: satellite ? 0.32 : 0,
         fillColor: marker._tierColor,
         fillOpacity: satellite
-          ? Math.min(0.96, marker._baseOpacity + 0.35)
+          ? Math.min(0.9, marker._baseOpacity + 0.22)
           : marker._baseOpacity,
       });
     }
   }
 
   fitIndonesia() {
-    const left = window.innerWidth > 900 ? 344 : 12;
+    const left = window.innerWidth > 900 ? 372 : 12;
     this.map.fitBounds(BOUNDS, {
-      paddingTopLeft: [left, 12],
-      paddingBottomRight: [12, 12],
+      paddingTopLeft: [left, 84],
+      paddingBottomRight: [24, 24],
     });
   }
 
@@ -380,10 +490,10 @@ export class PetaMap {
     if (!feature) return this.fitIndonesia();
     const bounds = L.geoJSON(feature).getBounds();
     if (!bounds.isValid()) return;
-    const left = window.innerWidth > 900 ? 344 : 12;
+    const left = window.innerWidth > 900 ? 372 : 12;
     this.map.fitBounds(bounds, {
-      paddingTopLeft: [left, 12],
-      paddingBottomRight: [12, 12],
+      paddingTopLeft: [left, 84],
+      paddingBottomRight: [24, 24],
       maxZoom: 6,
     });
   }
