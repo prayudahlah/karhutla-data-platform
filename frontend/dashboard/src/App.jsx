@@ -106,8 +106,9 @@ export default function App() {
     if (applied.province) query.set("province", applied.province);
 
     const cellQuery = new URLSearchParams({
-      date: applied.end,
-      limit: "500",
+      start: applied.start,
+      end: applied.end,
+      limit: "1000",
       min_hotspot: "1",
     });
     if (applied.province) cellQuery.set("province", applied.province);
@@ -311,7 +312,7 @@ export default function App() {
             <Kpis summary={summary} daily={daily} monthly={monthly} start={applied.start} end={applied.end} />
 
             <div className="dash-grid">
-              <MapPanel cells={cells} summary={summary} endDate={applied.end} />
+              <MapPanel cells={cells} summary={summary} start={applied.start} end={applied.end} />
               <TrendPanel daily={daily} />
               <RankPanel
                 kicker="Provinsi"

@@ -29,7 +29,7 @@ PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-compl
 - API: `127.0.0.1:8000` (auth) dan `:8010` (UI tanpa auth).
 - Jadwal Windows: Backup 04.30 (diuji), Gold Daily 03.00 (COMPLETED), Maintenance Minggu 05.00 (COMPLETED), Worker tiap 15 menit + Startup.
 - Prefect: server `:14200`, 6 deployment, `prefect-services` untuk scheduler.
-- Verifikasi: 540 unit test (588 item lulus, 3 skip), ruff bersih, cek angka 9/9, Compose valid, clean clone valid.
+- Verifikasi: 542 unit test (590 item lulus, 3 skip), ruff bersih, cek angka 9/9, Compose valid, clean clone valid.
 
 ## Belum (butuh data/host/keputusan)
 

@@ -6,6 +6,8 @@ const LINKS = [
 ];
 
 export default function Nav() {
+  const auth =
+    (typeof window !== "undefined" && window.__PETA_AUTH__) || {};
   return (
     <nav className="peta-nav" aria-label="Navigasi utama">
       {LINKS.map((link) => (
@@ -18,6 +20,19 @@ export default function Nav() {
           {link.label}
         </a>
       ))}
+      {auth.user && auth.logoutUrl ? (
+        <a
+          className="peta-nav-user"
+          href={auth.logoutUrl}
+          title={`Masuk sebagai ${auth.user} — klik untuk keluar`}
+        >
+          {auth.user.slice(0, 1).toUpperCase()}
+        </a>
+      ) : auth.authUrl ? (
+        <a className="peta-nav-login" href={auth.authUrl}>
+          Masuk SSO
+        </a>
+      ) : null}
     </nav>
   );
 }

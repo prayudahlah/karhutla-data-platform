@@ -1,4 +1,4 @@
-import { compact, nf } from "../api";
+import { compact, fmtDate, nf } from "../api";
 
 function openPicker(event) {
   const input = event.currentTarget;
@@ -301,8 +301,16 @@ export default function Panel({
       <p className="peta-note">
         Sel grid 0,25°, bukan titik api tunggal. Sebaran warna mengikuti tier
         bukti scar. Data{" "}
-        {applied.end ? <strong>{applied.end}</strong> : "terbaru"} bersifat
-        indikatif, bukan peringatan resmi.
+        {applied.start && applied.end ? (
+          <strong>
+            {applied.start === applied.end
+              ? fmtDate(applied.end)
+              : `${fmtDate(applied.start)} – ${fmtDate(applied.end)}`}
+          </strong>
+        ) : (
+          "terbaru"
+        )}{" "}
+        bersifat indikatif, bukan peringatan resmi.
       </p>
     </aside>
   );

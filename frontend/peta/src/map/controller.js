@@ -439,9 +439,16 @@ export class PetaMap {
 
   cellTooltip(cell) {
     const scar = Number(cell.scar_area_km2_cum) || 0;
+    const { start, end } = this.summaryRange;
+    const when =
+      start && end
+        ? start === end
+          ? fmtDate(end)
+          : `${fmtDate(start)} – ${fmtDate(end)}`
+        : fmtDate(cell.date);
     return (
       `<b>${esc(cell.province || "Tanpa provinsi")}</b>` +
-      `<div class="tip-date">${fmtDate(cell.date)} · sel 0,25°</div>` +
+      `<div class="tip-date">${when} · sel 0,25°</div>` +
       `<div class="tip-row"><span>Hotspot</span><i>${nf.format(cell.hotspot_count)}</i></div>` +
       `<div class="tip-row"><span>FRP</span><i>${compact.format(cell.frp_sum)} MW</i></div>` +
       (scar > 0

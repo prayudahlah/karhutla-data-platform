@@ -247,6 +247,24 @@ def test_cells_hotspots_for_date(client: TestClient) -> None:
     assert rows[0]["hotspot_count"] == 6
 
 
+def test_cells_hotspots_for_range(client: TestClient) -> None:
+    response = client.get(
+        "/cells/hotspots",
+        params={"start": "2026-09-01", "end": "2026-09-02"},
+    )
+
+    assert response.status_code == 200
+    rows = response.json()["rows"]
+    assert len(rows) == 2
+    assert rows[0]["hotspot_count"] == 6
+
+
+def test_cells_hotspots_requires_date_or_range(client: TestClient) -> None:
+    response = client.get("/cells/hotspots")
+
+    assert response.status_code == 400
+
+
 def test_predictions_daily_returns_rows(client: TestClient) -> None:
     response = client.get("/predictions/daily", params={"date": "2026-09-01"})
 

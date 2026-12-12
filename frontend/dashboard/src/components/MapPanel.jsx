@@ -28,7 +28,12 @@ function tierColor(cell) {
   return "var(--tier-kandidat)";
 }
 
-export default function MapPanel({ cells, summary, endDate }) {
+function rangeLabel(start, end) {
+  if (!start || !end) return "—";
+  return start === end ? dateLong(end) : `${dateLong(start)} – ${dateLong(end)}`;
+}
+
+export default function MapPanel({ cells, summary, start, end }) {
   const total = sum(summary, "hotspot_count");
   const top = useMemo(
     () => [...summary].sort((a, b) => b.hotspot_count - a.hotspot_count)[0],
@@ -56,7 +61,7 @@ export default function MapPanel({ cells, summary, endDate }) {
         <div>
           <div className="kicker">Lokasi</div>
           <h2 className="dash-title">Peta sebaran hotspot</h2>
-          <p className="dash-sub">{dateLong(endDate)}</p>
+          <p className="dash-sub">{rangeLabel(start, end)}</p>
         </div>
       </div>
 
@@ -139,7 +144,7 @@ export default function MapPanel({ cells, summary, endDate }) {
             <b>{summary.length}</b> provinsi
           </span>
           <span className="map-chip">
-            <b>{Math.min(500, cells.length)}</b> sel
+            <b>{nf.format(cells.length)}</b> sel
           </span>
           <span className="map-chip">
             <b>{top ? shortProvince(top.province) : "—"}</b>
@@ -170,7 +175,7 @@ export default function MapPanel({ cells, summary, endDate }) {
         </div>
       </div>
 
-      <p className="panel-note">Natural Earth · {nf.format(cells.length)} sel pada tanggal terakhir periode.</p>
+      <p className="panel-note">Natural Earth · {nf.format(cells.length)} sel pada rentang terpilih.</p>
     </article>
   );
 }

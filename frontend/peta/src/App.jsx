@@ -124,7 +124,8 @@ export default function App() {
       applied.start,
     )}&end=${encodeURIComponent(applied.end)}`;
     const cellQuery = new URLSearchParams({
-      date: applied.end,
+      start: applied.start,
+      end: applied.end,
       limit: "1000",
       min_hotspot: "1",
     });

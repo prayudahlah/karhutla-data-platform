@@ -1,6 +1,6 @@
 command: python -m pytest tests/unit
 date: 2026-12-12
-result: 588 passed, 3 skipped, 41 warnings in 83.73s
+result: 590 passed, 3 skipped, 41 warnings in 73.57s
 environment: Python 3.12.10 (.venv), Windows, DuckDB 2.0.1, pandas 3.1.2
 skipped: 3 tes Batch 2B membutuhkan kandidat tie/ganda pada dataset lokal
-note: 540 fungsi test pada 54 berkas (pytest menghitung item parametrisasi)
+note: 542 fungsi test pada 54 berkas (pytest menghitung item parametrisasi)
