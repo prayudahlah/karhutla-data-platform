@@ -62,12 +62,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     include_routers(app)
     install_metrics(app)
     install_audit(app, resolved)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["GET"],
-        allow_headers=["*"],
-    )
+    if resolved.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(resolved.cors_origins),
+            allow_methods=["GET"],
+            allow_headers=["*"],
+        )
 
     portal_dir = Path(__file__).resolve().parent / "portal"
     if (portal_dir / "index.html").is_file():

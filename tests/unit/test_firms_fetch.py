@@ -4,7 +4,7 @@ import firms_stream
 import pytest
 import requests
 
-MAP_KEY = "kunci-rahasia-123"
+MAP_KEY = "test-map-key-not-real"  # gitleaks:allow (nilai palsu untuk tes)
 BBOX = "95,-11,141,6"
 
 

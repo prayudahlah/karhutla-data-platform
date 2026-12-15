@@ -33,10 +33,12 @@ services:
       - garage-meta:/var/lib/garage/meta
       - garage-data:/var/lib/garage/data
     ports:
-      - "3900:3900"   # S3 API
-      - "3901:3901"   # RPC (single node)
-      - "3902:3902"   # s3_web (website hosting, bukan browser)
-      - "3903:3903"   # admin API + metrics
+      # Default loopback. Untuk 3 VM, isi GARAGE_BIND_ADDR dengan IP privat
+      # node batch supaya producer/consumer di node stream bisa menulis.
+      - "${GARAGE_BIND_ADDR:-127.0.0.1}:3900:3900"   # S3 API
+      - "${GARAGE_BIND_ADDR:-127.0.0.1}:3901:3901"   # RPC (single node)
+      - "${GARAGE_BIND_ADDR:-127.0.0.1}:3902:3902"   # s3_web (website hosting, bukan browser)
+      - "${GARAGE_BIND_ADDR:-127.0.0.1}:3903:3903"   # admin API + metrics
     healthcheck:
       test: ["CMD", "/garage", "status"]
       interval: 15s
@@ -67,7 +69,7 @@ services:
       S3_REGION: garage
       AUTH_USER_PASS: ${GARAGE_WEBUI_AUTH:-}
     ports:
-      - "3909:3909"
+      - "127.0.0.1:3909:3909"
     networks:
       - karhutla
     logging:
@@ -146,8 +148,10 @@ services:
       - path: ../.env
         required: false
     environment:
-      # Alamat dari dalam jaringan compose, bukan dari host.
-      PREFECT_API_URL: http://core:4200/api
+      # Alamat Prefect dari dalam container. Produksi: http://core:4200/api.
+      # Lokal Docker Desktop: http://host.docker.internal:14200/api.
+      PREFECT_API_URL: ${WORKER_PREFECT_API_URL:-http://core:4200/api}
+      DATABASE_DSN: ${WORKER_DATABASE_DSN:-}
       GARAGE_ENDPOINT: http://garage:3900
       GARAGE_FORCE_PATH_STYLE: "true"
       MLFLOW_TRACKING_URI: http://mlflow:5000

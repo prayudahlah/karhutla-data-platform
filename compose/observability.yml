@@ -72,6 +72,28 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: karhutla-docker-socket-proxy
+    restart: unless-stopped
+    environment:
+      # Hanya endpoint baca yang dibuka untuk Alloy.
+      CONTAINERS: "1"
+      EVENTS: "1"
+      INFO: "1"
+      VERSION: "1"
+      PING: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   alloy:
     image: grafana/alloy:v1.22.0
     container_name: karhutla-alloy
@@ -82,12 +104,12 @@ services:
       - --server.http.listen-addr=0.0.0.0:12345
     volumes:
       - ../infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - alloy-data:/var/lib/alloy/data
     ports:
       - "127.0.0.1:12345:12345"
     depends_on:
       - loki
+      - docker-socket-proxy
     networks:
       - karhutla
     logging:

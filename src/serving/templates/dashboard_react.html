@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | JAGAHUTAN{% endblock %}
+{% block extra_head %}
+<script>
+(function () {
+  try {
+    var theme = localStorage.getItem("jagahutan-theme");
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.dataset.theme = theme;
+    }
+  } catch (error) {}
+})();
+</script>
+<link rel="stylesheet" href="/static/dashboard.css?v=20261212Q">
+{% endblock %}
+{% block content %}
+<section class="dash-hero">
+  <div class="dash-hero-inner">
+    <div class="hero-copy">
+      <div class="breadcrumb"><a href="/">Ringkasan</a> / Dashboard</div>
+      <h1 class="serif">Pantau Karhutla</h1>
+    </div>
+    <a class="hero-map-link" href="/peta">Peta penuh <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</section>
+
+<div id="dashboard-root"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script type="module" src="/static/dashboard-react/dashboard-react.js?v=20261212f"></script>
+{% endblock %}

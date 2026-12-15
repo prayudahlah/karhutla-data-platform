@@ -44,3 +44,24 @@ def test_active_snapshots_requires_all_tables(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError):
         _active_snapshots(tmp_path)
+
+
+def test_active_snapshots_allows_missing_predictions(tmp_path: Path) -> None:
+    (tmp_path / "current.json").write_text(
+        json.dumps(
+            {
+                "snapshots": {
+                    "cell_daily": 1,
+                    "province_daily": 2,
+                    "burn_scar_monthly": 3,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert _active_snapshots(tmp_path) == {
+        "cell_daily": 1,
+        "province_daily": 2,
+        "burn_scar_monthly": 3,
+    }

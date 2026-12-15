@@ -59,6 +59,11 @@ menulis file dengan format yang sama. Hasil normalisasi FIRMS terakhir:
 }
 ```
 
+`rows_written` (1.067.504) adalah jumlah baris yang ditulis normalisasi,
+termasuk 3.010 `duplicate_event_ids`. Setelah deduplikasi, Silver FIRMS berisi
+**1.064.494** baris — angka inilah yang dipakai di dokumen lain dan uji
+rekonsiliasi.
+
 ## Perintah reproduksi
 
 ```powershell

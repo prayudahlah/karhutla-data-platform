@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Peta | JAGAHUTAN{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/peta-react/peta-react.css?v=20261212f">
+<link rel="stylesheet" href="/static/peta.css?v=20261212p">
+{% endblock %}
+{% block content %}
+<div id="peta-root"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  window.__PETA_AUTH__ = {
+    authUrl: {{ (auth_url or "")|tojson }},
+    user: {{ (user or "")|tojson }},
+    logoutUrl: {{ (logout_url or "")|tojson }}
+  };
+</script>
+<script type="module" src="/static/peta-react/peta-react.js?v=20261212h"></script>
+{% endblock %}

@@ -1,8 +1,8 @@
 # Arsitektur
 
-Status: **Bronze, Silver, Gold, dan serving read-only berjalan**. Dashboard
-Metabase disiapkan sebagai service; panelnya dibuat manual. ML belum
-diimplementasikan.
+Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
+berjalan**. Dashboard Metabase disiapkan sebagai service; panelnya dibuat manual.
+Model same-day dan D-D+2 sudah dilatih dan dipakai `/predictions/daily`.
 
 ## Tiga VM
 
@@ -84,16 +84,17 @@ flowchart LR
 
 ### Gold
 
-| Tabel | Grain | Baris (Sep–Nov 2026) |
-|---|---|---|
-| `cell_daily` | `cell_id` × `date` (grid 0,25°) | 317.160 |
-| `province_daily` | `province` × `date` | 3.420 |
-| `burn_scar_monthly` | `burn_month` × `province` | 68 |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 baris (1.192 same-day + 3.524 D-D+2) |
+| Tabel | Grain |
+|---|---|
+| `cell_daily` | `cell_id` × `date` (grid 0,25°) |
+| `province_daily` | `province` × `date` |
+| `burn_scar_monthly` | `burn_month` × `province` |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` |
 
-Rekonsiliasi: total hotspot 1.064.494, tier kuat 47.773 / sedang 21.013 / lemah
-17.019 / kandidat 978.689, scar 36.916 piksel ≈ 7.922 km². Semua diuji otomatis
-di `dbt/tests/`.
+Jumlah baris, rekonsiliasi hotspot/scar, dan label ada di
+`evidence/numbers.json`; ringkasan tabel ada di `README.md`. Skrip
+`scripts/check_docs_numbers.py` memastikan keduanya tidak menyimpang; semua
+rekonsiliasi diuji otomatis di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
 (4 `implemented`) dengan owner,
@@ -107,8 +108,8 @@ Perintah: `task gold-build` (bangun + katalog), `task gold-test` (uji),
 
 FastAPI read-only membaca Parquet Gold lewat DuckDB, jadi API bisa jalan tanpa
 Postgres. `serving.sync_marts` menyalin 4 mart ke Postgres
-(`gold_cell_daily`, `gold_province_daily`, `gold_burn_scar_monthly`) untuk
-Metabase.
+(`gold_cell_daily`, `gold_province_daily`, `gold_burn_scar_monthly`, dan
+`gold_risk_prediction_daily`) untuk Metabase.
 
 | Perintah | Fungsi |
 |---|---|
@@ -116,16 +117,23 @@ Metabase.
 | `task serving-sync` | salin mart ke Postgres |
 | `task up-core` | Prefect + Postgres + API + Metabase |
 
-10 endpoint: health, daftar provinsi, hotspot harian/ringkasan, FRP, scar
-bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
-`/predictions/daily` mengembalikan 503 sampai ML tersedia. Detail dan panel
-dashboard ada di `docs/serving.md`.
+Penamaan langkah: `batch.gold.publish` berarti Parquet → Iceberg (dengan
+parity), sedangkan `serving.sync_marts` berarti Iceberg → Postgres. Keduanya
+langkah berbeda dan tidak saling menggantikan. Skema `gold_*` memakai
+create/replace (ADR-009).
+
+Endpoint read-only: health, daftar provinsi, hotspot harian/ringkasan, FRP, scar
+bulanan/kumulatif, cuaca, kualitas udara, peta sel 0,25°, prediksi, dan
+liveness.
+`/predictions/daily` mengembalikan 200 dengan `rows` kosong bila tabel prediksi
+belum terisi; 503 hanya saat pembacaan data gagal. Detail dan panel dashboard
+ada di `docs/serving.md`.
 
 ## Observability dan keamanan
 
 - API menyediakan `/metrics` (counter request + histogram latency).
 - Prometheus scrape API, producer, dan consumer; Grafana memakai datasource Prometheus.
-- Loki menyimpan log container; Alloy membaca Docker socket dan mengirim ke Loki. Datasource Grafana `loki` dan dashboard **Karhutla Logs** menyediakan pencarian log.
+- Loki menyimpan log container; Alloy membaca Docker API lewat `docker-socket-proxy` (read-only) dan mengirim ke Loki. Datasource Grafana `loki` dan dashboard **Karhutla Logs** menyediakan pencarian log.
 - Retensi Loki 7 hari; token/Authorization/password diredaksi di pipeline Alloy.
 - Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
 - Alertmanager aktif; Telegram aktif memakai `scripts/render_alertmanager.py`.

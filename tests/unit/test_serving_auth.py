@@ -9,6 +9,12 @@ from serving.main import create_app
 from serving.settings import Settings
 
 
+def test_auth_required_defaults_to_true(monkeypatch) -> None:
+    """Tanpa AUTH_REQUIRED, API harus menolak request anonim."""
+    monkeypatch.delenv("AUTH_REQUIRED", raising=False)
+    assert Settings().auth_required is True
+
+
 def _client(tmp_path: Path, *, auth_required: bool = True) -> TestClient:
     app = create_app(
         Settings(
@@ -46,7 +52,8 @@ def test_admin_allows_admin(tmp_path: Path) -> None:
         )
 
     assert response.status_code == 200
-    assert "Halaman admin" in response.text
+    # Halaman admin kini dirender portal React; cukup pastikan HTML benar.
+    assert "JAGAHUTAN" in response.text
 
 
 def test_auth_disabled_keeps_local_demo_open(tmp_path: Path) -> None:
@@ -71,7 +78,9 @@ def test_audit_log_records_admin_access(tmp_path: Path) -> None:
     records = [json.loads(line) for line in lines]
     assert [record["status"] for record in records] == [403, 200]
     assert records[0]["user"] == "viewer"
+    assert records[0]["groups"] == "viewer"
     assert records[1]["user"] == "admin"
+    assert records[1]["groups"] == "admin"
 
 
 def test_predictions_require_login_when_auth_enabled(tmp_path: Path) -> None:

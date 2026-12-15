@@ -60,6 +60,10 @@ dbname=karhutla user=karhutla password=karhutla host=127.0.0.1 port=5432
 API membaca `gold_*` dari schema itu. Ini dipakai tes integrasi Postgres dengan
 schema sementara.
 
+`sync_marts` memakai `CREATE OR REPLACE TABLE` (bukan migrasi Alembic) karena
+tabel adalah cermin snapshot Iceberg. Alasan dan konsekuensinya ada di
+[ADR-009](adr/ADR-009-serving-schema.md).
+
 ## Endpoint
 
 | # | Endpoint | Isi |
@@ -76,10 +80,11 @@ schema sementara.
 | 10 | `GET /air-quality/daily` | PM2.5 harian |
 | 11 | `GET /cells/hotspots` | peta sel 0,25° untuk satu tanggal |
 | - | `GET /predictions/daily` | **200**: prediksi per sel; parameter `horizon_days=0` (same-day) atau `2` (D-D+2) |
+| - | `GET /livez` | liveness proses untuk healthcheck container (tidak menyentuh Gold) |
 
-Semua endpoint menerima `province`, `start`, `end`, dan `limit` bila relevan.
-Tanggal salah atau `limit` di luar 1..1000 mengembalikan **400** (bukan 422).
-OpenAPI otomatis di `/openapi.json`.
+Semua endpoint daftar menerima `province`, `start`, `end`, `limit`, dan
+`offset` bila relevan. Tanggal salah atau `limit` di luar 1..1000 mengembalikan
+**400** (bukan 422). OpenAPI otomatis di `/openapi.json`.
 
 ## Panel dashboard yang sudah bisa dibuat
 
@@ -97,9 +102,11 @@ OpenAPI otomatis di `/openapi.json`.
 
 ### Dashboard HTML
 
-Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Template
-`src/serving/templates/dashboard.html` memakai `base.html` (nav dan footer
-portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
+Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Versi default
+memakai React (`src/serving/templates/dashboard_react.html`, sumber di
+`frontend/dashboard`, build ke `src/serving/static/dashboard-react/`). Versi
+Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
+`dashboard.js`) sebagai pembanding dan cadangan.
 
 1. Dashboard memanggil API yang sama:
    `/hotspots/summary`, `/hotspots/daily/total`, `/burn-scar/monthly`,
@@ -120,7 +127,8 @@ portal), lalu `src/serving/static/dashboard.css` dan `dashboard.js`.
    lebih lebar dari portal tetapi tetap menyisakan ruang di monitor desktop.
 7. Filter bar: provinsi dan rentang tanggal. Filter pulau belum tersedia
    sampai kolom `island` di-merge dan `serving-sync` dijalankan.
-8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `age_hours`).
+8. Freshness: `/health` (`latest_date`, `iceberg.stale`, `predictions.stale`,
+   `predictions.age_hours`).
 9. Panel prediksi: menampilkan risiko D-D+2 dari `/predictions/daily?horizon_days=2`
    dan tabel `risk_prediction_daily`.
 
@@ -129,6 +137,41 @@ bulan yang tersedia di dalam rentang filter. Metabase tersedia sebagai dashboard
 operasional di `http://127.0.0.1:13000/dashboard/2` (lokal); koneksi database
 memakai Postgres `karhutla` dan empat card: tren hotspot, tier risiko D-D+2,
 top provinsi risiko tinggi, dan prediksi terbaru.
+
+### Peta penuh (`/peta`)
+
+Halaman terpisah untuk eksplorasi peta tanpa mengubah dashboard satu layar.
+Versi default memakai React (`src/serving/templates/peta_react.html`) dengan
+sumber di `frontend/peta`; build-nya ditulis ke
+`src/serving/static/peta-react/` lewat `npm run build`. Versi Jinja lama tetap
+tersedia di `/peta/klasik` (`peta.html`, `peta.js`) sebagai cadangan. Leaflet
+1.9.4 ikut dibundel oleh Vite untuk halaman React, dan masih tersedia sebagai
+vendor di `src/serving/static/vendor/leaflet/` untuk versi klasik.
+
+1. Peta memenuhi layar di bawah navbar; panel filter mengambang di kiri dan
+   bisa ditutup.
+2. Koroplet 38 provinsi dari `/hotspots/summary` (opacity mengikuti
+   `hotspot_count`), batas dari
+   `src/serving/static/data/indonesia-provinces.geojson`.
+3. Sel hotspot dari `/cells/hotspots?date=...&limit=1000`; warna mengikuti
+   tier dominan, radius mengikuti akar `hotspot_count`. Ini sel grid 0,25°,
+   bukan titik api.
+4. Basemap Esri (gelap, terang, satelit) tanpa kunci API; CARTO tidak dipakai
+   karena menolak tile tanpa kunci. Satelit jadi tampilan awal, dengan garis
+   tepi terang pada sel agar tetap terbaca di atas citra.
+5. Klik provinsi atau sel memfilter; klik area kosong mereset. State tanggal,
+   provinsi, dan layer disimpan di query string.
+6. Data sel tidak tersedia untuk semua tanggal (September 2026 dan 13–14
+   November 2026 yang terisi); halaman menampilkan pesan bila tanggal kosong.
+
+### Portal React
+
+Halaman `/`, `/catalog`, `/catalog/{name}`, `/lineage`, dan `/admin` memakai
+React bila build `src/serving/static/portal-react/portal-react.js` tersedia.
+Payload halaman dikirim server lewat
+`<script id="portal-data" type="application/json">`, sehingga tidak ada endpoint
+katalog baru. Sumber React ada di `frontend/portal`; fallback Jinja bisa dibuka
+dengan menambahkan `?klasik=1` pada URL.
 
 ## Verifikasi
 
@@ -187,13 +230,21 @@ mengubah `/etc/hosts`.
 
 1. Isi `.env`: `BASE_DOMAIN=127.0.0.1.nip.io`, `SCHEME=https`,
    `AUTH_URL=https://auth.127.0.0.1.nip.io`,
-   `AUTHELIA_SESSION_SECRET=<acak minimal 32 karakter>`.
-2. `task up-sso`.
+   `AUTHELIA_SESSION_SECRET=<acak minimal 32 karakter>`,
+   `AUTHELIA_VIEWER_PASSWORD_HASH` dan `AUTHELIA_ADMIN_PASSWORD_HASH`.
+2. `task up-sso` (menjalankan `task sso-config` yang me-render
+   `infra/authelia/configuration.yml` dan `users.yml`).
 3. Buka `https://app.127.0.0.1.nip.io` dan terima peringatan sertifikat
    internal sekali, atau pakai `curl -k` untuk uji.
 
-Akun demo ada di `infra/authelia/users.yml` (viewer dan admin; kata sandi
-`<nama>-demo`).
+`infra/authelia/users.yml` tidak lagi disimpan di Git. Buat hash kata sandi
+dengan `python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('sandi'))"`,
+lalu base64-kan dan isi ke `AUTHELIA_VIEWER_PASSWORD_HASH_B64` /
+`AUTHELIA_ADMIN_PASSWORD_HASH_B64`. Satu langkah:
+
+```powershell
+python -c "import base64; from argon2 import PasswordHasher; print(base64.b64encode(PasswordHasher().hash('sandi').encode()).decode())"
+```
 
 Yang diharapkan:
 

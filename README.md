@@ -71,7 +71,7 @@ task gold-maintenance # expire snapshot + backup katalog + verify
 | `province_daily` | `province` × `date` | 3.420 |
 | `burn_scar_monthly` | `burn_month` × `province` | 68 |
 
-Semua uji rekonsiliasi lulus: 1.064.494 hotspot, 36.916 piksel scar (7.922 km²),
+Semua uji rekonsiliasi lulus: 1.064.494 hotspot, 36.924 piksel scar (7.923,89 km²),
 6.493 label positif September. Katalog Gold memuat 4 tabel (4 `implemented`) beserta owner, klasifikasi, retensi, dan lineage Bronze → Silver →
 Gold. **Iceberg v2 adalah jalur resmi Gold**: Parquet hanya staging dbt,
 Postgres adalah serving cache, dan Gold canonical berada di Iceberg. Detail ada di
@@ -167,6 +167,21 @@ Detail arsitektur, kontrak fitur, dan kriteria promosi ada di
 `docs/ml-temporal-pipeline.md`. Deployment Prefect-nya bernama
 `ml-temporal-training` dan sengaja tidak punya jadwal.
 
+### Inferensi harian
+
+Setelah Gold dan artefak model tersedia, jalankan flow inferensi:
+
+```bash
+python -m flows.ml_inference --date 2026-11-30
+```
+
+Flow membangun fitur, menjalankan semua model di direktori run terbaru
+(`lgbm-temporal-29` untuk same-day, `cell-risk-3d` untuk D-D+2), publish
+`risk_prediction_daily` ke Iceberg dengan parity check, lalu sync ke Postgres
+bila `DATABASE_DSN` diisi. Deployment `ml-inference-daily` berjalan 04:00 WIB.
+`/health` memuat blok `predictions` dan menandai `stale` bila inference terakhir
+lebih dari `PREDICTION_STALE_HOURS` (default 26 jam).
+
 ## Serving dan dashboard
 
 API read-only membaca **Postgres** yang disalin dari Iceberg. Tanpa
@@ -179,10 +194,12 @@ task serving-sync   # salin 3 mart dari Iceberg ke Postgres (butuh DATABASE_DSN)
 task up-core        # Prefect + Postgres + API + Metabase (opsional)
 ```
 
-10 endpoint: health, provinsi, hotspot harian/ringkasan, FRP, scar
-bulanan/kumulatif, cuaca, kualitas udara, dan peta sel 0,25°.
+Endpoint read-only: health, provinsi, hotspot harian/ringkasan, FRP, scar
+bulanan/kumulatif, cuaca, kualitas udara, peta sel 0,25°, prediksi, dan
+liveness.
 `/health` menyertakan snapshot Iceberg dan status `stale`.
-`/predictions/daily` mengembalikan 503 sampai model ML tersedia.
+`/predictions/daily` mengembalikan 200 dengan `rows` kosong bila tabel prediksi
+belum terisi; 503 hanya dipakai kalau pembacaan data gagal.
 Portal HTML disajikan di `/portal` bila `src/serving/portal/index.html` ada.
 Detail ada di `docs/serving.md`.
 
@@ -207,7 +224,7 @@ Endpoint operasional:
 - Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
-`AUTH_REQUIRED=false` dipakai untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan set `AUTH_REQUIRED=true`.
+`AUTH_REQUIRED` default `true`; `compose/local.override.yml` mematikannya secara eksplisit untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan biarkan `AUTH_REQUIRED=true`.
 
 ## Struktur
 

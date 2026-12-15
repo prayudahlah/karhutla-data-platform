@@ -19,6 +19,7 @@ def burn_scar_monthly(
     month: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}$"),
     province: str | None = Query(default=None),
     limit: int = Query(default=200, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
 ) -> dict[str, Any]:
     """Luas terbakar per provinsi per bulan (piksel dan km persegi)."""
@@ -46,9 +47,9 @@ def burn_scar_monthly(
         from burn_scar_monthly
         {where}
         order by burn_month desc, scar_area_km2 desc, province asc
-        limit ?
+        limit ? offset ?
         """,
-        [*params, limit],
+        [*params, limit, offset],
     )
     return {"count": len(rows), "rows": rows}
 
@@ -59,6 +60,7 @@ def burn_scar_cumulative(
     start: date | None = Query(default=None),
     end: date | None = Query(default=None),
     limit: int = Query(default=200, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
 ) -> dict[str, Any]:
     """Luas terbakar kumulatif per provinsi per hari."""
@@ -73,8 +75,8 @@ def burn_scar_cumulative(
         from province_daily
         {where}
         order by date asc, province asc
-        limit ?
+        limit ? offset ?
         """,
-        [*params, limit],
+        [*params, limit, offset],
     )
     return {"count": len(rows), "rows": rows}

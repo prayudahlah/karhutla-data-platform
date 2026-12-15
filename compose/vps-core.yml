@@ -17,7 +17,7 @@ services:
       PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
       TZ: ${TZ:-Asia/Jakarta}
     ports:
-      - "4200:4200"
+      - "127.0.0.1:${PREFECT_HOST_PORT:-4200}:4200"
     volumes:
       - prefect-data:/var/lib/prefect
     networks:
@@ -38,6 +38,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  prefect-services:
+    profiles: ["full", "demo"]
+    image: prefecthq/prefect:3-latest
+    container_name: karhutla-prefect-services
+    restart: unless-stopped
+    user: "0:0"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      TZ: ${TZ:-Asia/Jakarta}
+    command: ["prefect", "server", "services", "start"]
+    volumes:
+      - prefect-data:/var/lib/prefect
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   postgres:
     profiles: ["full"]
     image: postgres:16-alpine
@@ -45,11 +69,13 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-karhutla}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-karhutla}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
       POSTGRES_DB: ${POSTGRES_DB:-karhutla}
       TZ: ${TZ:-Asia/Jakarta}
     ports:
-      - "5432:5432"
+      # Untuk 3 VM, isi POSTGRES_BIND_ADDR dengan IP privat core agar node batch
+      # bisa menjalankan sync_marts tanpa membuka Postgres ke publik.
+      - "${POSTGRES_BIND_ADDR:-127.0.0.1}:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
@@ -83,14 +109,34 @@ services:
       MLFLOW_URL: ${MLFLOW_URL:-}
       LOKI_URL: ${LOKI_URL:-}
       PREFECT_URL: ${PREFECT_URL:-}
-      DATABASE_DSN: dbname=${POSTGRES_DB:-karhutla} user=${POSTGRES_USER:-karhutla} password=${POSTGRES_PASSWORD:-karhutla} host=postgres port=5432
+      # Auth aktif secara default; hanya matikan untuk pengembangan lokal.
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      AUDIT_LOG_PATH: ${AUDIT_LOG_PATH:-/app/data/audit/access.jsonl}
+      DATABASE_DSN: dbname=${POSTGRES_DB:-karhutla} user=${POSTGRES_USER:-karhutla} password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432
       TZ: ${TZ:-Asia/Jakarta}
     ports:
-      - "8000:8000"
+      # Hanya loopback: akses publik harus lewat Caddy/Authelia.
+      - "127.0.0.1:8000:8000"
     volumes:
       - ../data:/app/data:ro
+      # Audit log butuh tulis; mount terpisah menimpa bagian read-only di atas.
+      - ../data/audit:/app/data/audit
     networks:
       - karhutla
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/livez', timeout=5).status == 200 else 1)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     logging:
       driver: json-file
       options:
@@ -109,11 +155,19 @@ services:
       MB_SITE_URL: ${METABASE_SITE_URL:-http://localhost:3000}
       TZ: ${TZ:-Asia/Jakarta}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - metabase-data:/metabase-data
     networks:
       - karhutla
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://127.0.0.1:3000/api/health || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     logging:
       driver: json-file
       options:

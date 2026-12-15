@@ -64,7 +64,7 @@ def _lineage():
 def test_portal_shows_notice_without_catalog(tmp_path):
     client = TestClient(create_app(_settings(tmp_path)))
 
-    response = client.get("/")
+    response = client.get("/?klasik=1")
 
     assert response.status_code == 200
     assert "Katalog belum ada" in response.text
@@ -74,7 +74,7 @@ def test_catalog_lists_tables(tmp_path):
     _write(tmp_path, _catalog())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    response = client.get("/catalog")
+    response = client.get("/catalog?klasik=1")
 
     assert response.status_code == 200
     assert "cell_daily" in response.text
@@ -85,7 +85,7 @@ def test_dataset_page_renders_schema(tmp_path):
     _write(tmp_path, _catalog())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    response = client.get("/catalog/cell_daily")
+    response = client.get("/catalog/cell_daily?klasik=1")
 
     assert response.status_code == 200
     assert "label_risk" in response.text
@@ -103,7 +103,7 @@ def test_lineage_page_lists_edges(tmp_path):
     _write(tmp_path, _catalog(), _lineage())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    response = client.get("/lineage")
+    response = client.get("/lineage?klasik=1")
 
     assert response.status_code == 200
     assert "firms" in response.text
@@ -128,8 +128,22 @@ def test_dashboard_page_renders(tmp_path):
 
     assert response.status_code == 200
     assert '<h1 class="serif">Pantau Karhutla</h1>' in response.text
-    assert "Total hotspot" in response.text
     assert "/static/dashboard.css" in response.text
+    # React bila build tersedia; Jinja sebagai fallback.
+    assert (
+        "/static/dashboard-react/dashboard-react.js" in response.text
+        or "/static/dashboard.js" in response.text
+    )
+
+
+def test_dashboard_klasik_page_renders(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/dashboard/klasik")
+
+    assert response.status_code == 200
+    assert "Total hotspot" in response.text
     assert "/static/dashboard.js" in response.text
 
 
@@ -147,6 +161,55 @@ def test_header_shows_logged_in_user(tmp_path):
     assert "Keluar" in response.text
 
 
+def test_header_hides_sso_button_without_auth_url(tmp_path):
+    _write(tmp_path, _catalog())
+    settings = Settings(gold_root=tmp_path, catalog_root=tmp_path, auth_url="")
+    client = TestClient(create_app(settings))
+
+    response = client.get("/?klasik=1")
+
+    assert response.status_code == 200
+    assert "Masuk SSO" not in response.text
+
+
+def test_header_shows_sso_button_with_auth_url(tmp_path):
+    _write(tmp_path, _catalog())
+    settings = Settings(
+        gold_root=tmp_path, catalog_root=tmp_path, auth_url="https://auth.contoh"
+    )
+    client = TestClient(create_app(settings))
+
+    response = client.get("/?klasik=1")
+
+    assert response.status_code == 200
+    assert 'href="https://auth.contoh"' in response.text
+
+
+def test_peta_page_renders(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/peta")
+
+    assert response.status_code == 200
+    # React bila build tersedia; Jinja sebagai fallback.
+    assert (
+        "/static/peta-react/peta-react.js" in response.text
+        or "/static/peta.js" in response.text
+    )
+
+
+def test_peta_klasik_page_renders(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/peta/klasik")
+
+    assert response.status_code == 200
+    assert "Peta pemantauan" in response.text
+    assert "/static/peta.js" in response.text
+
+
 def test_dashboard_button_points_to_metabase(tmp_path):
     _write(tmp_path, _catalog())
     settings = Settings(
@@ -154,7 +217,7 @@ def test_dashboard_button_points_to_metabase(tmp_path):
     )
     client = TestClient(create_app(settings))
 
-    response = client.get("/", headers={"Remote-User": "viewer"})
+    response = client.get("/?klasik=1", headers={"Remote-User": "viewer"})
 
     assert 'href="https://mb.contoh"' in response.text
 
@@ -163,7 +226,7 @@ def test_lineage_graph_renders_nodes_edges_and_links(tmp_path):
     _write(tmp_path, _catalog(), _lineage())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/lineage").text
+    html = client.get("/lineage?klasik=1").text
 
     assert html.count('class="ln-node ') == 2
     assert html.count('marker-end="url(#ln-arrow') == 1
@@ -197,7 +260,7 @@ def test_lineage_focus_keeps_only_related_edges(tmp_path):
     _write(tmp_path, _catalog(), _chain_lineage())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/lineage", params={"focus": "hotspot"}).text
+    html = client.get("/lineage", params={"focus": "hotspot", "klasik": "1"}).text
 
     assert html.count('marker-end="url(#ln-arrow') == 2
     assert "1 hulu, 1 hilir" in html
@@ -209,10 +272,54 @@ def test_lineage_unknown_focus_keeps_full_graph(tmp_path):
     _write(tmp_path, _catalog(), _chain_lineage())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/lineage", params={"focus": "tidak-ada"}).text
+    html = client.get("/lineage", params={"focus": "tidak-ada", "klasik": "1"}).text
 
     assert html.count('marker-end="url(#ln-arrow') == 3
     assert "Node tidak ditemukan" in html
+
+
+def test_home_react_shell(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert 'data-page="home"' in response.text
+    assert "/static/portal-react/portal-react.js" in response.text
+
+
+def test_catalog_react_payload(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/catalog")
+
+    assert response.status_code == 200
+    assert 'data-page="catalog"' in response.text
+    assert "cell_daily" in response.text
+
+
+def test_dataset_react_payload(tmp_path):
+    _write(tmp_path, _catalog())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/catalog/cell_daily")
+
+    assert response.status_code == 200
+    assert 'data-page="dataset"' in response.text
+    assert "business_key" in response.text
+
+
+def test_lineage_react_payload(tmp_path):
+    _write(tmp_path, _catalog(), _lineage())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    response = client.get("/lineage")
+
+    assert response.status_code == 200
+    assert 'data-page="lineage"' in response.text
+    assert '"edges"' in response.text
 
 
 def test_graph_places_layers_left_to_right():
@@ -231,7 +338,7 @@ def test_catalog_summary_counts_tables_and_columns(tmp_path):
     _write(tmp_path, _catalog())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/catalog").text
+    html = client.get("/catalog?klasik=1").text
 
     assert '<span class="cat-label">Tabel</span><span class="cat-value mono">1<' in html
     assert '<span class="cat-label">Kolom terpasang</span><span class="cat-value mono">2<' in html
@@ -262,7 +369,7 @@ def test_dataset_shows_structured_location_and_freshness(tmp_path):
     _write(tmp_path, _catalog_with_location())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/catalog/cell_daily").text
+    html = client.get("/catalog/cell_daily?klasik=1").text
 
     assert "Format tabel" in html
     assert "Iceberg v2" in html
@@ -278,7 +385,7 @@ def test_dataset_schema_lists_columns_with_type(tmp_path):
     _write(tmp_path, _catalog())
     client = TestClient(create_app(_settings(tmp_path)))
 
-    html = client.get("/catalog/cell_daily").text
+    html = client.get("/catalog/cell_daily?klasik=1").text
 
     assert "2 kolom" in html
     assert '<span class="type-badge mono">string</span>' in html

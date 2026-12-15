@@ -69,11 +69,36 @@ Buat dua task:
 2. **Gold Maintenance**, mingguan:
    `cmd /c cd /d F:\path\karhutla-data-platform && python -m batch.gold.publish --expire --retention-days 30 --min-snapshots 2 && python -m batch.gold.publish --backup data\gold\_iceberg_backup`
 
-### Prefect (opsional)
+### Prefect (default)
 
-Jika flow `gold_daily` sudah dibuat, deployment-nya menjalankan urutan yang
-sama: build → publish strict → sync marts → maintenance. Sampai flow itu ada,
-cron/Task Scheduler adalah jadwal resmi.
+Flow `flows/batch_daily.py` sudah tersedia dengan dua deployment:
+
+| Deployment | Jadwal | Isi |
+|---|---|---|
+| `gold-daily` | 03.00 WIB setiap hari | katalog → publish Iceberg (`--strict`) → sync Postgres |
+| `gold-maintenance-weekly` | Minggu 05.00 WIB | expire snapshot → backup Iceberg → verify |
+
+Flow **tidak** memanggil dbt. Build Parquet Gold tetap lewat `task gold-build`
+(manual atau cron). Backup Postgres (`task backup`) juga tetap di host karena
+butuh akses Docker, bukan dari worker Prefect.
+
+Daftarkan deployment: `prefect deploy --all`.
+
+Status lokal 2026-12-12: 6 deployment terdaftar di Prefect (port host
+`PREFECT_HOST_PORT`, default 4200; scheduler berjalan sebagai container
+`prefect-services`). Di Windows, jadwal operasional dijalankan Task Scheduler
+agar tidak bergantung pada scheduler Prefect lokal:
+
+| Task | Jadwal |
+|---|---|
+| `Karhutla Gold Daily` | 03.00 setiap hari |
+| `Karhutla Gold Maintenance` | Minggu 05.00 |
+| `Karhutla Backup` | 04.30 setiap hari |
+| `Karhutla Prefect Worker` | dicek tiap 15 menit + autostart Startup |
+
+Pasang dengan `scripts/install_schedules.ps1` dan
+`scripts/install_worker_startup.ps1`. Task dibuat dengan opsi
+start-on-battery agar tetap jalan saat laptop memakai baterai.
 
 ## Kalau gagal
 

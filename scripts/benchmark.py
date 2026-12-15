@@ -17,12 +17,15 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs" / "benchmark-results.csv"
 DEFAULT_CHART = ROOT / "docs" / "screenshots" / "benchmark.png"
-ENDPOINTS = (
-    ("health", "/health"),
-    ("hotspots_summary", "/hotspots/summary?start=2026-09-01&end=2026-09-30"),
-    ("predictions_daily", "/predictions/daily?date=2026-09-30&limit=2000"),
-    ("cells_hotspots", "/cells/hotspots?date=2026-09-30&limit=500"),
-)
+
+
+def _endpoints(day: str, start: str, end: str) -> tuple[tuple[str, str], ...]:
+    return (
+        ("health", "/health"),
+        ("hotspots_summary", f"/hotspots/summary?start={start}&end={end}"),
+        ("predictions_daily", f"/predictions/daily?date={day}&limit=1000"),
+        ("cells_hotspots", f"/cells/hotspots?date={day}&limit=500"),
+    )
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -100,11 +103,14 @@ def main() -> int:
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--chart", type=Path, default=DEFAULT_CHART)
+    parser.add_argument("--date", default="2026-09-30", help="tanggal untuk prediksi/sel")
+    parser.add_argument("--start", default="2026-09-01")
+    parser.add_argument("--end", default="2026-09-30")
     args = parser.parse_args()
 
     rows: list[dict[str, object]] = []
     with httpx.Client(base_url=args.base_url, timeout=60.0) as client:
-        for name, path in ENDPOINTS:
+        for name, path in _endpoints(args.date, args.start, args.end):
             result = _measure(client, path, args.runs, args.warmup)
             rows.append({"endpoint": name, **result})
 
