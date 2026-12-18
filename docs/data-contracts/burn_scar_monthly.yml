@@ -54,5 +54,5 @@ quality_rules:
   - first_burn_date <= last_burn_date
 consumers:
   - FastAPI read-only
-  - dashboard Metabase
+  - dashboard React
   - laporan luas terbakar bulanan

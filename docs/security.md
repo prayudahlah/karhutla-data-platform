@@ -16,7 +16,7 @@
 - [x] Scan secret working tree di CI (`gitleaks`), job `secrets`
 - [x] TLS: Caddy memakai sertifikat internal untuk domain `*.127.0.0.1.nip.io`
 - [x] Network isolation: Authelia/Caddy di depan API; API di `127.0.0.1:8000` (loopback) dan tidak lagi terbuka ke host publik
-- [x] Port internal (Prefect, Postgres, Metabase, Garage, web UI) bind ke loopback; hanya 80/443 yang publik
+- [x] Port internal (Prefect, Postgres, Garage, web UI) bind ke loopback; hanya 80/443 yang publik
 - [x] CORS memakai allowlist `CORS_ORIGINS`; default kosong (same-origin tidak butuh CORS)
 - [x] Audit log: `data/audit/access.jsonl` untuk `/admin` dan `/predictions`, memuat `user`/`groups`
 - [x] Uji 401 dan 403: `tests/unit/test_serving_auth.py`; `AUTH_REQUIRED` default `true`

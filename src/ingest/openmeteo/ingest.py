@@ -51,12 +51,17 @@ def run_date_from_run_id(run_id: str) -> str:
 
 
 def object_key(prefix: str, dataset: str, run_id: str, city: City) -> str:
+    """Kunci deterministik per tanggal ingest + kota (tanpa run_id).
+
+    Rerun pada tanggal yang sama menimpa objek yang sama sehingga ingest
+    snapshot yang sama bersifat idempoten di level raw.
+    """
     ingest_date = run_date_from_run_id(run_id)
     # Nomor urut di depan nama file supaya urutannya enak dibaca di browser.
     stem = f"{city.number:02d}_{city.slug}" if city.number else city.slug
     return (
         f"{prefix.strip('/')}/dataset={dataset}"
-        f"/ingest_date={ingest_date}/run_id={run_id}/{stem}.json"
+        f"/ingest_date={ingest_date}/{stem}.json"
     )
 
 
@@ -74,6 +79,7 @@ def build_envelope(
     return {
         "schema_version": 1,
         "source": "open-meteo",
+        "batch_id": run_id,
         "dataset": result.dataset,
         "city": city.as_dict(),
         "endpoint": result.endpoint,
@@ -117,6 +123,7 @@ def ingest_city(
                     "dataset": dataset,
                     "city-slug": city.slug,
                 },
+                overwrite=True,
             )
             head = store.head_object(key)
             readback_digest = store.readback_sha256(key)
@@ -218,6 +225,7 @@ def build_manifest(
         "schema_version": 1,
         "source": "open-meteo",
         "run_id": run_id,
+        "batch_id": run_id,
         "status": status,
         "started_at": started_at,
         "finished_at": finished_at,

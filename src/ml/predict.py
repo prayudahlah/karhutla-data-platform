@@ -15,6 +15,7 @@ import logging
 import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -417,8 +418,15 @@ def build_output(
     scores: np.ndarray,
     bundle: ModelBundle,
     prediction_date: date,
+    *,
+    statuses: np.ndarray | Sequence[str] | None = None,
 ) -> pd.DataFrame:
-    """Bentuk tabel risk_prediction_daily."""
+    """Bentuk tabel risk_prediction_daily.
+
+    Baris yang gagal dinilai tetap ditulis dengan ``status='error'`` dan
+    ``risk_score``/``risk_tier`` kosong supaya kegagalan per baris tidak
+    menggagalkan seluruh run inference.
+    """
     required = ("cell_id", "province", "center_lat", "center_lon")
     missing = [column for column in required if column not in frame.columns]
     if missing:
@@ -429,22 +437,43 @@ def build_output(
         raise InferenceError(
             f"Jumlah baris ({len(frame)}) tidak sama dengan jumlah skor ({len(scores)})"
         )
+    if statuses is None:
+        status_array = np.full(len(frame), "success", dtype=object)
+    else:
+        status_array = np.asarray(statuses, dtype=object)
+        if len(status_array) != len(frame):
+            raise InferenceError(
+                f"Jumlah status ({len(status_array)}) tidak sama dengan jumlah baris ({len(frame)})"
+            )
+
+    scores_array = np.asarray(scores, dtype="float64")
+    success = status_array == "success"
+    risk_tier = np.full(len(frame), "error", dtype=object)
+    if success.any():
+        risk_tier[success] = assign_tiers(scores_array[success], bundle)
+    risk_score = pd.Series(scores_array, dtype="float64")
+    risk_score[~success] = np.nan
 
     target_date = prediction_date + timedelta(days=bundle.prediction_horizon_days)
     predicted_at = pd.Timestamp(datetime.now(UTC).replace(tzinfo=None))
+    cell_ids = frame["cell_id"].astype("string")
     output = pd.DataFrame(
         {
             "date": pd.Timestamp(prediction_date),
             "target_date": pd.Timestamp(target_date),
             "horizon_days": np.int16(bundle.prediction_horizon_days),
-            "cell_id": frame["cell_id"].astype("string"),
+            "cell_id": cell_ids,
+            "input_record_id": cell_ids.astype(str)
+            + "|"
+            + prediction_date.isoformat(),
             "province": frame["province"].astype("string"),
             "cell_lat": pd.to_numeric(frame["center_lat"], errors="coerce"),
             "cell_lon": pd.to_numeric(frame["center_lon"], errors="coerce"),
-            "risk_score": scores,
-            "risk_tier": assign_tiers(scores, bundle),
+            "risk_score": risk_score,
+            "risk_tier": risk_tier,
             "model_version": bundle.model_version,
             "predicted_at": predicted_at,
+            "status": status_array,
         }
     )
     output["date"] = output["date"].dt.date
@@ -456,6 +485,7 @@ def build_output(
             "target_date",
             "horizon_days",
             "cell_id",
+            "input_record_id",
             "province",
             "cell_lat",
             "cell_lon",
@@ -463,6 +493,7 @@ def build_output(
             "risk_tier",
             "model_version",
             "predicted_at",
+            "status",
         ],
     ]
 
@@ -479,8 +510,10 @@ def _git_commit() -> str | None:
         return None
 
 
-def _score_summary(scores: pd.Series) -> dict[str, float]:
-    values = pd.to_numeric(scores, errors="coerce")
+def _score_summary(scores: pd.Series) -> dict[str, float | None]:
+    values = pd.to_numeric(scores, errors="coerce").dropna()
+    if values.empty:
+        return {"min": None, "p50": None, "p90": None, "max": None, "mean": None}
     return {
         "min": float(values.min()),
         "p50": float(values.quantile(0.5)),
@@ -534,6 +567,10 @@ def write_predictions(
         str(key): int(value)
         for key, value in output["risk_tier"].value_counts().sort_index().items()
     }
+    status_counts = {
+        str(key): int(value)
+        for key, value in output["status"].value_counts().sort_index().items()
+    }
     manifest: dict[str, Any] = {
         "date": prediction_date.isoformat(),
         "target_date": output["target_date"].iloc[0].isoformat(),
@@ -550,6 +587,7 @@ def write_predictions(
         "combined_rows": int(len(combined)),
         "score": _score_summary(output["risk_score"]),
         "tier_counts": tier_counts,
+        "status_counts": status_counts,
         "threshold_high": bundle.threshold_high,
         "threshold_medium": bundle.threshold_medium,
         "created_at": datetime.now(UTC).isoformat(),
@@ -623,14 +661,39 @@ def run_inference(
             raise InferenceError("--limit harus lebih dari 0")
         frame = frame.sort_values("cell_id").head(limit).reset_index(drop=True)
 
-    features = align_features(
+    statuses = np.full(len(frame), "success", dtype=object)
+    score_errors: list[str] = []
+    try:
+        features = align_features(
+            frame,
+            bundle,
+            allow_unknown_category=allow_unknown_category,
+        )
+        scores = score_frame(features, bundle)
+    except InferenceError as exc:
+        # Fitur wajib tidak lengkap untuk seluruh atau sebagian tabel: tandai
+        # baris sebagai error alih-alih menggagalkan seluruh run inference.
+        score_errors = [str(exc)]
+        statuses = np.full(len(frame), "error", dtype=object)
+        scores = np.full(len(frame), np.nan, dtype="float64")
+        LOGGER.error(
+            "Inference rows marked error: model=%s rows=%d reason=%s",
+            bundle.model_version,
+            len(frame),
+            exc,
+        )
+    output = build_output(
         frame,
+        scores,
         bundle,
-        allow_unknown_category=allow_unknown_category,
+        prediction_date,
+        statuses=statuses,
     )
-    scores = score_frame(features, bundle)
-    output = build_output(frame, scores, bundle, prediction_date)
 
+    status_counts = {
+        str(key): int(value)
+        for key, value in output["status"].value_counts().sort_index().items()
+    }
     summary: dict[str, Any] = {
         "date": prediction_date.isoformat(),
         "target_date": output["target_date"].iloc[0].isoformat(),
@@ -639,7 +702,8 @@ def run_inference(
         "model_status": bundle.model_status,
         "feature_source": bundle.feature_source,
         "rows": int(len(output)),
-        "score": _score_summary(output["risk_score"]),
+        "status_counts": status_counts,
+        "score": _score_summary(output["risk_score"].dropna()),
         "tier_counts": {
             str(key): int(value)
             for key, value in output["risk_tier"].value_counts().sort_index().items()
@@ -647,7 +711,15 @@ def run_inference(
         "threshold_high": bundle.threshold_high,
         "threshold_medium": bundle.threshold_medium,
         "written": False,
+        "errors": score_errors,
     }
+    LOGGER.info(
+        "Inference summary model=%s rows=%d success=%d error=%d",
+        bundle.model_version,
+        len(output),
+        status_counts.get("success", 0),
+        status_counts.get("error", 0),
+    )
     if dry_run:
         LOGGER.info("Dry run: %s baris siap ditulis", len(output))
         return summary

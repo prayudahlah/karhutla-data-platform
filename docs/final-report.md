@@ -25,7 +25,7 @@ Yang sudah berjalan:
 |---|---|
 | Stream | Redpanda, producer FIRMS, consumer, Redpanda Console |
 | Batch | Prefect, MLflow, dbt/DuckDB, Feast, Gold builder |
-| Core | Postgres, FastAPI, dashboard, Metabase, Caddy/Authelia, observability |
+| Core | Postgres, FastAPI, dashboard React, Caddy/Authelia, observability |
 
 Alur utama:
 
@@ -101,7 +101,7 @@ tiga hari termasuk hari ini”, bukan early warning murni.
 - Tabel Postgres: `gold_cell_daily`, `gold_province_daily`,
   `gold_burn_scar_monthly`, `gold_risk_prediction_daily`.
 - Dashboard menampilkan panel same-day dan D-D+2.
-- Metabase **Karhutla Overview** menampilkan tren hotspot, tier risiko, top provinsi, dan prediksi terbaru; screenshot `docs/screenshots/metabase-overview.jpg`.
+- Dashboard React menampilkan tren hotspot, tier risiko, top provinsi, dan prediksi terbaru.
 - Katalog dan lineage tersedia di `/catalog` dan `/lineage`.
 
 ## 6. Observability dan alert

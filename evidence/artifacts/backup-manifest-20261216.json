@@ -1,0 +1,27 @@
+{
+  "created_at": "2026-12-16T10:07:56.931584+00:00",
+  "git_commit": "d1e7e5bd1bacb4976af15637bfbd523fcca972f8",
+  "postgres": {
+    "path": "E:\\karhutla-data-platform\\backups\\20261216T100756Z\\postgres.dump",
+    "bytes": 8610852
+  },
+  "iceberg": {
+    "path": "E:\\karhutla-data-platform\\backups\\20261216T100756Z\\iceberg"
+  },
+  "garage": {
+    "path": "E:\\karhutla-data-platform\\backups\\20261216T100756Z\\garage",
+    "bucket": "lakehouse",
+    "objects": 3,
+    "bytes": 22497
+  },
+  "mlflow": {
+    "path": "E:\\karhutla-data-platform\\backups\\20261216T100756Z\\mlflow",
+    "files": 1,
+    "bytes": 249856
+  },
+  "retention": {
+    "daily": 7,
+    "weekly": 4,
+    "removed": []
+  }
+}

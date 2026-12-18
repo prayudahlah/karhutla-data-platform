@@ -130,7 +130,7 @@ export default function HomePage({ data }) {
               </a>
             ))}
           </div>
-          <p className="footnote">Prefect hanya terbuka untuk admin. Metabase meminta login sendiri karena versi OSS.</p>
+          <p className="footnote">Prefect hanya terbuka untuk admin. Semua dashboard analitik tersedia dari dashboard React aplikasi.</p>
         </section>
       )}
 

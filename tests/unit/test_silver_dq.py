@@ -4,10 +4,12 @@ import json
 from typing import Any
 
 from batch.silver.dq import (
+    DQGateError,
     DQReport,
     check_not_null,
     check_row_count,
     check_unique,
+    enforce_dq_gate,
     quarantine_table,
     write_quarantine,
 )
@@ -60,6 +62,27 @@ def test_report_status_and_serialization() -> None:
 def test_empty_report_fails_closed() -> None:
     report = DQReport(source="open_meteo", dataset="weather", run_id="run-1")
     assert report.status == "failed"
+
+
+def test_dq_gate_blocks_failed_report(monkeypatch) -> None:
+    monkeypatch.delenv("DQ_GATE_MODE", raising=False)
+    report = DQReport(source="open_meteo", dataset="weather", run_id="run-1")
+    report.add_check("row_count", False, actual=0, expected=1)
+
+    try:
+        enforce_dq_gate(report)
+    except DQGateError as exc:
+        assert "row_count" in str(exc)
+    else:  # pragma: no cover
+        raise AssertionError("DQGateError tidak dilempar")
+
+
+def test_dq_gate_warn_mode_allows_degraded_state(monkeypatch) -> None:
+    monkeypatch.setenv("DQ_GATE_MODE", "warn")
+    report = DQReport(source="open_meteo", dataset="weather", run_id="run-1")
+    report.add_check("row_count", False, actual=0, expected=1)
+
+    enforce_dq_gate(report)
 
 
 def test_report_write_uses_json_metadata() -> None:

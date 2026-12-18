@@ -26,7 +26,12 @@ def _require_garage() -> None:
         pytest.skip("Kredensial Garage tidak diisi")
 
 
-def test_iceberg_append_scan_on_garage(tmp_path: Path) -> None:
+def test_iceberg_append_scan_on_garage(tmp_path: Path, monkeypatch) -> None:
+    if (
+        not os.environ.get("ICEBERG_WAREHOUSE")
+        and os.environ.get("GARAGE_ENDPOINT")
+    ):
+        monkeypatch.setenv("ICEBERG_WAREHOUSE", "s3://lakehouse/gold/iceberg")
     _require_garage()
     catalog = load_catalog(tmp_path)
     identifier = f"{NAMESPACE}.garage_test_{uuid.uuid4().hex[:8]}"

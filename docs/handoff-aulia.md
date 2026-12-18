@@ -19,7 +19,6 @@ Dokumen ini merangkum:
 |---|---|
 | Evidence F-01–F-20 | 20/20 selesai, 6 punya catatan |
 | P0 | API Postgres, F-03, F-20, PR dibuka |
-| P1 | operator, SQL, MLflow, DQ, Garage backup, Metabase |
 | Container Karhutla | 19 service aktif |
 | PR terbuka | #26, #27, #28, #29 |
 | Merge | **Belum ada yang di-merge** |
@@ -70,7 +69,6 @@ Jangan merge tanpa persetujuan pemilik PR/pengguna.
   `1d4de84b91b34012ad411b212ad11d5b`.
 - API lokal membaca Postgres, bukan Parquet fallback.
 - Dashboard HTML menampilkan same-day dan D–D+2.
-- Metabase **Karhutla Overview** dengan 4 card dari Postgres.
 
 ### Observability dan keamanan
 
@@ -203,13 +201,10 @@ Langkah:
    curl.exe "http://127.0.0.1:8010/predictions/daily?horizon_days=2"
    ```
 
-4. Cek dashboard HTML dan Metabase.
 5. Update angka di laporan/evidence.
 
 ### P3 — Hardening
 
-- Pastikan dashboard Metabase memakai tabel Postgres yang benar.
-- Dokumentasikan query/card Metabase.
 - Cek quarantine setelah backfill baru.
 - Update benchmark bila perlu.
 - Jangan deploy VM produksi sebelum PR data/serving di-merge.
@@ -224,11 +219,9 @@ Langkah:
 | Loki | `http://127.0.0.1:3100` |
 | Alloy | `http://127.0.0.1:12345` |
 | MLflow | `http://127.0.0.1:15000` |
-| Metabase | `http://127.0.0.1:13000/dashboard/2` |
 | Prometheus | `http://127.0.0.1:9090` |
 | Alertmanager | `http://127.0.0.1:9093` |
 
-Metabase memakai admin demo lokal. Ganti password sebelum dibagikan.
 
 ## 7. Perintah verifikasi
 

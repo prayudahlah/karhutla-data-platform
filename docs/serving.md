@@ -2,8 +2,7 @@
 
 Status: **API read-only, mart Postgres, dan dashboard HTML jalan**. API membaca
 Postgres yang disalin dari Iceberg; dashboard tersedia di `/dashboard` dan
-memanggil API serving. Metabase menyediakan dashboard operasional tambahan
-**Karhutla Overview**. Tabel prediksi same-day dan D-D+2, endpoint, dan panel sudah aktif.
+memanggil API serving. Tabel prediksi same-day dan D-D+2, endpoint, dan panel sudah aktif.
 
 ## Alur
 
@@ -29,7 +28,7 @@ Parquet untuk tes lokal.
 | `task gold-refresh` | build Gold + publish Iceberg strict |
 | `task serving-dev` | jalankan API di `http://127.0.0.1:8000` |
 | `task serving-sync` | salin 4 mart dari Iceberg ke Postgres (butuh `DATABASE_DSN`) |
-| `task up-core` | nyalakan Prefect, Postgres, API, Metabase (opsional) |
+| `task up-core` | nyalakan Prefect, Postgres, API |
 
 Contoh lokal:
 
@@ -102,7 +101,7 @@ Semua endpoint daftar menerima `province`, `start`, `end`, `limit`, dan
 
 ### Dashboard HTML
 
-Dashboard adalah halaman FastAPI di `/dashboard`, bukan Metabase. Versi default
+Dashboard adalah halaman FastAPI di `/dashboard`. Versi default
 memakai React (`src/serving/templates/dashboard_react.html`, sumber di
 `frontend/dashboard`, build ke `src/serving/static/dashboard-react/`). Versi
 Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
@@ -133,10 +132,7 @@ Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
    dan tabel `risk_prediction_daily`.
 
 Data scar saat ini hanya tersedia untuk September 2026; dashboard mengambil
-bulan yang tersedia di dalam rentang filter. Metabase tersedia sebagai dashboard
-operasional di `http://127.0.0.1:13000/dashboard/2` (lokal); koneksi database
-memakai Postgres `karhutla` dan empat card: tren hotspot, tier risiko D-D+2,
-top provinsi risiko tinggi, dan prediksi terbaru.
+bulan yang tersedia di dalam rentang filter.
 
 ### Peta penuh (`/peta`)
 
@@ -214,12 +210,11 @@ task serving-dev       # buka http://127.0.0.1:8000
 ## Compose ringan
 
 `compose/vps-core.yml` memberi profil `full` pada Prefect, Postgres, dan
-Metabase. Tanpa profil itu, hanya API yang naik.
 
 | Perintah | Yang naik |
 |---|---|
 | `task up-ui` | API dan portal saja |
-| `task up-core` | core lengkap, termasuk Postgres dan Metabase |
+| `task up-core` | core lengkap, termasuk Postgres |
 | `task up-sso` | API, Caddy, Authelia, dan Grafana |
 
 ## Uji SSO lokal
@@ -254,23 +249,18 @@ Yang diharapkan:
 | Login viewer, buka portal | 200 |
 | Viewer buka `/admin` | 403 |
 | Grafana setelah login portal | langsung masuk, tanpa login kedua |
-| Metabase | tidak termasuk compose ringan, dan OSS tidak menerima header SSO |
 
 `/admin` memakai dependency admin di API; viewer mendapat 403 dan akses dicatat ke `data/audit/access.jsonl`.
 
 ## Demo layanan kosong
 
-`task up-demo` menyalakan SSO plus Grafana, Metabase, dan Prefect. Postgres tidak
-ikut karena Metabase memakai H2 dan Prefect memakai SQLite.
 
 | Host | viewer | admin | Catatan |
 |---|---|---|---|
 | `app.*` | 200 | 200 | portal |
 | `grafana.*` | 200 | 200 | masuk otomatis lewat `auth.proxy` |
-| `metabase.*` | 200 | 200 | masih minta login sendiri, OSS tidak menerima header |
 | `prefect.*` | 403 | 200 | hanya admin, karena bisa menjalankan job |
 
-Start pertama Metabase memakan waktu beberapa menit karena harus menyiapkan H2.
 Batasan memorinya 1500 MB, dan pada mesin ini terpakai sekitar 900 MB saat
 inisialisasi.
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -27,7 +28,10 @@ import yaml
 from prefect import flow, task
 
 from common.config import load_dotenv
+from common.job_metrics import record_job_metrics
+from common.lineage import record_lineage_event
 from common.run import utc_now_iso
+from common.structured_log import log_event, set_run_id
 from ml.compare import PredictionSet, compare_models
 from ml.config import MLSettings
 from ml.dataset import PreparedDataset, save_manifest
@@ -480,55 +484,82 @@ def training_pipeline(
     run_id = run_id or _new_run_id()
     run_dir = settings.temporal_model_root / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    started = time.perf_counter()
+    set_run_id(run_id)
 
-    feature_manifest = publish_gold_features(settings)
-    feast_result = apply_feast(settings)
-    materialized = materialize_feast(settings)
-    dataset_result = build_training_dataset(settings, run_dir)
-
-    parent_run_id = _start_parent_run(
-        settings,
-        run_id,
-        required=mlflow_required,
-    )
-    base_tags = {
-        "pipeline_run_id": run_id,
-        "pipeline_config": str(pipeline_config.get("id")),
-        "feature_source": "feast",
-        "feature_service": str(pipeline_config.get("feature_service")),
-        "test_status": "not_evaluated",
-    }
-
-    model_results: dict[str, dict[str, Any]] = {}
     try:
-        for model_id in selected:
-            model_results[model_id] = train_model(
-                settings,
-                model_id,
-                _model_config(pipeline_config, model_id),
-                dataset_result["dataset_path"],
-                run_dir,
-                parent_run_id,
-                base_tags,
-                mlflow_required,
-            )
-        _assert_expected_features(model_results, pipeline_config)
-        final = compare_and_finalize(
+        feature_manifest = publish_gold_features(settings)
+        feast_result = apply_feast(settings)
+        materialized = materialize_feast(settings)
+        dataset_result = build_training_dataset(settings, run_dir)
+
+        parent_run_id = _start_parent_run(
             settings,
-            run_dir,
-            pipeline_config,
-            model_results,
-            feature_manifest,
-            {**feast_result, **materialized},
-            dataset_result,
-            parent_run_id,
-            promote,
+            run_id,
+            required=mlflow_required,
         )
-    except Exception:
-        _end_parent_run(parent_run_id, status="FAILED")
+        base_tags = {
+            "pipeline_run_id": run_id,
+            "pipeline_config": str(pipeline_config.get("id")),
+            "feature_source": "feast",
+            "feature_service": str(pipeline_config.get("feature_service")),
+            "test_status": "not_evaluated",
+        }
+
+        model_results: dict[str, dict[str, Any]] = {}
+        try:
+            for model_id in selected:
+                model_results[model_id] = train_model(
+                    settings,
+                    model_id,
+                    _model_config(pipeline_config, model_id),
+                    dataset_result["dataset_path"],
+                    run_dir,
+                    parent_run_id,
+                    base_tags,
+                    mlflow_required,
+                )
+            _assert_expected_features(model_results, pipeline_config)
+            final = compare_and_finalize(
+                settings,
+                run_dir,
+                pipeline_config,
+                model_results,
+                feature_manifest,
+                {**feast_result, **materialized},
+                dataset_result,
+                parent_run_id,
+                promote,
+            )
+        except Exception:
+            _end_parent_run(parent_run_id, status="FAILED")
+            raise
+        else:
+            _end_parent_run(parent_run_id, status="FINISHED")
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="ml-temporal-training",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-ml-training",
+            "ERROR",
+            "ml-temporal-training gagal",
+            run_id=run_id,
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        record_lineage_event(
+            run_id=run_id,
+            job="ml.training",
+            inputs=["gold.ml_feature_cell_day", "gold.ml_feature_province_day"],
+            outputs=[],
+            status="failed",
+            details={"error": str(exc)},
+        )
         raise
-    else:
-        _end_parent_run(parent_run_id, status="FINISHED")
 
     summary = {
         "run_id": run_id,
@@ -550,6 +581,34 @@ def training_pipeline(
         "manifest": final["manifest_path"],
         "champion": final["champion_path"],
     }
+    duration = time.perf_counter() - started
+    record_job_metrics(
+        job="ml-temporal-training",
+        status="success",
+        duration_seconds=duration,
+        rows=int(summary["feature_rows"]),
+    )
+    record_lineage_event(
+        run_id=run_id,
+        job="ml.training",
+        inputs=["gold.ml_feature_cell_day", "gold.ml_feature_province_day"],
+        outputs=[str(settings.temporal_model_root / run_id)],
+        consumers=["ml.inference"],
+        details={
+            "models": summary["models"],
+            "recommended": summary["recommended"],
+            "promoted": summary["promoted"],
+            "manifest": summary["manifest"],
+        },
+    )
+    log_event(
+        "prefect-ml-training",
+        "INFO",
+        "ml-temporal-training selesai",
+        run_id=run_id,
+        duration_seconds=round(duration, 3),
+        row_count=int(summary["feature_rows"]),
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return summary
 

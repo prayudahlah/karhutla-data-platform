@@ -1,25 +1,68 @@
 groups:
   - name: karhutla
     rules:
+      # Alert A: job Prefect gagal (diekspor lewat textfile collector node_exporter).
+      - alert: KarhutlaPrefectJobFailed
+        expr: prefect_job_status == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: prefect
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Job Prefect gagal: {{ $labels.job }}"
+          description: "Job {{ $labels.job }} terakhir berstatus gagal; periksa run Prefect dan log terstruktur."
+
+      # Alert B: stream lag/freshness tinggi.
+      - alert: KarhutlaConsumerLagOrFreshnessHigh
+        expr: firms_consumer_lag > 1000 or max(firms_freshness_seconds) > 1800
+        for: 10m
+        labels:
+          severity: warning
+          service: consumer
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Lag consumer atau freshness stream tinggi"
+          description: "Lag > 1000 atau freshness > 30 menit selama 10 menit."
+
+      # Alert C: service/resource bermasalah.
+      - alert: KarhutlaNodeResourceHigh
+        expr: |
+          (
+            (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+          )
+          or
+          (
+            max(
+              (node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+               - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"})
+              /
+              node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            ) > 0.85
+          )
+        for: 15m
+        labels:
+          severity: critical
+          service: node
+          owner: infra
+          channel: telegram
+        annotations:
+          summary: "Resource node tinggi (RAM atau disk > 85%)"
+          description: "RAM terpakai atau disk terpakai melewati 85 persen selama 15 menit."
+
       - alert: KarhutlaProducerDown
         expr: up{job="firms-producer"} == 0
         for: 2m
         labels:
           severity: critical
           service: producer
+          owner: data-platform
+          channel: telegram
         annotations:
           summary: "Producer FIRMS tidak aktif"
           description: "Prometheus tidak bisa scrape producer selama 2 menit."
-
-      - alert: KarhutlaConsumerLagOrFreshnessHigh
-        expr: firms_consumer_lag > 5000 or max(firms_freshness_seconds) > 10800
-        for: 10m
-        labels:
-          severity: warning
-          service: consumer
-        annotations:
-          summary: "Lag consumer atau freshness stream tinggi"
-          description: "Lag > 5000 atau umur data terbaru > 3 jam selama 10 menit."
 
       - alert: KarhutlaApiErrorRateHigh
         expr: |
@@ -32,6 +75,8 @@ groups:
         labels:
           severity: warning
           service: api
+          owner: data-platform
+          channel: telegram
         annotations:
           summary: "Error rate API di atas 5 persen"
           description: "Rasio respons 5xx melewati 5 persen selama 5 menit."

@@ -24,6 +24,7 @@ from serving.db import GoldStore, GoldUnavailable
 from serving.metrics import install_metrics
 from serving.portal import routes as portal_routes
 from serving.portal.loader import PortalData
+from serving.request_log import install_request_logging
 from serving.routers import include_routers
 from serving.settings import Settings
 
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     include_routers(app)
     install_metrics(app)
     install_audit(app, resolved)
+    install_request_logging(app)
     if resolved.cors_origins:
         app.add_middleware(
             CORSMiddleware,

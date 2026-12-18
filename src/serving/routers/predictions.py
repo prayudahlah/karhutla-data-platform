@@ -18,13 +18,15 @@ PREDICTION_COLUMNS = """
     target_date,
     horizon_days,
     cell_id,
+    input_record_id,
     province,
     cell_lat,
     cell_lon,
     risk_score,
     risk_tier,
     model_version,
-    predicted_at
+    predicted_at,
+    status
 """
 
 

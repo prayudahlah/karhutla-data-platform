@@ -20,9 +20,11 @@ import pyarrow.compute as pc
 from batch.silver.dq import (
     QUARANTINE_SCHEMA,
     DQCheck,
+    DQGateError,
     DQReport,
     check_not_null,
     check_unique,
+    enforce_dq_gate,
     utc_now_iso,
 )
 from batch.silver.parquet import table_from_rows, upload_parquet, write_parquet
@@ -34,6 +36,7 @@ from batch.silver.paths import (
     silver_key,
 )
 from common.config import AIR_QUALITY_VARIABLES, WEATHER_VARIABLES, Settings
+from common.lineage import record_lineage_event
 from common.storage import BronzeStore, ObjectNotFoundError
 from ingest.openmeteo.locations import load_cities
 
@@ -752,6 +755,7 @@ def normalize_all(
     started_at = utc_now_iso()
     dataset_summaries: dict[str, Any] = {}
     dq_keys: list[str] = []
+    blocked_error: DQGateError | None = None
 
     for dataset in datasets:
         if dataset not in DATASETS:
@@ -763,12 +767,11 @@ def normalize_all(
             allowed_locations=allowed_locations,
             run_id=bronze_run_id,
         )
-        normalized_keys = write_normalized_dataset(
-            result,
-            output_root=output_root,
-            store=store,
-            silver_run_id=silver_run_id,
-            upload=upload,
+        planned_keys = sorted(
+            {
+                normalized_key(SOURCE, dataset, row["ts_utc"].date())
+                for row in result.rows
+            }
         )
         quarantine_keys = _write_quarantine(
             result,
@@ -780,7 +783,7 @@ def normalize_all(
         report = _build_dq_report(
             result,
             silver_run_id=silver_run_id,
-            normalized_keys=normalized_keys,
+            normalized_keys=planned_keys,
             quarantine_keys=quarantine_keys,
         )
         dq_key = dq_report_key(SOURCE, dataset, silver_run_id)
@@ -802,10 +805,24 @@ def normalize_all(
             "locations": result.locations,
             "timestamps": result.timestamps,
             "source_runs": result.source_runs,
-            "normalized_keys": normalized_keys,
+            "normalized_keys": [],
             "quarantine_keys": quarantine_keys,
             "dq_key": dq_key,
         }
+        try:
+            enforce_dq_gate(report)
+        except DQGateError as exc:
+            dataset_summaries[dataset]["gate"] = "blocked"
+            blocked_error = exc
+            break
+        normalized_keys = write_normalized_dataset(
+            result,
+            output_root=output_root,
+            store=store,
+            silver_run_id=silver_run_id,
+            upload=upload,
+        )
+        dataset_summaries[dataset]["normalized_keys"] = normalized_keys
 
     finished_at = utc_now_iso()
     manifest = {
@@ -814,7 +831,8 @@ def normalize_all(
         "run_id": silver_run_id,
         "status": (
             "success"
-            if all(item["status"] == "passed" for item in dataset_summaries.values())
+            if blocked_error is None
+            and all(item["status"] == "passed" for item in dataset_summaries.values())
             else "failed"
         ),
         "started_at": started_at,
@@ -827,6 +845,24 @@ def normalize_all(
     if upload:
         store.put_json(key, manifest, overwrite=True)
     _write_json_local(_local_path(output_root, key), manifest)
+    if blocked_error is not None:
+        record_lineage_event(
+            run_id=silver_run_id,
+            job="silver.open_meteo.normalize",
+            inputs=["bronze.open_meteo.weather", "bronze.open_meteo.air_quality"],
+            outputs=[],
+            status="failed",
+            details={"manifest": key, "dq_reports": dq_keys},
+        )
+        raise blocked_error
+    record_lineage_event(
+        run_id=silver_run_id,
+        job="silver.open_meteo.normalize",
+        inputs=["bronze.open_meteo.weather", "bronze.open_meteo.air_quality"],
+        outputs=["silver.open_meteo.weather", "silver.open_meteo.air_quality"],
+        consumers=["gold.province_daily", "gold.cell_daily", "ml.training"],
+        details={"manifest": key, "dq_reports": dq_keys},
+    )
     return manifest
 
 

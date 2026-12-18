@@ -75,18 +75,18 @@ def gold_root(tmp_path: Path) -> Path:
         create table risk_prediction_daily as
         select * from (values
             (date '2026-09-01', date '2026-09-01', 0,
-             '0044_0033', 'Aceh', 3.125, 103.375, 0.91, 'tinggi',
-             'model-1', timestamp '2026-09-01 00:00:00'),
+             '0044_0033', '0044_0033|2026-09-01', 'Aceh', 3.125, 103.375, 0.91, 'tinggi',
+             'model-1', timestamp '2026-09-01 00:00:00', 'success'),
             (date '2026-09-01', date '2026-09-01', 0,
-             '0044_0034', 'Aceh', 3.375, 103.625, 0.12, 'rendah',
-             'model-1', timestamp '2026-09-01 00:00:00'),
+             '0044_0034', '0044_0034|2026-09-01', 'Aceh', 3.375, 103.625, 0.12, 'rendah',
+             'model-1', timestamp '2026-09-01 00:00:00', 'success'),
             (date '2026-09-01', date '2026-09-03', 2,
-             '0044_0035', 'Aceh', 3.625, 103.875, 0.70, 'sedang',
-             'model-3d', timestamp '2026-09-01 00:00:00')
+             '0044_0035', '0044_0035|2026-09-01', 'Aceh', 3.625, 103.875, 0.70, 'sedang',
+             'model-3d', timestamp '2026-09-01 00:00:00', 'success')
         ) as t(
-            date, target_date, horizon_days, cell_id, province,
+            date, target_date, horizon_days, cell_id, input_record_id, province,
             cell_lat, cell_lon, risk_score, risk_tier,
-            model_version, predicted_at
+            model_version, predicted_at, status
         )
         """
     )

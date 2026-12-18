@@ -263,7 +263,9 @@ def test_parse_tile_marks_footprint_intersection() -> None:
     assert rows[0]["footprint_intersects_bbox"] is True
 
 
-def test_normalize_month_writes_scar_tiles_coverage_and_dq(monkeypatch) -> None:
+def test_normalize_month_blocks_publish_when_outside_month_fails(monkeypatch) -> None:
+    from batch.silver.dq import DQGateError
+
     store = FakeStore()
     bronze_key = "bronze/mcd64a1/dataset=burned_area/period=2026-09/tile=h28v09/a.hdf"
     store.objects[bronze_key] = {"body": b"hdf", "content_type": "", "metadata": {}}
@@ -273,26 +275,20 @@ def test_normalize_month_writes_scar_tiles_coverage_and_dq(monkeypatch) -> None:
         lambda payload, *, tile, month: _tile(month=month, tile=tile),
     )
 
-    summary = normalize_month(
-        store,
-        BurnedAreaSettings(bronze_prefix="bronze/mcd64a1"),
-        month="2026-09",
-        run_id="20261114T090000Z-abcdef12",
-    )
-
-    assert summary["scar_rows"] == 2
-    assert summary["quarantined_rows"] == 2
-    # Separuh piksel tile contoh berada di luar September, jadi DQ menandai
-    # anomali ini sebagai failed meskipun barisnya tetap ditulis.
-    assert summary["dq_status"] == "failed"
+    with pytest.raises(DQGateError):
+        normalize_month(
+            store,
+            BurnedAreaSettings(bronze_prefix="bronze/mcd64a1"),
+            month="2026-09",
+            run_id="20261114T090000Z-abcdef12",
+        )
 
     keys = sorted(store.objects)
-    assert any("/dataset=burn_scar/date=2026-09-09/" in key for key in keys)
-    assert any("/dataset=burn_scar/date=2026-09-08/" in key for key in keys)
-    assert any("/dataset=tiles/date=2026-09-01/" in key for key in keys)
-    assert any("/dataset=coverage/date=2026-09-01/" in key for key in keys)
+    # DQ report + karantina tetap ditulis, tetapi output Silver diblokir.
     assert any(key.startswith("silver/_dq/mcd64a1/") for key in keys)
     assert any(key.startswith("silver/_quarantine/mcd64a1/") for key in keys)
+    normalized = [key for key in keys if key.startswith("silver/_normalized/")]
+    assert not normalized
 
 
 def test_normalize_month_clean_tile_passes_dq(monkeypatch) -> None:
@@ -328,6 +324,7 @@ def test_normalize_month_clean_tile_passes_dq(monkeypatch) -> None:
 
 
 def test_normalize_month_scar_parquet_has_schema(monkeypatch) -> None:
+    monkeypatch.setenv("DQ_GATE_MODE", "warn")
     store = FakeStore()
     bronze_key = "bronze/mcd64a1/dataset=burned_area/period=2026-09/tile=h28v09/a.hdf"
     store.objects[bronze_key] = {"body": b"hdf", "content_type": "", "metadata": {}}
@@ -410,6 +407,7 @@ def test_main_wires_normalize_month(monkeypatch) -> None:
 
 
 def test_normalize_twice_overwrites_without_failing(monkeypatch) -> None:
+    monkeypatch.setenv("DQ_GATE_MODE", "warn")
     store = FakeStore()
     bronze_key = "bronze/mcd64a1/dataset=burned_area/period=2026-09/tile=h28v09/a.hdf"
     store.objects[bronze_key] = {"body": b"hdf", "content_type": "", "metadata": {}}

@@ -14,7 +14,7 @@ berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel predik
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
 
 Detail ada di `docs/architecture.md`.
 
@@ -185,13 +185,12 @@ lebih dari `PREDICTION_STALE_HOURS` (default 26 jam).
 ## Serving dan dashboard
 
 API read-only membaca **Postgres** yang disalin dari Iceberg. Tanpa
-`DATABASE_DSN`, API memakai Parquet Gold untuk lokal/tes. Dashboard HTML
-menyusul; Metabase opsional.
+`DATABASE_DSN`, API memakai Parquet Gold untuk lokal/tes. Dashboard React tersedia di `/dashboard`.
 
 ```bash
 task serving-dev    # http://127.0.0.1:8000/docs
 task serving-sync   # salin 3 mart dari Iceberg ke Postgres (butuh DATABASE_DSN)
-task up-core        # Prefect + Postgres + API + Metabase (opsional)
+task up-core        # Prefect + Postgres + API
 ```
 
 Endpoint read-only: health, provinsi, hotspot harian/ringkasan, FRP, scar
@@ -220,8 +219,7 @@ Endpoint operasional:
 - Loki: <http://127.0.0.1:3100> (debug lokal)
 - Alloy: <http://127.0.0.1:12345> (debug lokal)
 - MLflow: <http://127.0.0.1:15000>
-- Metabase: <http://127.0.0.1:13000/dashboard/2>
-- Runbook log: `docs/runbooks/logs.md`
+- - Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
 `AUTH_REQUIRED` default `true`; `compose/local.override.yml` mematikannya secara eksplisit untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan biarkan `AUTH_REQUIRED=true`.

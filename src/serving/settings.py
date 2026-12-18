@@ -56,8 +56,6 @@ class Settings:
         )
     )
     grafana_url: str = os.environ.get("GRAFANA_URL", "")
-    metabase_url: str = os.environ.get("METABASE_URL", "")
-    metabase_dashboard_url: str = os.environ.get("METABASE_DASHBOARD_URL", "")
     mlflow_url: str = os.environ.get("MLFLOW_URL", "")
     loki_url: str = os.environ.get("LOKI_URL", "")
     prefect_url: str = os.environ.get("PREFECT_URL", "")

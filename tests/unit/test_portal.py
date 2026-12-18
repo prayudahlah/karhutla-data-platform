@@ -210,16 +210,15 @@ def test_peta_klasik_page_renders(tmp_path):
     assert "/static/peta.js" in response.text
 
 
-def test_dashboard_button_points_to_metabase(tmp_path):
+def test_dashboard_button_points_to_react_dashboard(tmp_path):
     _write(tmp_path, _catalog())
-    settings = Settings(
-        gold_root=tmp_path, catalog_root=tmp_path, metabase_url="https://mb.contoh"
-    )
+    settings = Settings(gold_root=tmp_path, catalog_root=tmp_path)
     client = TestClient(create_app(settings))
 
     response = client.get("/?klasik=1", headers={"Remote-User": "viewer"})
 
-    assert 'href="https://mb.contoh"' in response.text
+    assert 'href="/dashboard"' in response.text
+    assert "Metabase" not in response.text
 
 
 def test_lineage_graph_renders_nodes_edges_and_links(tmp_path):

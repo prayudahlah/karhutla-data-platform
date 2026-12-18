@@ -1,0 +1,35 @@
+name: openmeteo_weather_raw
+owner: Kelompok 8 - Batch
+layer: bronze
+status: implemented
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  prefix: bronze/open_meteo
+  pattern: dataset=weather/ingest_date=YYYY-MM-DD/<nn>_<city>.json
+format: JSON envelope (schema_version, batch_id, run_id, city, request_parameters, response, record_count)
+grain: Satu objek JSON per kota per ingest_date untuk dataset weather.
+schema:
+  schema_version: {type: integer, const: 1}
+  batch_id: {type: string}
+  run_id: {type: string}
+  source: {type: string, const: open-meteo}
+  dataset: {type: string, const: weather}
+  city: {type: object}
+  request_parameters: {type: object}
+  record_count: {type: integer}
+  response: {type: object, description: respons Open-Meteo berisi hourly time-series}
+freshness:
+  expected: harian, setelah flow open-meteo-bronze-daily
+  measured_by: ingestion_timestamp
+retention: tanpa batas di Bronze; Silver dapat dibangun ulang
+classification: public
+quality_rules:
+  - objek valid JSON dan memiliki field wajib
+  - checksum readback cocok dengan sha256 saat upload
+  - dua ingest snapshot sama pada tanggal sama menimpa key deterministik yang sama
+consumers:
+  - batch.silver.openmeteo.normalize
+  - dbt open_meteo_weather
+  - gold.province_daily
+  - ml.training

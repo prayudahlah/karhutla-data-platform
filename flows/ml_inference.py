@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,9 @@ from prefect import flow, task
 
 from batch.gold import publish as gold_publish
 from common.config import load_dotenv
+from common.job_metrics import record_job_metrics
+from common.lineage import record_lineage_event
+from common.structured_log import log_event, set_run_id
 from ml.config import MLSettings
 from ml.feature_publish import publish_feature_tables
 from ml.predict import (
@@ -206,34 +210,72 @@ def inference_pipeline(
 ) -> dict[str, Any]:
     """Jalankan inferensi harian untuk semua horizon yang tersedia."""
     load_dotenv(".env")
+    started = time.perf_counter()
+    set_run_id(run_id)
     settings = MLSettings.from_env()
 
-    feature_summary: dict[str, Any] | None = None
-    if build_features:
-        feature_summary = publish_features(settings)
+    try:
+        feature_summary: dict[str, Any] | None = None
+        if build_features:
+            feature_summary = publish_features(settings)
 
-    resolved_date = resolve_prediction_date(settings, prediction_date)
-    selected_models = discover_model_dirs(settings, run_id=run_id, model_dirs=model_dirs)
-    output_root = _published_root(settings) / "risk_prediction_daily"
-
-    model_summaries = [
-        predict_horizon(
-            str(model_dir),
-            resolved_date,
-            str(output_root),
-            settings,
+        resolved_date = resolve_prediction_date(settings, prediction_date)
+        selected_models = discover_model_dirs(
+            settings, run_id=run_id, model_dirs=model_dirs
         )
-        for model_dir in selected_models
-    ]
+        output_root = _published_root(settings) / "risk_prediction_daily"
 
-    publish_summary: list[dict[str, Any]] | None = None
-    if publish:
-        publish_summary = publish_predictions(resolved_date, settings, run_id)
+        model_summaries = [
+            predict_horizon(
+                str(model_dir),
+                resolved_date,
+                str(output_root),
+                settings,
+            )
+            for model_dir in selected_models
+        ]
 
-    sync_summary: dict[str, Any] | None = None
-    if sync:
-        sync_summary = sync_serving(settings)
+        publish_summary: list[dict[str, Any]] | None = None
+        if publish:
+            publish_summary = publish_predictions(resolved_date, settings, run_id)
 
+        sync_summary: dict[str, Any] | None = None
+        if sync:
+            sync_summary = sync_serving(settings)
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="ml-inference-daily",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-ml-inference",
+            "ERROR",
+            "ml-inference-daily gagal",
+            run_id=run_id or "-",
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        record_lineage_event(
+            run_id=run_id or "-",
+            job="ml.inference",
+            inputs=["gold.cell_daily", "gold.ml_feature_cell_day"],
+            outputs=[],
+            status="failed",
+            details={"error": str(exc)},
+        )
+        raise
+
+    duration = time.perf_counter() - started
+    total_rows = sum(int(item.get("rows") or 0) for item in model_summaries)
+    model_versions = sorted(
+        {
+            str(item.get("model_version"))
+            for item in model_summaries
+            if item.get("model_version")
+        }
+    )
     summary: dict[str, Any] = {
         "prediction_date": resolved_date.isoformat(),
         "models": [
@@ -243,6 +285,8 @@ def inference_pipeline(
                 "horizon_days": item.get("horizon_days"),
                 "target_date": item.get("target_date"),
                 "rows": item.get("rows"),
+                "status_counts": item.get("status_counts"),
+                "errors": item.get("errors"),
             }
             for model_dir, item in zip(selected_models, model_summaries, strict=True)
         ],
@@ -250,6 +294,38 @@ def inference_pipeline(
         "published": bool(publish_summary),
         "sync": sync_summary,
     }
+    record_job_metrics(
+        job="ml-inference-daily",
+        status="success",
+        duration_seconds=duration,
+        rows=total_rows,
+        model_version=",".join(model_versions) or None,
+    )
+    record_lineage_event(
+        run_id=run_id or resolved_date.isoformat(),
+        job="ml.inference",
+        inputs=["gold.cell_daily", "gold.ml_feature_cell_day"],
+        outputs=["gold.risk_prediction_daily"],
+        consumers=["serving.postgres", "fastapi", "dashboard-react"],
+        details={
+            "prediction_date": resolved_date.isoformat(),
+            "rows": total_rows,
+            "model_versions": model_versions,
+            "status_counts": {
+                str(item.get("model_version")): item.get("status_counts")
+                for item in model_summaries
+            },
+        },
+    )
+    log_event(
+        "prefect-ml-inference",
+        "INFO",
+        "ml-inference-daily selesai",
+        run_id=run_id or resolved_date.isoformat(),
+        duration_seconds=round(duration, 3),
+        row_count=total_rows,
+        model_versions=model_versions,
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
     return summary
 

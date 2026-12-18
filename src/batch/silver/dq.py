@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter
 from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -27,8 +28,31 @@ QUARANTINE_SCHEMA = pa.schema(
 )
 
 
+class DQGateError(RuntimeError):
+    """DQ gagal pada mode block: publish Silver dihentikan."""
+
+    def __init__(self, report: DQReport) -> None:
+        failed = [check.name for check in report.checks if not check.passed]
+        super().__init__(
+            f"DQ gate memblokir publish {report.source}/{report.dataset}: "
+            f"status={report.status} failed_checks={', '.join(failed) or '-'}"
+        )
+        self.report = report
+
+
 def utc_now_iso() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def dq_gate_mode() -> str:
+    """Mode gerbang DQ: ``block`` (default) atau ``warn`` (degraded)."""
+    return os.environ.get("DQ_GATE_MODE", "block").strip().lower() or "block"
+
+
+def enforce_dq_gate(report: DQReport) -> None:
+    """Blokir publish saat DQ gagal kecuali mode warn (degraded state)."""
+    if report.status != "passed" and dq_gate_mode() != "warn":
+        raise DQGateError(report)
 
 
 @dataclass(frozen=True)

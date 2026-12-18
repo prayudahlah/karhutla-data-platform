@@ -27,11 +27,12 @@ from zoneinfo import ZoneInfo
 
 import pyarrow as pa
 
-from batch.silver.dq import DQReport, check_not_null, write_quarantine
+from batch.silver.dq import DQReport, check_not_null, enforce_dq_gate, write_quarantine
 from batch.silver.parquet import ObjectStore, table_from_rows
 from batch.silver.paths import dq_report_key, normalized_key, quarantine_key
 from batch.silver.sync import publish_table
 from common.config import Settings
+from common.lineage import record_lineage_event
 from common.run import new_run_id
 from common.storage import BronzeStore
 
@@ -304,18 +305,6 @@ def normalize(
             bucket = ingest_date_from_key(key) or fallback_date
             rejected_by_date[bucket].extend(rejected)
 
-    written = 0
-    for acq_date in sorted(rows_by_date):
-        publish_table(
-            store,
-            normalized_key(SOURCE, DATASET, acq_date),
-            table_from_rows(rows_by_date[acq_date], schema=FIRMS_SCHEMA),
-            local_root=local_root,
-            metadata={"run-id": run_id, "source": SOURCE, "dataset": DATASET},
-            overwrite=overwrite,
-        )
-        written += len(rows_by_date[acq_date])
-
     for ingest_date, rejected in sorted(rejected_by_date.items()):
         write_quarantine(
             store,
@@ -329,21 +318,22 @@ def normalize(
         )
 
     all_rows = [row for rows in rows_by_date.values() for row in rows]
+    accepted_total = len(all_rows)
     duplicates = _duplicate_events(all_rows)
-    duplicate_ratio = duplicates / written if written else 0.0
+    duplicate_ratio = duplicates / accepted_total if accepted_total else 0.0
     inside = sum(1 for row in all_rows if row["in_bbox"])
-    inside_ratio = inside / written if written else 0.0
+    inside_ratio = inside / accepted_total if accepted_total else 0.0
 
     report = DQReport(source=SOURCE, dataset=DATASET, run_id=run_id)
     report.input_rows = total_lines
-    report.accepted_rows = written
+    report.accepted_rows = accepted_total
     report.rejected_rows = total_rejected
     report.duplicate_rows = duplicates
     report.add_check(
         "rows_balanced",
-        passed=total_lines == written + total_rejected,
+        passed=total_lines == accepted_total + total_rejected,
         input_rows=total_lines,
-        accepted_rows=written,
+        accepted_rows=accepted_total,
         rejected_rows=total_rejected,
     )
     report.checks.append(
@@ -357,19 +347,57 @@ def normalize(
         "duplicate_ratio",
         passed=duplicate_ratio <= 0.10,
         duplicates=duplicates,
-        accepted_rows=written,
+        accepted_rows=accepted_total,
         ratio=round(duplicate_ratio, 4),
     )
     report.add_check(
         "in_bbox_ratio",
         passed=inside_ratio >= 0.95,
         inside=inside,
-        accepted_rows=written,
+        accepted_rows=accepted_total,
         ratio=round(inside_ratio, 4),
     )
     dq_key = dq_report_key(SOURCE, DATASET, run_id)
     report.write(store, dq_key, overwrite=overwrite)
+    try:
+        enforce_dq_gate(report)
+    except Exception:
+        record_lineage_event(
+            run_id=run_id,
+            job="silver.firms.normalize",
+            inputs=["bronze.firms.hotspot"],
+            outputs=[],
+            status="failed",
+            details={"dq_status": report.status, "dq_report": dq_key},
+        )
+        raise
 
+    written = 0
+    for acq_date in sorted(rows_by_date):
+        publish_table(
+            store,
+            normalized_key(SOURCE, DATASET, acq_date),
+            table_from_rows(rows_by_date[acq_date], schema=FIRMS_SCHEMA),
+            local_root=local_root,
+            metadata={"run-id": run_id, "source": SOURCE, "dataset": DATASET},
+            overwrite=overwrite,
+        )
+        written += len(rows_by_date[acq_date])
+
+    record_lineage_event(
+        run_id=run_id,
+        job="silver.firms.normalize",
+        inputs=["bronze.firms.hotspot"],
+        outputs=["silver.firms.hotspot"],
+        consumers=["gold.cell_daily", "gold.hotspot_cell_day", "ml.training"],
+        details={
+            "bronze_objects": len(keys),
+            "rows_written": written,
+            "rows_quarantined": total_rejected,
+            "duplicate_event_ids": duplicates,
+            "dq_report": dq_key,
+        },
+    )
     return {
         "bronze_objects": len(keys),
         "dates": len(rows_by_date),

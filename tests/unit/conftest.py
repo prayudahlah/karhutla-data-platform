@@ -3,6 +3,13 @@ from __future__ import annotations
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def isolate_runtime_side_effects(tmp_path, monkeypatch):
+    """Cegah test menulis lineage/metrics ke berkas repo."""
+    monkeypatch.setenv("LINEAGE_LOG_PATH", str(tmp_path / "lineage.jsonl"))
+    monkeypatch.setenv("JOB_METRICS_DIR", str(tmp_path / "metrics"))
+
+
 @pytest.fixture
 def hotspot_factory():
     """Buat tabel hotspot sintetis dengan kolom seperti Silver."""

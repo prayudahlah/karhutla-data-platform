@@ -18,6 +18,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
@@ -56,8 +57,11 @@ _configure_prefect_ephemeral_if_needed()
 
 from prefect import flow, get_run_logger, task, unmapped  # noqa: E402
 
+from common.job_metrics import record_job_metrics  # noqa: E402
+from common.lineage import record_lineage_event  # noqa: E402
 from common.run import new_run_id, utc_now_iso  # noqa: E402
 from common.storage import BronzeStore  # noqa: E402
+from common.structured_log import log_event, set_run_id  # noqa: E402
 from ingest.burned_area.cmr import CmrClient, Granule  # noqa: E402
 from ingest.burned_area.download import DownloadClient  # noqa: E402
 from ingest.burned_area.ingest import (  # noqa: E402
@@ -184,7 +188,58 @@ def monthly_ingestion(month: str | None = None) -> dict[str, Any]:
         if month is None:
             raise RuntimeError("CMR tidak mengembalikan granule MCD64A1 untuk bbox ini")
         get_run_logger().info("Bulan terbaru dari CMR: %s", month)
-    return burned_area_ingestion([month], new_run_id())
+    run_id = new_run_id()
+    started = time.perf_counter()
+    set_run_id(run_id)
+    try:
+        result = burned_area_ingestion([month], run_id)
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="mcd64a1-bronze-monthly",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-burned-area",
+            "ERROR",
+            "mcd64a1-bronze-monthly gagal",
+            run_id=run_id,
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        record_lineage_event(
+            run_id=run_id,
+            job="bronze.mcd64a1.ingest",
+            inputs=["nasa.cmr.mcd64a1"],
+            outputs=[],
+            status="failed",
+            details={"month": month, "error": str(exc)},
+        )
+        raise
+    duration = time.perf_counter() - started
+    record_job_metrics(
+        job="mcd64a1-bronze-monthly",
+        status="success",
+        duration_seconds=duration,
+        rows=len(result.get("entries") or []),
+    )
+    record_lineage_event(
+        run_id=result.get("run_id") or run_id,
+        job="bronze.mcd64a1.ingest",
+        inputs=["nasa.cmr.mcd64a1"],
+        outputs=["bronze.mcd64a1.burned_area"],
+        consumers=["silver.mcd64a1.normalize"],
+        details={"month": month, "manifest": result.get("manifest_key")},
+    )
+    log_event(
+        "prefect-burned-area",
+        "INFO",
+        "mcd64a1-bronze-monthly selesai",
+        run_id=result.get("run_id") or run_id,
+        duration_seconds=round(duration, 3),
+    )
+    return result
 
 
 def verify(run_id: str) -> dict[str, Any]:

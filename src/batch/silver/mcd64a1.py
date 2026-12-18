@@ -38,11 +38,18 @@ from typing import Any
 import numpy as np
 import pyarrow as pa
 
-from batch.silver.dq import DQReport, check_not_null, check_row_count, write_quarantine
+from batch.silver.dq import (
+    DQReport,
+    check_not_null,
+    check_row_count,
+    enforce_dq_gate,
+    write_quarantine,
+)
 from batch.silver.parquet import ObjectStore, table_from_rows
 from batch.silver.paths import dq_report_key, normalized_key, quarantine_key
 from batch.silver.sync import publish_table
 from common.config import BurnedAreaSettings, Settings
+from common.lineage import record_lineage_event
 from common.run import new_run_id
 from common.storage import BronzeStore
 
@@ -510,35 +517,7 @@ def normalize_month(
         tile_rows.append(result.tile_row)
         coverage_rows.append(result.coverage_row)
 
-    written = 0
-    for burn_day in sorted(scar_by_date):
-        rows = scar_by_date[burn_day]
-        publish_table(
-            store,
-            normalized_key(SOURCE, SCAR_DATASET, burn_day),
-            table_from_rows(rows, schema=SCAR_SCHEMA),
-            local_root=local_root,
-            metadata={"run-id": run_id, "source": SOURCE, "dataset": SCAR_DATASET},
-            overwrite=overwrite,
-        )
-        written += len(rows)
-
-    publish_table(
-        store,
-        normalized_key(SOURCE, TILES_DATASET, start),
-        table_from_rows(tile_rows, schema=TILE_SCHEMA),
-        local_root=local_root,
-        metadata={"run-id": run_id, "source": SOURCE, "dataset": TILES_DATASET},
-        overwrite=overwrite,
-    )
-    publish_table(
-        store,
-        normalized_key(SOURCE, COVERAGE_DATASET, start),
-        table_from_rows(coverage_rows, schema=COVERAGE_SCHEMA),
-        local_root=local_root,
-        metadata={"run-id": run_id, "source": SOURCE, "dataset": COVERAGE_DATASET},
-        overwrite=overwrite,
-    )
+    written = sum(len(rows) for rows in scar_by_date.values())
 
     if rejected:
         write_quarantine(
@@ -584,7 +563,65 @@ def normalize_month(
     )
     dq_key = dq_report_key(SOURCE, SCAR_DATASET, run_id)
     report.write(store, dq_key, overwrite=overwrite)
+    try:
+        enforce_dq_gate(report)
+    except Exception:
+        record_lineage_event(
+            run_id=run_id,
+            job="silver.mcd64a1.normalize",
+            inputs=["bronze.mcd64a1.burned_area"],
+            outputs=[],
+            status="failed",
+            details={"month": month, "dq_status": report.status, "dq_report": dq_key},
+        )
+        raise
 
+    for burn_day in sorted(scar_by_date):
+        rows = scar_by_date[burn_day]
+        publish_table(
+            store,
+            normalized_key(SOURCE, SCAR_DATASET, burn_day),
+            table_from_rows(rows, schema=SCAR_SCHEMA),
+            local_root=local_root,
+            metadata={"run-id": run_id, "source": SOURCE, "dataset": SCAR_DATASET},
+            overwrite=overwrite,
+        )
+
+    publish_table(
+        store,
+        normalized_key(SOURCE, TILES_DATASET, start),
+        table_from_rows(tile_rows, schema=TILE_SCHEMA),
+        local_root=local_root,
+        metadata={"run-id": run_id, "source": SOURCE, "dataset": TILES_DATASET},
+        overwrite=overwrite,
+    )
+    publish_table(
+        store,
+        normalized_key(SOURCE, COVERAGE_DATASET, start),
+        table_from_rows(coverage_rows, schema=COVERAGE_SCHEMA),
+        local_root=local_root,
+        metadata={"run-id": run_id, "source": SOURCE, "dataset": COVERAGE_DATASET},
+        overwrite=overwrite,
+    )
+
+    record_lineage_event(
+        run_id=run_id,
+        job="silver.mcd64a1.normalize",
+        inputs=["bronze.mcd64a1.burned_area"],
+        outputs=[
+            "silver.mcd64a1.burn_scar",
+            "silver.mcd64a1.tiles",
+            "silver.mcd64a1.coverage",
+        ],
+        consumers=["gold.burn_scar_monthly", "gold.cell_daily", "ml.training"],
+        details={
+            "month": month,
+            "tiles": len(tile_rows),
+            "scar_rows": written,
+            "quarantined_rows": outside_month_total,
+            "dq_report": dq_key,
+        },
+    )
     return {
         "month": month,
         "tiles": len(tile_rows),

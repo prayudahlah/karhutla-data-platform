@@ -223,15 +223,19 @@ def test_normalize_parquet_has_expected_columns() -> None:
     assert "in_bbox" in table.column_names
 
 
-def test_normalize_reports_duplicate_events_without_dropping() -> None:
+def test_normalize_blocks_publish_when_duplicate_ratio_fails() -> None:
+    from batch.silver.dq import DQGateError
+
     store = _store_with([_event(event_id="sama"), _event(event_id="sama")])
 
-    summary = normalize(store, _settings(), run_id="run-2")
+    with pytest.raises(DQGateError):
+        normalize(store, _settings(), run_id="run-2")
 
-    assert summary["rows_written"] == 2
-    assert summary["duplicate_event_ids"] == 1
-    # Rasio duplikat 50 persen, jadi DQ menandai anomali.
-    assert summary["dq_status"] == "failed"
+    # Laporan DQ tetap ditulis, tetapi objek Silver tidak dipublish.
+    assert "silver/_dq/firms/dataset=hotspot/run_id=run-2.json" in store.objects
+    assert not any(
+        key.startswith("silver/_normalized/firms/") for key in store.objects
+    )
 
 
 def test_normalize_quarantines_invalid_lines() -> None:
@@ -245,6 +249,10 @@ def test_normalize_quarantines_invalid_lines() -> None:
     assert quarantine == [
         "silver/_quarantine/firms/dataset=hotspot/date=2026-11-14/part-00000.parquet"
     ]
+    report = json.loads(store.objects[summary["dq_report_key"]]["body"])
+    assert report["counts"]["rejected_rows"] == 1
+    assert report["counts"]["accepted_rows"] == 1
+    assert report["status"] == "passed"
 
 
 def test_normalize_writes_dq_report() -> None:

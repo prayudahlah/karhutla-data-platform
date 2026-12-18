@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,9 @@ from prefect import flow, task
 from batch.gold import catalog as gold_catalog
 from batch.gold import publish as gold_publish
 from common.config import load_dotenv
+from common.job_metrics import record_job_metrics
+from common.lineage import record_lineage_event
+from common.structured_log import log_event, set_run_id
 from serving.sync_marts import sync_marts
 
 
@@ -125,12 +129,86 @@ def gold_daily(
 ) -> dict[str, Any]:
     """Publish Gold ke Iceberg lalu sinkronkan mart ke Postgres."""
     load_dotenv(".env")
+    started = time.perf_counter()
+    set_run_id(run_id)
     summary: dict[str, Any] = {"run_id": run_id}
-    summary["catalog"] = refresh_catalog(run_id)
-    if publish:
-        summary["published"] = publish_gold(run_id)
-    if sync:
-        summary["sync"] = sync_serving()
+    try:
+        summary["catalog"] = refresh_catalog(run_id)
+        resolved_run_id = str(
+            (summary["catalog"] or {}).get("run_id") or run_id or "-"
+        )
+        set_run_id(resolved_run_id)
+        summary["run_id"] = resolved_run_id
+        if publish:
+            summary["published"] = publish_gold(run_id)
+        if sync:
+            summary["sync"] = sync_serving()
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="gold-daily",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-gold-daily",
+            "ERROR",
+            "gold-daily gagal",
+            run_id=run_id or "-",
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        record_lineage_event(
+            run_id=run_id or "-",
+            job="gold.daily",
+            inputs=["silver.firms.hotspot", "silver.open_meteo.weather"],
+            outputs=[],
+            status="failed",
+            details={"error": str(exc)},
+        )
+        raise
+    duration = time.perf_counter() - started
+    resolved_run_id = str(summary.get("run_id") or run_id or "-")
+    published_rows = sum(
+        int(item.get("rows") or item.get("row_count") or 0)
+        for item in (summary.get("published") or [])
+        if isinstance(item, dict)
+    )
+    record_job_metrics(
+        job="gold-daily",
+        status="success",
+        duration_seconds=duration,
+        rows=published_rows,
+    )
+    record_lineage_event(
+        run_id=resolved_run_id,
+        job="gold.daily",
+        inputs=[
+            "silver.firms.hotspot",
+            "silver.open_meteo.weather",
+            "silver.open_meteo.air_quality",
+            "silver.mcd64a1.burn_scar",
+        ],
+        outputs=[
+            "gold.cell_daily",
+            "gold.province_daily",
+            "gold.burn_scar_monthly",
+        ],
+        consumers=["serving.postgres", "fastapi", "dashboard-react", "ml.training"],
+        details={
+            "published_rows": published_rows,
+            "published": bool(publish),
+            "synced": bool(sync),
+        },
+    )
+    log_event(
+        "prefect-gold-daily",
+        "INFO",
+        "gold-daily selesai",
+        run_id=resolved_run_id,
+        duration_seconds=round(duration, 3),
+        row_count=published_rows,
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
     return summary
 
@@ -143,12 +221,43 @@ def gold_maintenance(
 ) -> dict[str, Any]:
     """Expire snapshot lama, backup katalog/warehouse, lalu verifikasi."""
     load_dotenv(".env")
-    summary: dict[str, Any] = {
-        "expired": expire_snapshots(retention_days, min_snapshots),
-    }
-    if backup:
-        summary["backup"] = backup_iceberg()
-    summary["verified"] = verify_gold()
+    started = time.perf_counter()
+    summary: dict[str, Any] = {}
+    try:
+        summary = {
+            "expired": expire_snapshots(retention_days, min_snapshots),
+        }
+        if backup:
+            summary["backup"] = backup_iceberg()
+        summary["verified"] = verify_gold()
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="gold-maintenance",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-gold-maintenance",
+            "ERROR",
+            "gold-maintenance gagal",
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        raise
+    duration = time.perf_counter() - started
+    record_job_metrics(
+        job="gold-maintenance",
+        status="success",
+        duration_seconds=duration,
+        rows=len(summary.get("verified") or []),
+    )
+    log_event(
+        "prefect-gold-maintenance",
+        "INFO",
+        "gold-maintenance selesai",
+        duration_seconds=round(duration, 3),
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
     return summary
 

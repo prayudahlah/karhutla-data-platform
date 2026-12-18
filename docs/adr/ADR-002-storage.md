@@ -25,7 +25,7 @@ Keputusan: **Iceberg menjadi jalur resmi Gold.** Parquet hanya staging dbt.
 - **Postgres: serving cache.**
   - `sync_marts` membaca snapshot Iceberg aktif (`current.json`) lalu menyalin
     ke Postgres.
-  - FastAPI dan Metabase membaca Postgres.
+  - FastAPI membaca Postgres.
 - **ML: membaca Iceberg.**
   - `cell_daily` dibaca dari snapshot yang sama dengan `current.json`.
 - **Publish gate.**

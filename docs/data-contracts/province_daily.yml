@@ -72,5 +72,5 @@ quality_rules:
   - weather_complete konsisten dengan weather_hours >= 20
 consumers:
   - FastAPI read-only
-  - dashboard Metabase
+  - dashboard React
   - laporan harian

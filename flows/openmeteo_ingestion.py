@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -53,7 +54,10 @@ _configure_prefect_ephemeral_if_needed()
 
 from prefect import flow, get_run_logger, task  # noqa: E402
 
+from common.job_metrics import record_job_metrics  # noqa: E402
+from common.lineage import record_lineage_event  # noqa: E402
 from common.storage import BronzeStore  # noqa: E402
+from common.structured_log import log_event, set_run_id  # noqa: E402
 from ingest.openmeteo.client import OpenMeteoClient  # noqa: E402
 from ingest.openmeteo.ingest import ingest_cities, new_run_id, verify_run  # noqa: E402
 from ingest.openmeteo.locations import City, load_cities  # noqa: E402
@@ -128,7 +132,65 @@ def daily_ingestion(limit: int | None = None) -> dict[str, Any]:
     settings = Settings.from_env()
     cities = load_cities(settings.openmeteo.location_csv, limit=limit)
     payload = [city.as_dict() for city in cities]
-    return open_meteo_bronze_ingestion(payload, new_run_id())
+    run_id = new_run_id()
+    started = time.perf_counter()
+    set_run_id(run_id)
+    try:
+        result = open_meteo_bronze_ingestion(payload, run_id)
+    except Exception as exc:
+        duration = time.perf_counter() - started
+        record_job_metrics(
+            job="open-meteo-bronze-daily",
+            status="failed",
+            duration_seconds=duration,
+        )
+        log_event(
+            "prefect-openmeteo",
+            "ERROR",
+            "open-meteo-bronze-daily gagal",
+            run_id=run_id,
+            duration_seconds=round(duration, 3),
+            error=str(exc),
+        )
+        record_lineage_event(
+            run_id=run_id,
+            job="bronze.open_meteo.ingest",
+            inputs=["api.open-meteo"],
+            outputs=[],
+            status="failed",
+            details={"error": str(exc)},
+        )
+        raise
+    duration = time.perf_counter() - started
+    record_job_metrics(
+        job="open-meteo-bronze-daily",
+        status="success",
+        duration_seconds=duration,
+        rows=sum(
+            int(item.get("records", 0))
+            for item in (result.get("summary") or {}).values()
+            if isinstance(item, dict)
+        ),
+    )
+    record_lineage_event(
+        run_id=result["run_id"],
+        job="bronze.open_meteo.ingest",
+        inputs=["api.open-meteo.weather", "api.open-meteo.air_quality"],
+        outputs=[
+            "bronze.open_meteo.weather",
+            "bronze.open_meteo.air_quality",
+        ],
+        consumers=["silver.open_meteo.normalize"],
+        details={"manifest": result["manifest_key"], "summary": result["summary"]},
+    )
+    log_event(
+        "prefect-openmeteo",
+        "INFO",
+        "open-meteo-bronze-daily selesai",
+        run_id=result["run_id"],
+        duration_seconds=round(duration, 3),
+    )
+    return result
 
 
 def verify(run_id: str) -> dict[str, Any]:

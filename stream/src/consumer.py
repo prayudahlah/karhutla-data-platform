@@ -25,11 +25,12 @@ import os
 import signal
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import event_schema
 import heartbeat
+import jsonlog
 import metrics
 import notify
 import watermark
@@ -57,7 +58,36 @@ WATERMARK_FILE = DATA_DIR / "state" / "watermark.json"
 HEARTBEAT_FILE = DATA_DIR / "state/consumer_heartbeat.json"
 
 DLQ_ALERT_INTERVAL = float(os.environ.get("DLQ_ALERT_INTERVAL_SECONDS", "1800"))
+ALLOWED_LATENESS_HOURS = float(os.environ.get("ALLOWED_LATENESS_HOURS", "6"))
 _dlq_state = {"last_alert": 0.0, "pending": 0}
+
+
+def _parse_utc(value):
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
+
+
+def is_late_event(event):
+    """True bila event lebih tua dari watermark sumber melewati allowed lateness."""
+    source = str(event.get("source") or "")
+    acq = _parse_utc(event.get("acq_ts_utc"))
+    current = watermark.load(WATERMARK_FILE).get(source)
+    maximum = _parse_utc(current)
+    if acq is None or maximum is None:
+        return False
+    if maximum - acq > timedelta(hours=ALLOWED_LATENESS_HOURS):
+        metrics.LATE_DROPPED.labels(source=source or "unknown").inc()
+        log(
+            f"[WARN] event terlambat melewati {ALLOWED_LATENESS_HOURS:g} jam "
+            f"(source={source}, acq={event.get('acq_ts_utc')}, watermark={current})"
+        )
+        return True
+    return False
 
 
 def note_dlq(count=1):
@@ -110,7 +140,13 @@ def build_sink():
 
 
 def log(message):
-    print(f"[{datetime.now(UTC):%H:%M:%S}] {message}", flush=True)
+    text = str(message)
+    severity = "INFO"
+    if "[ERROR]" in text or "[FATAL]" in text:
+        severity = "ERROR"
+    elif "[WARN]" in text:
+        severity = "WARNING"
+    jsonlog.log_event("firms-consumer", severity, text)
 
 
 def ingest_parts(event):
@@ -223,6 +259,10 @@ def handle_message(msg, sink, buffer, dlq):
         )
         return False
 
+    if is_late_event(event):
+        # Event di luar allowed lateness tidak masuk window; offset tetap
+        # di-commit agar consumer tidak berulang pada event yang sama.
+        return "late"
     buffer.add(msg, event, raw)
     return True
 
@@ -320,12 +360,17 @@ def main():
                 log(f"[WARN] kafka error: {msg.error()}")
                 continue
 
-            if not handle_message(msg, sink, buffer, dlq):
+            outcome = handle_message(msg, sink, buffer, dlq)
+            if outcome is False:
                 in_dlq += 1
                 note_dlq()
                 # Pesan rusak tidak boleh menahan commit: catat offsetnya.
                 buffer.high[msg.partition()] = max(
-                    buffer.high.get(msg.partition(), msg.offset()), msg.offset()
+                    buffer.high.get(msg.partition(), msg.offset()), msg.offset
+                )
+            elif outcome == "late":
+                buffer.high[msg.partition()] = max(
+                    buffer.high.get(msg.partition(), msg.offset()), msg.offset
                 )
             else:
                 metrics.CONSUMED.inc()

@@ -80,10 +80,12 @@ def gold_root(tmp_path: Path) -> Path:
             select date '2026-09-01' as date,
                    date '2026-09-01' as target_date,
                    0 as horizon_days, '0044_0033' as cell_id,
+                   '0044_0033|2026-09-01' as input_record_id,
                    'Aceh' as province, 3.125 as cell_lat,
                    103.375 as cell_lon, 0.82 as risk_score,
                    'tinggi' as risk_tier, 'test-model' as model_version,
-                   timestamp '2026-09-01 01:00:00' as predicted_at
+                   timestamp '2026-09-01 01:00:00' as predicted_at,
+                   'success' as status
             """,
         )
         _write_parquet(

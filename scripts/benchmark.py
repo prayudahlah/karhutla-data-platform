@@ -99,7 +99,7 @@ def _chart(rows: list[dict[str, object]], destination: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark API serving dan Gold check")
     parser.add_argument("--base-url", default=os.environ.get("API_BASE_URL", "http://127.0.0.1:8010"))
-    parser.add_argument("--runs", type=int, default=20)
+    parser.add_argument("--runs", type=int, default=30)
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--chart", type=Path, default=DEFAULT_CHART)

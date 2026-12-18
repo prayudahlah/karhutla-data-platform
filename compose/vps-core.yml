@@ -1,5 +1,5 @@
 # VM core.
-# Prefect server, Postgres (mart Gold), FastAPI read-only, dan Metabase.
+# Prefect server, Postgres (mart Gold), dan FastAPI read-only.
 # Prometheus, Grafana, Loki, Caddy, dan Authelia belum ditambahkan.
 services:
   prefect-server:
@@ -104,8 +104,6 @@ services:
       GOLD_CATALOG_ROOT: /app/data/gold/_catalog
       AUTH_URL: ${AUTH_URL:-}
       GRAFANA_URL: ${GRAFANA_URL:-}
-      METABASE_URL: ${METABASE_URL:-}
-      METABASE_DASHBOARD_URL: ${METABASE_DASHBOARD_URL:-}
       MLFLOW_URL: ${MLFLOW_URL:-}
       LOKI_URL: ${LOKI_URL:-}
       PREFECT_URL: ${PREFECT_URL:-}
@@ -143,44 +141,11 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  metabase:
-    profiles: ["full", "demo"]
-    mem_limit: 1500m
-    image: metabase/metabase:latest
-    container_name: karhutla-metabase
-    restart: unless-stopped
-    environment:
-      MB_DB_TYPE: h2
-      MB_DB_FILE: /metabase-data/metabase.db
-      MB_SITE_URL: ${METABASE_SITE_URL:-http://localhost:3000}
-      TZ: ${TZ:-Asia/Jakarta}
-    ports:
-      - "127.0.0.1:3000:3000"
-    volumes:
-      - metabase-data:/metabase-data
-    networks:
-      - karhutla
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - "curl -fsS http://127.0.0.1:3000/api/health || exit 1"
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 90s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
 volumes:
   prefect-data:
     name: karhutla-prefect-data
   postgres-data:
     name: karhutla-postgres-data
-  metabase-data:
-    name: karhutla-metabase-data
 
 networks:
   karhutla:

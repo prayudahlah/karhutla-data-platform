@@ -2,12 +2,13 @@
 
 ## Alert A: job gagal
 
-**Alert:** `KarhutlaApiErrorRateHigh` atau job Prefect gagal.
+**Alert:** `KarhutlaPrefectJobFailed` (metrik `prefect_job_status{job=...} == 0`).
 
 1. Buka Prefect: `http://localhost:4200`.
 2. Cek run terakhir dan log task.
-3. Kalau penyebabnya data, cek `data/gold/_iceberg/current.json` dan `publish_state.json`.
-4. Jalankan ulang flow setelah penyebab diperbaiki.
+3. Cek log JSON terstruktur (`service`, `run_id`, `severity`) untuk job terkait.
+4. Kalau penyebabnya data, cek `data/gold/_iceberg/current.json` dan `publish_state.json`.
+5. Jalankan ulang flow setelah penyebab diperbaiki dan pastikan metrik kembali 1.
 
 ## Alert B: stream lag atau freshness tinggi
 
@@ -21,13 +22,14 @@
 
 ## Alert C: service atau resource bermasalah
 
-**Alert:** `KarhutlaProducerDown` atau `up == 0`.
+**Alert:** `KarhutlaNodeResourceHigh` (RAM/disk > 85% selama 15 menit) atau `KarhutlaProducerDown` (`up == 0`).
 
-1. `docker compose ps` untuk melihat container yang mati.
-2. Nyalakan ulang service yang bermasalah.
-3. Cek Prometheus target: `http://localhost:9090/targets`.
-4. Cek Grafana dashboard **Karhutla Overview**.
-5. Kalau alert masih aktif, cek Alertmanager `http://localhost:9093`.
+1. Cek pemakaian resource: `http://localhost:9090/query` dengan query `node_memory_MemAvailable_bytes` atau disk usage.
+2. `docker compose ps` untuk melihat container yang mati.
+3. Nyalakan ulang service yang bermasalah.
+4. Cek Prometheus target: `http://localhost:9090/targets`.
+5. Cek Grafana dashboard **Karhutla Overview**.
+6. Kalau alert masih aktif, cek Alertmanager `http://localhost:9093`.
 
 ## Telegram
 

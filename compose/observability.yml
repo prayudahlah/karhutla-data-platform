@@ -53,6 +53,26 @@ services:
     networks:
       - karhutla
 
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: karhutla-node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/var/lib/node_exporter/textfile_collector
+    volumes:
+      - /:/host:ro
+      - ../data/metrics:/var/lib/node_exporter/textfile_collector:ro
+    ports:
+      - "127.0.0.1:9100:9100"
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   loki:
     image: grafana/loki:3.7.11
     container_name: karhutla-loki
@@ -79,6 +99,7 @@ services:
     environment:
       # Hanya endpoint baca yang dibuka untuk Alloy.
       CONTAINERS: "1"
+      NETWORKS: "1"
       EVENTS: "1"
       INFO: "1"
       VERSION: "1"

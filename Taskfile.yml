@@ -177,12 +177,12 @@ tasks:
 
   # ----------------------------------------------------------- node lain
   up-core:
-    desc: Nyalakan node core lengkap (Prefect, Postgres, API, Metabase)
+    desc: Nyalakan node core lengkap (Prefect, Postgres, API)
     cmds:
       - '{{.CORE_COMPOSE}} --profile full up -d'
 
   up-ui:
-    desc: Nyalakan API dan portal saja, tanpa Postgres dan Metabase
+    desc: Nyalakan API dan portal saja, tanpa Postgres
     cmds:
       - '{{.CORE_COMPOSE}} up -d --build api'
 
@@ -214,7 +214,7 @@ tasks:
       - '{{.OBS_COMPOSE}} up -d prometheus alertmanager grafana loki alloy'
 
   up-demo:
-    desc: SSO plus Grafana, Metabase, dan Prefect kosong untuk demo
+    desc: SSO plus Grafana dan Prefect kosong untuk demo
     deps: [sso-config]
     cmds:
       - '{{.PORTAL_COMPOSE}} --profile demo up -d --build'

@@ -26,7 +26,6 @@ services:
       AUTH_REQUIRED: "false"
       AUTH_URL: ${AUTH_URL:-https://auth.127.0.0.1.nip.io:18443}
       GRAFANA_URL: ${GRAFANA_URL:-https://grafana.127.0.0.1.nip.io:18443}
-      METABASE_URL: ${METABASE_URL:-http://localhost:3000}
       PREFECT_URL: ${PREFECT_URL:-http://localhost:4200}
     depends_on:
       postgres:
@@ -75,10 +74,6 @@ services:
   grafana:
     environment:
       GF_SERVER_ROOT_URL: ${SCHEME:-https}://grafana.${BASE_DOMAIN:-127.0.0.1.nip.io}:18443/
-
-  metabase:
-    ports: !override
-      - "13000:3000"
 
   mlflow:
     ports: !override

@@ -1,7 +1,7 @@
 # Arsitektur
 
 Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Dashboard Metabase disiapkan sebagai service; panelnya dibuat manual.
+berjalan**. Dashboard analitik memakai dashboard React yang membaca API serving.
 Model same-day dan D-D+2 sudah dilatih dan dipakai `/predictions/daily`.
 
 ## Tiga VM
@@ -10,7 +10,7 @@ Model same-day dan D-D+2 sudah dilatih dan dipakai `/predictions/daily`.
 |---|---|---|
 | `stream` | Near-stream ingestion | Redpanda, producer FIRMS |
 | `batch` | Batch, lakehouse | Garage, consumer, Prefect worker, DuckDB + dbt |
-| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
+| `core` | Serving, portal, observability | Postgres, Prefect server, FastAPI, portal, Prometheus, Alertmanager, Grafana, Loki, Alloy, Caddy, Authelia |
 
 Penyimpanan objek memakai **Garage** (S3-compatible), bucket `lakehouse`, bukan
 MinIO. Format analitik **Parquet zstd**, transformasi **dbt + DuckDB**, dan Gold
@@ -44,7 +44,6 @@ flowchart LR
     PG["Postgres (mart Gold)"]
     PS["Prefect server"]
     API["FastAPI read-only"]
-    MB["Metabase"]
     OBS["Prometheus + Grafana + Loki + Alloy"]
   end
 
@@ -70,7 +69,7 @@ flowchart LR
 4. dbt membangun Gold Parquet dari Silver (`tag:gold`). Parquet = staging.
 5. `task gold-publish` menulis **Iceberg v2 canonical** + parity +
    `current.json` (snapshot aktif).
-6. `sync_marts` membaca snapshot Iceberg aktif → Postgres → FastAPI/Metabase.
+6. `sync_marts` membaca snapshot Iceberg aktif → Postgres → FastAPI → dashboard React.
 7. ML membaca `cell_daily` dari Iceberg; menulis `risk_prediction_daily`.
 
 ## Layer data
@@ -109,13 +108,13 @@ Perintah: `task gold-build` (bangun + katalog), `task gold-test` (uji),
 FastAPI read-only membaca Parquet Gold lewat DuckDB, jadi API bisa jalan tanpa
 Postgres. `serving.sync_marts` menyalin 4 mart ke Postgres
 (`gold_cell_daily`, `gold_province_daily`, `gold_burn_scar_monthly`, dan
-`gold_risk_prediction_daily`) untuk Metabase.
+`gold_risk_prediction_daily`) untuk dashboard React.
 
 | Perintah | Fungsi |
 |---|---|
 | `task serving-dev` | API lokal di `http://127.0.0.1:8000` |
 | `task serving-sync` | salin mart ke Postgres |
-| `task up-core` | Prefect + Postgres + API + Metabase |
+| `task up-core` | Prefect + Postgres + API |
 
 Penamaan langkah: `batch.gold.publish` berarti Parquet → Iceberg (dengan
 parity), sedangkan `serving.sync_marts` berarti Iceberg → Postgres. Keduanya
@@ -145,7 +144,6 @@ ada di `docs/serving.md`.
 - Table format Gold: Iceberg canonical; Parquet staging; Postgres cache
   (ADR-002), snapshot 30 hari, katalog SQLite.
 - Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
-  Metabase opsional.
-- Dashboard: HTML portal sudah ada; Metabase service opsional.
+- Dashboard: dashboard React sudah ada.
 - ML: training, Feast, MLflow, inference same-day, dan model D-D+2 (`cell-risk-3d`) sudah berjalan; panel memakai horizon 2.
 - Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.

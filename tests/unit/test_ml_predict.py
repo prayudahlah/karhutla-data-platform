@@ -149,6 +149,7 @@ def test_build_output_schema_and_tiers() -> None:
         "target_date",
         "horizon_days",
         "cell_id",
+        "input_record_id",
         "province",
         "cell_lat",
         "cell_lon",
@@ -156,12 +157,19 @@ def test_build_output_schema_and_tiers() -> None:
         "risk_tier",
         "model_version",
         "predicted_at",
+        "status",
     ]
     assert output["date"].iloc[0] == date(2026, 9, 30)
     assert output["target_date"].iloc[0] == date(2026, 10, 2)
     assert output["horizon_days"].iloc[0] == 2
     assert output["risk_tier"].tolist() == ["rendah", "sedang", "tinggi"]
     assert output["predicted_at"].dt.tz is None
+    assert output["status"].tolist() == ["success", "success", "success"]
+    assert output["input_record_id"].tolist() == [
+        "c1|2026-09-30",
+        "c2|2026-09-30",
+        "c3|2026-09-30",
+    ]
 
 
 def test_write_predictions_is_idempotent(tmp_path: Path) -> None:
@@ -343,6 +351,45 @@ def test_load_cell_daily_features_adds_date_features(tmp_path: Path) -> None:
     assert result.loc[0, "center_lat"] == 3.0
     assert result.loc[0, "center_lon"] == 103.0
     assert "label_risk" not in result.columns
+
+
+class _FailingModel(_FakeModel):
+    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
+        raise ValueError("fitur wajib hilang")
+
+
+def test_run_inference_marks_missing_feature_rows_as_error(tmp_path: Path) -> None:
+    day = date(2026, 9, 30)
+    _write_features(tmp_path, day)
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    joblib.dump(_FailingModel(), model_dir / "model.joblib")
+    (model_dir / "metrics.json").write_text(
+        json.dumps({"feature_columns": ["a", "province"]}),
+        encoding="utf-8",
+    )
+    (model_dir / "threshold.json").write_text(
+        json.dumps({"selected": 0.6}),
+        encoding="utf-8",
+    )
+    output_root = tmp_path / "predictions"
+
+    summary = run_inference(
+        model_dir=model_dir,
+        prediction_date=day,
+        output_root=output_root,
+        settings=_feature_settings(tmp_path),
+    )
+
+    assert summary["rows"] == 2
+    assert summary["status_counts"] == {"error": 2}
+    stored = pd.read_parquet(output_root / "date=2026-09-30" / "part-00000.parquet")
+    assert stored["status"].tolist() == ["error", "error"]
+    assert stored["risk_score"].isna().all()
+    assert stored["input_record_id"].tolist() == [
+        "c1|2026-09-30",
+        "c2|2026-09-30",
+    ]
 
 
 def test_write_predictions_keeps_other_horizon(tmp_path: Path) -> None:

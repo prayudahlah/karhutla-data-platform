@@ -38,6 +38,11 @@ CONSUMER_LAG = Gauge(
     "firms_consumer_lag",
     "Selisih offset akhir partisi dengan posisi consumer",
 )
+LATE_DROPPED = Counter(
+    "firms_late_dropped_total",
+    "Event terlambat di luar allowed lateness (tidak masuk window Silver)",
+    ["source"],
+)
 
 
 def start(default_port):

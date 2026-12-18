@@ -60,27 +60,40 @@ def _list_objects(client, bucket: str, prefix: str, limit: int | None = None):
                 return
 
 
-def backup(args: argparse.Namespace) -> int:
+def backup_objects(
+    destination: Path,
+    *,
+    bucket: str | None = None,
+    prefix: str = "",
+    max_objects: int | None = None,
+) -> dict:
+    """Salin objek bucket ke folder tujuan dan tulis manifest."""
     client = _client()
-    bucket = args.bucket or _bucket()
-    destination = args.out / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") / "garage"
+    resolved_bucket = bucket or _bucket()
     destination.mkdir(parents=True, exist_ok=True)
     objects = []
     total_bytes = 0
-    for obj in _list_objects(client, bucket, args.prefix, args.max_objects):
+    for obj in _list_objects(client, resolved_bucket, prefix, max_objects):
         key = obj["Key"]
         target = destination / key
         target.parent.mkdir(parents=True, exist_ok=True)
-        client.download_file(bucket, key, str(target))
+        client.download_file(resolved_bucket, key, str(target))
         size = int(obj.get("Size", 0))
         total_bytes += size
-        objects.append({"key": key, "bytes": size, "etag": obj.get("ETag")})
+        objects.append(
+            {
+                "key": key,
+                "bytes": size,
+                "etag": obj.get("ETag"),
+                "sha256": _sha256_file(target),
+            }
+        )
         print(f"downloaded {key} ({size} bytes)")
 
     manifest = {
         "created_at": datetime.now(UTC).isoformat(),
-        "bucket": bucket,
-        "prefix": args.prefix,
+        "bucket": resolved_bucket,
+        "prefix": prefix,
         "objects": len(objects),
         "bytes": total_bytes,
         "destination": str(destination),
@@ -89,6 +102,27 @@ def backup(args: argparse.Namespace) -> int:
     (destination / "manifest.json").write_text(
         json.dumps(manifest, indent=2),
         encoding="utf-8",
+    )
+    return manifest
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def backup(args: argparse.Namespace) -> int:
+    destination = args.out / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") / "garage"
+    manifest = backup_objects(
+        destination,
+        bucket=args.bucket,
+        prefix=args.prefix,
+        max_objects=args.max_objects,
     )
     print(json.dumps({k: v for k, v in manifest.items() if k != "items"}, indent=2))
     return 0

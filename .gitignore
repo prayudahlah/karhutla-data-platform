@@ -61,3 +61,7 @@ backups/
 # Node / React (frontend/peta)
 node_modules/
 
+
+# runtime lineage/metrics event log
+lineage/events.jsonl
+data/metrics/

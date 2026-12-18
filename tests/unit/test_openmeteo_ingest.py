@@ -128,7 +128,7 @@ def test_object_key_prefixes_sequence_number() -> None:
 
     assert key == (
         "bronze/open_meteo/dataset=weather/ingest_date=2026-11-14/"
-        f"run_id={RUN_ID}/01_banda_aceh_aceh.json"
+        "01_banda_aceh_aceh.json"
     )
 
 
@@ -165,6 +165,8 @@ def test_ingest_cities_writes_both_datasets_and_manifest() -> None:
     envelope = store.read_json(weather_key)
     assert envelope["source"] == "open-meteo"
     assert envelope["dataset"] == "weather"
+    assert envelope["batch_id"] == RUN_ID
+    assert manifest["batch_id"] == RUN_ID
     assert envelope["run_id"] == RUN_ID
     assert envelope["record_count"] == 1
     assert envelope["request_parameters"]

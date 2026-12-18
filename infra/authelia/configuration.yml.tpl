@@ -74,8 +74,6 @@ access_control:
       policy: 'one_factor'
     - domain: 'grafana.__BASE_DOMAIN__'
       policy: 'one_factor'
-    - domain: 'metabase.__BASE_DOMAIN__'
-      policy: 'one_factor'
 
     # Prefect hanya untuk admin, karena bisa menjalankan dan menghapus job.
     - domain: 'prefect.__BASE_DOMAIN__'

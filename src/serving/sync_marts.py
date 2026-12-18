@@ -37,8 +37,9 @@ OPTIONAL_TARGETS: frozenset[str] = frozenset({"gold_risk_prediction_daily"})
 EMPTY_TABLE_DDL: dict[str, str] = {
     "gold_risk_prediction_daily": (
         "date DATE, target_date DATE, horizon_days INTEGER, cell_id VARCHAR, "
-        "province VARCHAR, cell_lat DOUBLE, cell_lon DOUBLE, risk_score DOUBLE, "
-        "risk_tier VARCHAR, model_version VARCHAR, predicted_at TIMESTAMP"
+        "input_record_id VARCHAR, province VARCHAR, cell_lat DOUBLE, cell_lon DOUBLE, "
+        "risk_score DOUBLE, risk_tier VARCHAR, model_version VARCHAR, "
+        "predicted_at TIMESTAMP, status VARCHAR"
     )
 }
 
