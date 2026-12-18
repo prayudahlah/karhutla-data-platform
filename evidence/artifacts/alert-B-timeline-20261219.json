@@ -1,0 +1,37 @@
+{
+  "alert": "KarhutlaConsumerLagOrFreshnessHigh",
+  "requirement": "F-15 Alert B (lag/freshness/polling stream)",
+  "test_date_utc": "2026-12-18",
+  "definition_tested": "firms_consumer_lag > 1000 or (time() - firms_last_poll_timestamp_seconds) > 1800; for 10m",
+  "trigger": {
+    "method": "file metrik uji sementara data/metrics/alert_b_test.prom (LF) berisi firms_last_poll_timestamp_seconds{source=\"alert-test\"} 0; dihapus setelah clear",
+    "file_created_last_write": "2026-12-18T21:38:48Z (mtime file; ditulis sekitar 21:38:48 UTC)",
+    "removed_at": "2026-12-18T21:49:39.8427641Z"
+  },
+  "prometheus": {
+    "pending_active_at": "2026-12-18T21:39:13.839193531Z",
+    "rule_for": "10m",
+    "firing_observed_at": "2026-12-18T21:49:24.6081376Z",
+    "resolved_observed_at": "2026-12-18T21:50:04Z (alert absen; series uji dihapus)"
+  },
+  "alertmanager": {
+    "starts_at": "2026-12-18T21:49:13.839Z",
+    "updated_at": "2026-12-18T21:49:25.642Z",
+    "receiver": "telegram",
+    "state_observed": "active",
+    "resolved_observed_at": "2026-12-18T21:50:04Z (tidak ada alert)"
+  },
+  "telegram_delivery": {
+    "alertmanager_notifications_total_telegram": {
+      "before_firing": 6,
+      "after_firing": 7,
+      "after_resolved": 8
+    },
+    "alertmanager_notifications_failed_total_telegram": 0,
+    "firing_delivery_verified": true,
+    "resolved_delivery_verified": true,
+    "resolved_delivery_observed_at": "2026-12-18T21:56:48Z"
+  },
+  "recorded_at": "2026-12-18T21:57:30.363540+00:00",
+  "resolved_notification_note": "Notifikasi resolved Alertmanager dikirim setelah group_interval 5 menit (sekitar 21:54:25Z); metrics total Telegram naik 7->8, failed_total=0."
+}

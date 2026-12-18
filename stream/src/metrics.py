@@ -21,6 +21,11 @@ FRESHNESS = Gauge(
     "Umur data terbaru (sekarang - acq_ts_utc) per sumber satelit",
     ["source"],
 )
+LAST_POLL = Gauge(
+    "firms_last_poll_timestamp_seconds",
+    "Unix timestamp polling API FIRMS sukses terakhir per sumber",
+    ["source"],
+)
 
 CONSUMED = Counter(
     "firms_events_consumed_total",

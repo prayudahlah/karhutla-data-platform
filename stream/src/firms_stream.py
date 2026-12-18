@@ -35,11 +35,30 @@ import time
 from pathlib import Path
 
 import heartbeat
+import jsonlog
 import metrics
 import pandas as pd
 import requests
 import state
 from event_schema import SCHEMA_VERSION, event_id_from_key, make_key
+
+
+def _structured_print(*args, **kwargs):  # noqa: ARG001 - kompatibel dengan print()
+    """Cetak log producer sebagai JSON terstruktur (timestamp/severity/service/run_id)."""
+    message = " ".join(str(arg) for arg in args)
+    if not message:
+        return
+    upper = message.upper()
+    if "[ERROR]" in upper or "[FATAL]" in upper:
+        severity = "ERROR"
+    elif "[WARN]" in upper:
+        severity = "WARNING"
+    else:
+        severity = "INFO"
+    jsonlog.log_event("firms-producer", severity, message)
+
+
+print = _structured_print  # noqa: A001 - semua log module memakai helper terstruktur
 
 try:  # baca file .env otomatis (stream/.env) jika python-dotenv terpasang
     from dotenv import load_dotenv
@@ -348,6 +367,10 @@ def build_alert(new, source, args, total_new):
 def poll_once(map_key, args, seen, first_run, source):
     now = pd.Timestamp.now(tz="UTC")
     df = fetch(map_key, source, args.bbox, args.day_range)
+    # Polling dianggap sukses begitu API FIRMS merespons (termasuk 0 baris /
+    # tidak ada event baru). Alert B memakai umur polling ini, bukan umur data
+    # satelit yang memang bisa terlambat 1-4 jam.
+    metrics.LAST_POLL.labels(source=source).set(now.timestamp())
     total = len(df)
     if total == 0:
         print(f"[{now:%H:%M:%S}] 0 baris dari API")

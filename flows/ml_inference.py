@@ -296,6 +296,7 @@ def inference_pipeline(
             job="ml-inference-daily",
             status="failed",
             duration_seconds=duration,
+            error_rows=1,
         )
         log_event(
             "prefect-ml-inference",
@@ -317,6 +318,10 @@ def inference_pipeline(
 
     duration = time.perf_counter() - started
     total_rows = sum(int(item.get("rows") or 0) for item in model_summaries)
+    error_rows = sum(
+        int((item.get("status_counts") or {}).get("error", 0))
+        for item in model_summaries
+    )
     model_versions = sorted(
         {
             str(item.get("model_version"))
@@ -348,6 +353,7 @@ def inference_pipeline(
         status="success",
         duration_seconds=duration,
         rows=total_rows,
+        error_rows=error_rows,
         model_version=",".join(model_versions) or None,
     )
     record_lineage_event(

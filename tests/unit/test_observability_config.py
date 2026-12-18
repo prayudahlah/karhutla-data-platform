@@ -31,8 +31,11 @@ def test_three_required_alert_rules_exist() -> None:
     lag_expr = alerts["KarhutlaConsumerLagOrFreshnessHigh"]["expr"]
     assert "1000" in lag_expr
     assert "1800" in lag_expr
+    assert "firms_last_poll_timestamp_seconds" in lag_expr
+    assert "firms_freshness_seconds" not in lag_expr
+    assert "exported_job" in alerts["KarhutlaPrefectJobFailed"]["annotations"]["summary"]
     assert alerts["KarhutlaNodeResourceHigh"]["for"] == "15m"
-    assert "0.85" in alerts["KarhutlaNodeResourceHigh"]["expr"]
+    assert "0.93" in alerts["KarhutlaNodeResourceHigh"]["expr"]
 
 
 def test_observability_scrapes_node_exporter_and_alloy_proxy_has_networks() -> None:
@@ -40,10 +43,18 @@ def test_observability_scrapes_node_exporter_and_alloy_proxy_has_networks() -> N
         encoding="utf-8"
     )
     observability = (ROOT / "compose" / "observability.yml").read_text(encoding="utf-8")
+    alloy = (ROOT / "infra" / "alloy" / "config.alloy").read_text(encoding="utf-8")
+    metrics = (ROOT / "stream" / "src" / "metrics.py").read_text(encoding="utf-8")
+    producer = (ROOT / "stream" / "src" / "firms_stream.py").read_text(encoding="utf-8")
 
     assert "node-exporter:9100" in prometheus
     assert "node-exporter:" in observability
     assert 'NETWORKS: "1"' in observability
+    assert "../logs:/var/log/karhutla-host:ro" in observability
+    assert "prefect-worker-host" in alloy
+    assert "stage.drop" in alloy
+    assert "firms_last_poll_timestamp_seconds" in metrics
+    assert "metrics.LAST_POLL" in producer
 
 
 def test_metabase_removed_from_compose_and_caddy() -> None:

@@ -2,12 +2,22 @@
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 
 from fastapi import FastAPI, Request
 
 from common.structured_log import log_event
+
+_SECRET_RE = re.compile(
+    r"(?i)(password|passwd|token|api[_-]?key|secret)\s*[=:]\s*([^\s,;]+)"
+)
+
+
+def _redact_error(value: object) -> str:
+    """Jangan bocorkan password/token DSN di log error API."""
+    return _SECRET_RE.sub(r"\1=<redacted>", str(value))
 
 
 def install_request_logging(app: FastAPI) -> None:
@@ -28,7 +38,7 @@ def install_request_logging(app: FastAPI) -> None:
                 method=request.method,
                 path=request.url.path,
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
-                error=str(exc),
+                error=_redact_error(exc),
             )
             raise
         elapsed_ms = round((time.perf_counter() - started) * 1000, 2)

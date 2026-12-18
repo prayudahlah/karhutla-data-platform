@@ -11,12 +11,14 @@ groups:
           owner: data-platform
           channel: telegram
         annotations:
-          summary: "Job Prefect gagal: {{ $labels.job }}"
-          description: "Job {{ $labels.job }} terakhir berstatus gagal; periksa run Prefect dan log terstruktur."
+          summary: "Job Prefect gagal: {{ $labels.exported_job }}"
+          description: "Job {{ $labels.exported_job }} berstatus gagal (prefect_job_status == 0 selama 1 menit); periksa run Prefect dan log terstruktur dengan run_id terkait."
 
-      # Alert B: stream lag/freshness tinggi.
+      # Alert B: stream lag atau polling producer gagal.
+      # Umur data satelit (firms_freshness_seconds) tidak dipakai karena latensi
+      # NRT FIRMS memang bisa 1-4 jam; yang dipantau adalah polling API sukses.
       - alert: KarhutlaConsumerLagOrFreshnessHigh
-        expr: firms_consumer_lag > 1000 or max(firms_freshness_seconds) > 1800
+        expr: firms_consumer_lag > 1000 or (time() - firms_last_poll_timestamp_seconds) > 1800
         for: 10m
         labels:
           severity: warning
@@ -24,14 +26,14 @@ groups:
           owner: data-platform
           channel: telegram
         annotations:
-          summary: "Lag consumer atau freshness stream tinggi"
-          description: "Lag > 1000 atau freshness > 30 menit selama 10 menit."
+          summary: "Lag consumer atau polling FIRMS gagal"
+          description: "Lag consumer > 1000 atau polling API FIRMS gagal > 30 menit selama 10 menit."
 
       # Alert C: service/resource bermasalah.
       - alert: KarhutlaNodeResourceHigh
         expr: |
           (
-            (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+            (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.93
           )
           or
           (
@@ -40,7 +42,7 @@ groups:
                - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"})
               /
               node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
-            ) > 0.85
+            ) > 0.93
           )
         for: 15m
         labels:
@@ -49,8 +51,8 @@ groups:
           owner: infra
           channel: telegram
         annotations:
-          summary: "Resource node tinggi (RAM atau disk > 85%)"
-          description: "RAM terpakai atau disk terpakai melewati 85 persen selama 15 menit."
+          summary: "Resource node tinggi (RAM atau disk > 93%)"
+          description: "RAM terpakai atau disk terpakai melewati 93 persen selama 15 menit."
 
       - alert: KarhutlaProducerDown
         expr: up{job="firms-producer"} == 0

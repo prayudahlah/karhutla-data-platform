@@ -1,6 +1,6 @@
 # Audit Terkini — Karhutla Data Platform
 
-Terakhir diperbarui: **2026-12-18 13:15 WIB** (Audit #2 — eksekusi P0)
+Terakhir diperbarui: **2026-12-19 05:15 WIB** (Audit #3 ? Paket A: observability & alerting selesai)
 
 Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checklist (2).xlsx`, `docs/rencana-lanjutan.md`.
 
@@ -29,8 +29,8 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - F-11 Sebagian (registry MLflow kosong, run lokal belum sinkron)
 - F-12 Selesai dengan catatan (prediksi lokal terbaru 2026-11-29)
 - F-13 Sebagian (bug panel prediksi sudah diperbaiki; bukti walkthrough & rekonsiliasi 2 rentang perlu disimpan)
-- F-14 Sebagian (metrik job sudah terlihat; tracing error end-to-end & Alloy warning belum)
-- F-15 Sebagian (Alert A kini bisa trigger; bukti timeline A/B/C belum lengkap)
+- F-14 Selesai (metrik job/error/model version, structured log JSON, tracing error inference + API via `run_id`/`X-Run-ID`, Loki+Alloy host worker, dashboard Grafana)
+- F-15 Selesai (Alert A/B/C diuji end-to-end trigger -> Alertmanager -> Telegram -> clear/resolved; timeline + runbook diperbarui)
 - F-16 Sebagian (access matrix/risk register/riwayat Git belum)
 - F-17 Sebagian (backup & restore OK; uji restart + timeline belum)
 - F-18 Sebagian (artefak coverage belum disimpan)
@@ -57,6 +57,14 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 | Bersihkan artefak tes `garage_test_*` | ✅ | `gold/iceberg/` di-reset `--clean`; 0 objek `garage_test_*`; integration test sekarang menghapus prefix S3-nya di `finally` |
 | Sinkronisasi otomatis ke depan | ✅ | `flows/batch_daily.py` & `flows/ml_inference.py` memanggil sync Garage; skip publish Iceberg bila `publish_state.json` lokal == mirror; task `gold-sync-garage`, `gold-verify-garage`, `ml-sync-garage` |
 | Ringkasan bukti | ✅ | `evidence/artifacts/gold-garage-sync-20261218.json` |
+
+## Update 19 Des 2026 ? Paket A (F-14 & F-15) selesai
+
+| Item | Status | Bukti / verifikasi |
+|---|---|---|
+| F-14 metrics & structured log | ? | Metrik `prefect_job_*` + `prefect_job_error_rows` + `prefect_model_info` tampil; log JSON API/producer/consumer/flow/worker host; error inference `trace-f14-alert-a-20261219` + error API `trace-api-f14-20261219` terlacak; dashboard Grafana Overview diperbarui; `evidence/F-14-observability.md` + artefak `f14-*` |
+| F-15 tiga alert | ? | Alert A (flow gagal) firing 21:32:28Z, delivery Telegram total 4?5, resolved setelah recovery total 5?6; Alert B (polling metric test) firing 21:49:13Z, total 6?7, resolved total 7?8; Alert C (memory >93% via container uji) firing 22:05:58Z, total 8?9, clear setelah container dihentikan (verified 22:06:55Z), resolved Telegram total 9?10 (teramati 22:13:31Z); `failed_total=0`; `evidence/F-15-alerts.md` + timeline A/B/C |
+| Tes/validasi | ? | `pytest tests/unit -q` exit 0; `ruff` bersih; `docs-check` 9/9; `promtool check rules` 5 valid; Compose valid |
 
 ## Catatan operasional
 

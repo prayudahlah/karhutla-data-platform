@@ -32,6 +32,7 @@ def record_job_metrics(
     status: str,
     duration_seconds: float,
     rows: int = 0,
+    error_rows: int = 0,
     model_version: str | None = None,
     path: Path | None = None,
 ) -> Path:
@@ -50,6 +51,9 @@ def record_job_metrics(
         "# HELP prefect_job_rows Jumlah baris yang diproses job terakhir.",
         "# TYPE prefect_job_rows gauge",
         f'prefect_job_rows{{job="{label_job}"}} {int(rows)}',
+        "# HELP prefect_job_error_rows Jumlah baris error pada job terakhir.",
+        "# TYPE prefect_job_error_rows gauge",
+        f'prefect_job_error_rows{{job="{label_job}"}} {int(error_rows)}',
         "# HELP prefect_job_last_run_timestamp_seconds Unix timestamp job terakhir.",
         "# TYPE prefect_job_last_run_timestamp_seconds gauge",
         f'prefect_job_last_run_timestamp_seconds{{job="{label_job}"}} {time.time():.3f}',

@@ -44,10 +44,17 @@ if (-not $mutex.WaitOne(0)) {
 }
 
 try {
-    Add-Content -Path (Join-Path $logDir "prefect-worker.log") -Value ("API=" + $env:PREFECT_API_URL)
+    $logPath = Join-Path $logDir "prefect-worker.log"
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::AppendAllText($logPath, "API=" + $env:PREFECT_API_URL + [Environment]::NewLine, $utf8NoBom)
     # Prefect menulis log ke stderr; jangan perlakukan itu sebagai error fatal.
+    # cmd /c meredireksi output mentah secara live; PYTHONIOENCODING membuat
+    # stdout/stderr (termasuk flow subprocess) tetap UTF-8 JSON lines.
+    $env:PYTHONIOENCODING = "utf-8"
+    $env:PYTHONUNBUFFERED = "1"
     $ErrorActionPreference = "Continue"
-    & $python -m prefect worker start --pool default *>> (Join-Path $logDir "prefect-worker.log")
+    $line = '"{0}" -m prefect worker start --pool default >> "{1}" 2>&1' -f $python, $logPath
+    & cmd.exe /c $line
 } finally {
     $mutex.ReleaseMutex()
     $mutex.Dispose()

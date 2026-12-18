@@ -4,6 +4,7 @@ import json
 import logging
 
 from common.structured_log import JsonFormatter, get_run_id, log_event, set_run_id
+from serving.request_log import _redact_error
 
 
 def test_log_event_contains_required_fields(capsys) -> None:
@@ -41,3 +42,12 @@ def test_json_formatter_emits_service_severity_and_run_id(monkeypatch) -> None:
     assert payload["run_id"] == "run-abc"
     assert payload["message"] == "job selesai"
     assert get_run_id() == "run-abc"
+
+
+def test_request_log_redacts_secret_from_error() -> None:
+    text = _redact_error(
+        'Gagal membaca Postgres: password=rahasia123 host=postgres token:abc'
+    )
+    assert "rahasia123" not in text
+    assert "password=<redacted>" in text
+    assert "token=<redacted>" in text

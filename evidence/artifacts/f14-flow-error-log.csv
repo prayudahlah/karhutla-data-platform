@@ -1,0 +1,57 @@
+timestamp,level,flow_run_id,task_run_id,message
+2026-12-18 21:29:49.713945+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Worker 'ProcessWorker b660ce25-ccf2-4ab6-86c6-63c9ccea77cb' submitting flow run 'd412d29d-1010-4b80-b924-63cf6d40aed3'
+2026-12-18 21:30:00.373983+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Flow run 'alert-a-fail-20261219' submitted to infrastructure
+2026-12-18 21:30:19.616673+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Running 1 deployment pull step(s)
+2026-12-18 21:30:19.645778+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Executing deployment step: set_working_directory
+2026-12-18 21:30:21.496674+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Deployment step 'set_working_directory' completed successfully
+2026-12-18 21:30:23.024102+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,All deployment steps completed successfully
+2026-12-18 21:31:11.436028+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Beginning flow run 'alert-a-fail-20261219' for flow 'ml-inference-daily'
+2026-12-18 21:31:11.726672+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,"{""timestamp"": ""2026-12-18T21:31:11Z"", ""severity"": ""ERROR"", ""service"": ""prefect-ml-inference"", ""run_id"": ""trace-f14-alert-a-20261219"", ""message"": ""ml-inference-daily gagal"", ""duration_seconds"": 0.045, ""error"": ""Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist""}"
+2026-12-18 21:31:13.475368+00:00,40,d412d29d-1010-4b80-b924-63cf6d40aed3,,"Encountered exception during execution: InferencePipelineError('Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist')
+Traceback (most recent call last):
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 1372, in run_context
+    yield self
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 2173, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 1394, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py"", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File ""E:\karhutla-data-platform\flows\ml_inference.py"", line 267, in inference_pipeline
+    selected_models = discover_model_dirs(
+        settings, run_id=run_id, model_dirs=model_dirs
+    )
+  File ""E:\karhutla-data-platform\flows\ml_inference.py"", line 87, in discover_model_dirs
+    raise InferencePipelineError(
+        ""Artefak model tidak ditemukan: "" + "", "".join(missing)
+    )
+ml_inference.InferencePipelineError: Artefak model tidak ditemukan: data\gold\models\does-not-exist"
+2026-12-18 21:31:14.250323+00:00,20,d412d29d-1010-4b80-b924-63cf6d40aed3,,Finished in state Failed('Flow run encountered an exception: InferencePipelineError: Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist')
+2026-12-18 21:31:14.282121+00:00,40,d412d29d-1010-4b80-b924-63cf6d40aed3,,"Engine execution exited with unexpected exception
+Traceback (most recent call last):
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 2332, in run_flow
+    ret_val = run_flow_sync(**kwargs)
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 2175, in run_flow_sync
+    return engine.state if return_type == ""state"" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 817, in result
+    raise self._raised
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 1372, in run_context
+    yield self
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 2173, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py"", line 1394, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File ""E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py"", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File ""E:\karhutla-data-platform\flows\ml_inference.py"", line 267, in inference_pipeline
+    selected_models = discover_model_dirs(
+        settings, run_id=run_id, model_dirs=model_dirs
+    )
+  File ""E:\karhutla-data-platform\flows\ml_inference.py"", line 87, in discover_model_dirs
+    raise InferencePipelineError(
+        ""Artefak model tidak ditemukan: "" + "", "".join(missing)
+    )
+ml_inference.InferencePipelineError: Artefak model tidak ditemukan: data\gold\models\does-not-exist"
