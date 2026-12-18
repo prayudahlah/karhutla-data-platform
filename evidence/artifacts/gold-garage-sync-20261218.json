@@ -1,0 +1,91 @@
+{
+  "synced_at": "2026-12-18T08:35:09.112738+00:00",
+  "bucket": "lakehouse",
+  "prefixes": {
+    "all": {
+      "objects": 2604,
+      "bytes": 821994571
+    },
+    "bronze/": {
+      "objects": 872,
+      "bytes": 539504236
+    },
+    "silver/": {
+      "objects": 536,
+      "bytes": 135400498
+    },
+    "gold/iceberg/": {
+      "objects": 208,
+      "bytes": 12643304
+    },
+    "gold/published/": {
+      "objects": 582,
+      "bytes": 40940164
+    },
+    "gold/models/": {
+      "objects": 404,
+      "bytes": 93498985
+    },
+    "gold/splits/": {
+      "objects": 1,
+      "bytes": 3963
+    },
+    "gold/manifests/": {
+      "objects": 1,
+      "bytes": 3421
+    }
+  },
+  "iceberg_tables": {
+    "cell_daily": {
+      "rows": 317160,
+      "parity_ok": true,
+      "snapshot_id": 2260357320752735167
+    },
+    "province_daily": {
+      "rows": 3420,
+      "parity_ok": true,
+      "snapshot_id": 7879083801843615336
+    },
+    "burn_scar_monthly": {
+      "rows": 68,
+      "parity_ok": true,
+      "snapshot_id": 1179596408854997714
+    },
+    "risk_prediction_daily": {
+      "rows": 8430,
+      "parity_ok": true,
+      "snapshot_id": 4075952108237349704
+    }
+  },
+  "iceberg_verify": {
+    "ok": true,
+    "checks": [
+      {
+        "table": "gold.cell_daily",
+        "ok": true
+      },
+      {
+        "table": "gold.province_daily",
+        "ok": true
+      },
+      {
+        "table": "gold.burn_scar_monthly",
+        "ok": true
+      },
+      {
+        "table": "gold.risk_prediction_daily",
+        "ok": true
+      }
+    ],
+    "artifact": "evidence/artifacts/gold-garage-verify-20261218.json"
+  },
+  "garage_test_keys_remaining": 0,
+  "commands": [
+    "python -m batch.gold.garage_sync all --clean",
+    "python -m batch.gold.garage_sync parquet",
+    "python -m batch.gold.garage_sync ml",
+    "python -m batch.gold.garage_sync verify"
+  ],
+  "catalog_mirror": "data/gold/_iceberg_garage",
+  "warehouse": "s3://lakehouse/gold/iceberg"
+}

@@ -62,6 +62,7 @@ deployments:
       build_features: true
       publish: true
       sync: true
+      sync_garage: true
 
   # Gold dibangun manual dengan dbt; flow ini menjaga Iceberg + Postgres
   # tetap sinkron tiap hari setelah build.
@@ -76,6 +77,7 @@ deployments:
     parameters:
       publish: true
       sync: true
+      sync_garage: true
       run_id: null
 
   - name: gold-maintenance-weekly

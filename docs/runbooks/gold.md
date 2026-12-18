@@ -100,6 +100,38 @@ Pasang dengan `scripts/install_schedules.ps1` dan
 `scripts/install_worker_startup.ps1`. Task dibuat dengan opsi
 start-on-battery agar tetap jalan saat laptop memakai baterai.
 
+## Mirror Gold/ML ke Garage
+
+Gold canonical lokal tetap di `data/gold/_iceberg` (dipakai worker Windows),
+sedangkan Garage menyimpan mirror lengkap data Gold dan artefak ML:
+
+| Prefix Garage (`lakehouse`) | Isi |
+|---|---|
+| `gold/iceberg/` | Iceberg v2: `cell_daily`, `province_daily`, `burn_scar_monthly`, `risk_prediction_daily` (katalog mirror SQLite lokal `data/gold/_iceberg_garage`) |
+| `gold/published/` | Parquet Gold + fitur ML: `hotspot_cell_day`, `hotspot_cell_day_labeled`, `ml_feature_cell_day`, `ml_feature_province_day`, `cell_daily`, `province_daily`, `burn_scar_monthly`, `risk_prediction_daily` |
+| `gold/models/` | Artefak model, metrik, dan analisis ML (`data/gold/models`) |
+| `gold/splits/` | Manifest split temporal ML |
+| `gold/manifests/` | Manifest tabel fitur ML |
+
+Perintah:
+
+```bash
+task gold-sync-garage          # Iceberg + Parquet + models/splits/manifests
+task gold-verify-garage        # parity Iceberg Garage vs Parquet lokal
+python -m batch.gold.garage_sync all --clean   # reset warehouse mirror lalu publish ulang
+python -m batch.gold.garage_sync parquet
+python -m batch.gold.garage_sync ml
+```
+
+- `flows/batch_daily.py` (`gold-daily`) dan `flows/ml_inference.py`
+  (`ml-inference-daily`) ikut memperbarui mirror Garage secara otomatis.
+- Jika `publish_state.json` lokal dan mirror sama, publish Iceberg full dilewati
+  agar tidak menulis ulang seluruh tabel; sync Parquet tetap idempotent
+  (file dengan ETag/size sama dilewati).
+- `--clean` menghapus prefix `gold/iceberg/` dan katalog mirror lokal, lalu
+  publish ulang 4 tabel (dipakai untuk membuang artefak tes lama
+  `garage_test_*`).
+
 ## Kalau gagal
 
 | Gejala | Tindakan |
@@ -119,8 +151,10 @@ start-on-battery agar tetap jalan saat laptop memakai baterai.
 
 ## Batasan
 
-- Bukti F-07 memakai warehouse lokal; jalur Garage belum diuji.
+- Katalog canonical utama dan worker Windows masih memakai warehouse lokal
+  (`data/gold/_iceberg`) karena metadata SQLite menyimpan path drive Windows.
+  Garage saat ini adalah mirror lengkap Gold/ML yang diverifikasi parity-nya.
 - Serving membaca Postgres hasil `sync_marts`; baseline ML same-day masih
   membaca Parquet `hotspot_cell_day`, sedangkan model D-D+2 membaca
-  `cell_daily`. `current.json` adalah pointer Gold canonical, bukan pointer
-  konsumen.
+  `cell_daily` dari salinan kerja lokal (isinya sudah dimirror ke Garage).
+  `current.json` adalah pointer Gold canonical, bukan pointer konsumen.

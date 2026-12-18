@@ -20,7 +20,10 @@ def test_main_dispatches_publish(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert module.main(["publish", "--run-id", "run-1"]) == 0
     assert calls == [
-        ("publish", {"publish": True, "sync": True, "run_id": "run-1"})
+        (
+            "publish",
+            {"publish": True, "sync": True, "sync_garage": True, "run_id": "run-1"},
+        )
     ]
 
 
@@ -45,12 +48,18 @@ def test_gold_daily_wires_tasks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         module, "sync_serving", lambda: calls.append("sync") or {"gold_cell_daily": 1}
     )
+    monkeypatch.setattr(
+        module,
+        "sync_gold_garage",
+        lambda run_id=None: calls.append("garage") or {"iceberg": {}},
+    )
 
     summary = module.gold_daily.fn(run_id="run-1")
 
-    assert calls == ["catalog", "publish", "sync"]
+    assert calls == ["catalog", "publish", "sync", "garage"]
     assert summary["run_id"] == "run-1"
     assert summary["sync"] == {"gold_cell_daily": 1}
+    assert summary["garage"] == {"iceberg": {}}
 
 
 def test_gold_daily_can_skip_steps(monkeypatch: pytest.MonkeyPatch) -> None:

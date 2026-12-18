@@ -166,14 +166,20 @@ def test_inference_pipeline_wires_steps_in_order(
         "sync_serving",
         lambda settings: calls.append("sync") or {"gold_cell_daily": 1},
     )
+    monkeypatch.setattr(
+        module,
+        "sync_garage_mirror",
+        lambda day, settings: calls.append("garage") or {"iceberg": {}},
+    )
 
     summary = module.inference_pipeline.fn(prediction_date="2026-11-30")
 
-    assert calls == ["features", "predict", "predict", "publish", "sync"]
+    assert calls == ["features", "predict", "predict", "publish", "sync", "garage"]
     assert summary["prediction_date"] == "2026-11-30"
     assert [model["model_version"] for model in summary["models"]] == ["m0", "m2"]
     assert summary["published"] is True
     assert summary["sync"] == {"gold_cell_daily": 1}
+    assert summary["garage"] == {"iceberg": {}}
 
 
 def test_inference_pipeline_can_skip_steps(

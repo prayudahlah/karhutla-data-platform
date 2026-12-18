@@ -29,6 +29,7 @@ import duckdb
 from prefect import flow, task
 
 from batch.gold import catalog as gold_catalog
+from batch.gold import garage_sync
 from batch.gold import publish as gold_publish
 from common.config import load_dotenv
 from common.job_metrics import record_job_metrics
@@ -51,6 +52,19 @@ def _iceberg_root() -> Path:
 
 def _catalog_root() -> Path:
     return Path(os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog"))
+
+
+def _garage_catalog_root() -> Path:
+    return Path(
+        os.environ.get(
+            "GOLD_GARAGE_ICEBERG_ROOT",
+            str(_gold_root().parent / "_iceberg_garage"),
+        )
+    )
+
+
+def _garage_warehouse() -> str:
+    return os.environ.get("GOLD_GARAGE_ICEBERG_WAREHOUSE", garage_sync.DEFAULT_WAREHOUSE)
 
 
 @task(name="refresh-catalog", retries=1, retry_delay_seconds=10, log_prints=True)
@@ -93,6 +107,21 @@ def sync_serving() -> dict[str, int] | dict[str, str]:
     return sync_marts(_iceberg_root(), dsn, schema)
 
 
+@task(name="sync-gold-garage", retries=1, retry_delay_seconds=30, log_prints=True)
+def sync_gold_garage(run_id: str | None = None) -> dict[str, Any]:
+    """Mirror Gold Iceberg + Parquet (termasuk fitur ML) ke Garage."""
+    store = garage_sync.build_store()
+    return garage_sync.sync_gold(
+        store,
+        published_root=_gold_root(),
+        catalog_root=_garage_catalog_root(),
+        warehouse=_garage_warehouse(),
+        clean=False,
+        run_id=run_id,
+        source_state=_iceberg_root() / "publish_state.json",
+    )
+
+
 @task(name="expire-snapshots", retries=1, retry_delay_seconds=10, log_prints=True)
 def expire_snapshots(
     retention_days: int = 30,
@@ -125,9 +154,10 @@ def verify_gold() -> list[dict[str, Any]]:
 def gold_daily(
     publish: bool = True,
     sync: bool = True,
+    sync_garage: bool = True,
     run_id: str | None = None,
 ) -> dict[str, Any]:
-    """Publish Gold ke Iceberg lalu sinkronkan mart ke Postgres."""
+    """Publish Gold ke Iceberg lalu sinkronkan mart ke Postgres dan mirror Garage."""
     load_dotenv(".env")
     started = time.perf_counter()
     set_run_id(run_id)
@@ -143,6 +173,8 @@ def gold_daily(
             summary["published"] = publish_gold(run_id)
         if sync:
             summary["sync"] = sync_serving()
+        if sync_garage and (publish or sync):
+            summary["garage"] = sync_gold_garage(resolved_run_id)
     except Exception as exc:
         duration = time.perf_counter() - started
         record_job_metrics(
@@ -269,6 +301,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("action", choices=["publish", "maintenance"])
     parser.add_argument("--skip-publish", action="store_true")
     parser.add_argument("--skip-sync", action="store_true")
+    parser.add_argument("--skip-garage", action="store_true")
     parser.add_argument("--no-backup", action="store_true")
     parser.add_argument("--retention-days", type=int, default=30)
     parser.add_argument("--min-snapshots", type=int, default=2)
@@ -282,6 +315,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         gold_daily(
             publish=not args.skip_publish,
             sync=not args.skip_sync,
+            sync_garage=not args.skip_garage,
             run_id=args.run_id,
         )
     else:

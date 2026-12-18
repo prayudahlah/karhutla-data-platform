@@ -47,6 +47,17 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 6. F-09/F-11/F-17: lineage lengkap, sinkron MLflow registry, uji restart komponen.
 7. P2: sinkronkan laporan/demo/README/evidence/ADR dan `Checklist (2).xlsx`.
 
+## Update 18 Des 2026 — Mirror Gold/ML ke Garage (selesai)
+
+| Item | Status | Bukti / verifikasi |
+|---|---|---|
+| Iceberg Gold real di Garage | ✅ | `s3://lakehouse/gold/iceberg` — 208 objek, 12.643.304 byte; 4 tabel (317.160 / 3.420 / 68 / 8.430 baris); parity `ok` lewat `garage_sync verify` (122,8 dtk). Artefak: `evidence/artifacts/gold-garage-verify-20261218.json` |
+| Parquet Gold + fitur ML di Garage | ✅ | `gold/published/` — 582 file, 40.940.164 byte (termasuk `hotspot_cell_day`, `ml_feature_cell_day`, `ml_feature_province_day`) |
+| Artefak model/ML di Garage | ✅ | `gold/models/` 404 file (93.498.985 byte), `gold/splits/` 1 file, `gold/manifests/` 1 file |
+| Bersihkan artefak tes `garage_test_*` | ✅ | `gold/iceberg/` di-reset `--clean`; 0 objek `garage_test_*`; integration test sekarang menghapus prefix S3-nya di `finally` |
+| Sinkronisasi otomatis ke depan | ✅ | `flows/batch_daily.py` & `flows/ml_inference.py` memanggil sync Garage; skip publish Iceberg bila `publish_state.json` lokal == mirror; task `gold-sync-garage`, `gold-verify-garage`, `ml-sync-garage` |
+| Ringkasan bukti | ✅ | `evidence/artifacts/gold-garage-sync-20261218.json` |
+
 ## Catatan operasional
 
 - Data lokal terbaru yang tersedia: **2026-11-29** (silver FIRMS s.d. 2026-11-29, Open-Meteo s.d. 2026-11-30).

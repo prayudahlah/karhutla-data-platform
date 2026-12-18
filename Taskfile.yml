@@ -323,6 +323,11 @@ tasks:
     cmds:
       - 'python -m ml.train --feature-source feast {{.CLI_ARGS}}'
 
+  ml-sync-garage:
+    desc: Mirror artefak ML (models, splits, manifests) ke Garage
+    cmds:
+      - 'python -m batch.gold.garage_sync ml'
+
   ml-pipeline:
     desc: Jalankan flow Prefect training temporal (LR + LGBM) secara manual
     env:
@@ -378,6 +383,22 @@ tasks:
       - 'python -m batch.gold.publish --expire --retention-days 30 --min-snapshots 2'
       - 'python -m batch.gold.publish --backup data/gold/_iceberg_backup'
       - 'python -m batch.gold.publish --verify'
+
+  gold-sync-garage:
+    desc: Mirror Gold Iceberg + Parquet + artefak ML ke Garage (tambah -- --clean untuk reset warehouse mirror)
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.garage_sync all {{.CLI_ARGS}}'
+
+  gold-verify-garage:
+    desc: Verifikasi parity Iceberg Garage terhadap Parquet Gold lokal
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.garage_sync verify'
 
   gold-test:
     desc: Jalankan uji model Gold saja

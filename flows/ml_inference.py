@@ -31,6 +31,7 @@ from typing import Any
 import duckdb
 from prefect import flow, task
 
+from batch.gold import garage_sync
 from batch.gold import publish as gold_publish
 from common.config import load_dotenv
 from common.job_metrics import record_job_metrics
@@ -211,6 +212,36 @@ def sync_serving(settings: MLSettings) -> dict[str, int] | dict[str, str]:
     return sync_marts(_iceberg_root(settings), dsn, schema)
 
 
+@task(name="sync-gold-garage", retries=1, retry_delay_seconds=30, log_prints=True)
+def sync_garage_mirror(
+    prediction_date: date,
+    settings: MLSettings,
+) -> dict[str, Any]:
+    """Perbarui mirror Garage untuk prediksi baru + tabel Gold/ML lain."""
+    store = garage_sync.build_store()
+    published_root = _published_root(settings)
+    catalog_root = Path(
+        os.environ.get(
+            "GOLD_GARAGE_ICEBERG_ROOT",
+            str(published_root.parent / "_iceberg_garage"),
+        )
+    )
+    warehouse = os.environ.get(
+        "GOLD_GARAGE_ICEBERG_WAREHOUSE", garage_sync.DEFAULT_WAREHOUSE
+    )
+    return garage_sync.sync_gold(
+        store,
+        published_root=published_root,
+        catalog_root=catalog_root,
+        warehouse=warehouse,
+        mode="upsert",
+        tables=("risk_prediction_daily",),
+        partition_value=prediction_date,
+        run_id=prediction_date.isoformat(),
+        source_state=_iceberg_root(settings) / "publish_state.json",
+    )
+
+
 @flow(name="ml-inference-daily", log_prints=True)
 def inference_pipeline(
     prediction_date: str | None = None,
@@ -219,6 +250,7 @@ def inference_pipeline(
     build_features: bool = True,
     publish: bool = True,
     sync: bool = True,
+    sync_garage: bool = True,
 ) -> dict[str, Any]:
     """Jalankan inferensi harian untuk semua horizon yang tersedia."""
     load_dotenv(".env")
@@ -254,6 +286,10 @@ def inference_pipeline(
         sync_summary: dict[str, Any] | None = None
         if sync:
             sync_summary = sync_serving(settings)
+
+        garage_summary: dict[str, Any] | None = None
+        if publish and sync_garage:
+            garage_summary = sync_garage_mirror(resolved_date, settings)
     except Exception as exc:
         duration = time.perf_counter() - started
         record_job_metrics(
@@ -305,6 +341,7 @@ def inference_pipeline(
         "features": feature_summary,
         "published": bool(publish_summary),
         "sync": sync_summary,
+        "garage": garage_summary,
     }
     record_job_metrics(
         job="ml-inference-daily",
@@ -357,6 +394,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--skip-features", action="store_true")
     parser.add_argument("--skip-publish", action="store_true")
     parser.add_argument("--skip-sync", action="store_true")
+    parser.add_argument("--skip-garage", action="store_true")
     return parser
 
 
@@ -370,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
             build_features=not args.skip_features,
             publish=not args.skip_publish,
             sync=not args.skip_sync,
+            sync_garage=not args.skip_garage,
         )
     except (InferenceError, InferencePipelineError) as exc:
         print(str(exc))
