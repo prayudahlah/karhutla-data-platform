@@ -11,16 +11,24 @@ const TIERS = [
 
 export default function DetailTab({ daily, predictions, modelVersion, start, end }) {
   const rows = predictions?.rows || [];
-  const total = rows.length;
+  const tierCounts = predictions?.tierCounts || null;
+  const total = Number(predictions?.total ?? rows.length) || rows.length;
+  const showing = rows.length;
 
   const counts = { tinggi: 0, sedang: 0, rendah: 0 };
-  rows.forEach((row) => {
-    const key = String(row.risk_tier || "").toLowerCase();
-    if (counts[key] !== undefined) counts[key] += 1;
-  });
+  if (tierCounts) {
+    TIERS.forEach((tier) => {
+      counts[tier.key] = Number(tierCounts[tier.key] || 0);
+    });
+  } else {
+    rows.forEach((row) => {
+      const key = String(row.risk_tier || "").toLowerCase();
+      if (counts[key] !== undefined) counts[key] += 1;
+    });
+  }
 
-  const avgScore = total
-    ? rows.reduce((acc, row) => acc + (Number(row.risk_score) || 0), 0) / total
+  const avgScore = showing
+    ? rows.reduce((acc, row) => acc + (Number(row.risk_score) || 0), 0) / showing
     : 0;
 
   const byProvince = new Map();
@@ -110,8 +118,8 @@ export default function DetailTab({ daily, predictions, modelVersion, start, end
             </div>
             <div className="pred-kpi">
               <span className="kicker">Rata-rata skor</span>
-              <b>{total ? decimal.format(avgScore) : "—"}</b>
-              <span>{total ? "skor 0–1" : "—"}</span>
+              <b>{showing ? decimal.format(avgScore) : "–"}</b>
+              <span>{showing ? (total > showing ? "skor 0–1 · 1.000 teratas" : "skor 0–1") : "–"}</span>
             </div>
           </div>
 
@@ -147,6 +155,9 @@ export default function DetailTab({ daily, predictions, modelVersion, start, end
           )}
 
           <p className="panel-note">
+            {total > showing
+              ? `Menampilkan ${nf.format(showing)} dari ${nf.format(total)} sel teratas. `
+              : ""}
             {total
               ? "Klik Peta penuh untuk melihat sebaran spasial. Prediksi bersifat indikatif."
               : "Tabel risk_prediction_daily kosong di lingkungan ini; panel akan terisi setelah job inferensi dijalankan."}

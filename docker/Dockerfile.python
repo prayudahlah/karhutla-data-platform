@@ -8,6 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 ENV PIP_RETRIES=10 \
     PIP_TIMEOUT=120
 
+# LightGBM membutuhkan libgomp (OpenMP runtime) di image slim.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
 COPY docker/constraints.txt /tmp/constraints.txt

@@ -52,6 +52,20 @@ def test_discover_model_dirs_uses_explicit_run_id(tmp_path: Path) -> None:
     assert [path.name for path in found] == ["lgbm-temporal-29"]
 
 
+def test_discover_model_dirs_finds_sibling_cell_risk_root(tmp_path: Path) -> None:
+    temporal = tmp_path / "models" / "temporal" / "20261122T072446Z"
+    cell_risk = tmp_path / "models" / "cell-risk-3d" / "20261130T023327Z"
+    _make_model(temporal, "lgbm-temporal-29")
+    _make_model(cell_risk, "lgbm-cell-risk-3d")
+
+    found = discover_model_dirs(MLSettings(temporal_model_root=tmp_path / "models" / "temporal"))
+
+    assert found == [
+        temporal / "lgbm-temporal-29",
+        cell_risk / "lgbm-cell-risk-3d",
+    ]
+
+
 def test_discover_model_dirs_finds_lgbm_cell_risk_name(tmp_path: Path) -> None:
     run = tmp_path / "models" / "run-1"
     _make_model(run, "lgbm-cell-risk-3d")

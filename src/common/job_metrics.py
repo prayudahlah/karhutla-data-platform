@@ -65,6 +65,7 @@ def record_job_metrics(
         )
     target = directory / f"prefect_job_{_safe_name(job)}.prom"
     temporary = target.with_suffix(".tmp")
-    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # newline="\n" wajib: node_exporter textfile collector menolak CRLF dari host Windows.
+    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     temporary.replace(target)
     return target

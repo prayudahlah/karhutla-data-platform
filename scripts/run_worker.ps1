@@ -1,13 +1,33 @@
 # Worker Prefect untuk Windows (host), dijalankan Task Scheduler berkala.
 # Container worker dipakai di VPS/Linux; di Windows, katalog Iceberg lokal
-# menyimpan path drive (D:\...) sehingga harus dibaca dari host, bukan container.
+# menyimpan path drive (E:\...) sehingga flow harus dibaca dari host, bukan
+# container. Mutex menjaga hanya satu worker host yang hidup.
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$env:PREFECT_API_URL = "http://127.0.0.1:14200/api"
-$env:DATABASE_DSN = "dbname=karhutla user=karhutla password=karhutla host=127.0.0.1 port=15432"
+# Muat .env agar DSN/PostgreSQL dan konfigurasi lokal sinkron.
+$dotenv = Join-Path $root ".env"
+if (Test-Path $dotenv) {
+    Get-Content $dotenv | ForEach-Object {
+        if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+            $name = $matches[1]
+            $value = $matches[2].Trim().Trim('"')
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+                [Environment]::SetEnvironmentVariable($name, $value, "Process")
+            }
+        }
+    }
+}
+
+$env:PREFECT_API_URL = "http://127.0.0.1:4200/api"
+$pgPassword = $env:POSTGRES_PASSWORD
+if (-not $pgPassword) { $pgPassword = "karhutla" }
+$env:DATABASE_DSN = "dbname=karhutla user=karhutla password=$pgPassword host=127.0.0.1 port=15432"
+$env:GOLD_PUBLISH_ROOT = "data/gold/published"
+$env:ICEBERG_ROOT = "data/gold/_iceberg"
+$env:GOLD_CATALOG_ROOT = "data/gold/_catalog"
 
 $python = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {

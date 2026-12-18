@@ -15,6 +15,8 @@ services:
       PREFECT_SERVER_API_HOST: 0.0.0.0
       PREFECT_UI_API_URL: http://127.0.0.1:4200/api
       PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      # SQLite dipakai bersama server + services; tunggu lock lebih lama daripada default 10 dtk.
+      PREFECT_SERVER_DATABASE_TIMEOUT: "60"
       TZ: ${TZ:-Asia/Jakarta}
     ports:
       - "127.0.0.1:${PREFECT_HOST_PORT:-4200}:4200"
@@ -50,6 +52,7 @@ services:
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      PREFECT_SERVER_DATABASE_TIMEOUT: "60"
       TZ: ${TZ:-Asia/Jakarta}
     command: ["prefect", "server", "services", "start"]
     volumes:

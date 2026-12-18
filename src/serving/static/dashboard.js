@@ -1801,7 +1801,7 @@
       if (state.province) cellParams.set("province", state.province);
       const cellsUrl = "/cells/hotspots?" + cellParams.toString();
       const predictionParams = new URLSearchParams({
-        limit: "5000",
+        limit: "1000",
         horizon_days: "2",
       });
       if (state.end) predictionParams.set("date", state.end);

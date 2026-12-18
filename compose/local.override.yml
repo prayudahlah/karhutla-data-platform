@@ -45,9 +45,16 @@ services:
       - "127.0.0.1:18080:8080"
 
   prefect-worker:
+    # Di Windows lokal, worker dijalankan host lewat Task Scheduler
+    # (scripts/run_worker.ps1) karena katalog Iceberg SQLite menyimpan path drive
+    # Windows. Container worker hanya untuk VPS/Linux; aktifkan manual dengan
+    # `--profile container-worker` bila katalog sudah kompatibel container.
+    profiles: ["container-worker"]
     environment:
       # Di VM asli ini "core"; di Compose lokal nama servicenya prefect-server.
       PREFECT_API_URL: http://prefect-server:4200/api
+      # Worker lokal perlu DSN agar flow gold/inference tidak melewati sync Postgres.
+      DATABASE_DSN: "dbname=karhutla user=karhutla password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432"
     depends_on:
       prefect-server:
         condition: service_healthy

@@ -171,9 +171,11 @@ tasks:
       - 'docker exec -e PREFECT_API_URL=http://127.0.0.1:4200/api karhutla-prefect-server prefect work-pool create default --type process || true'
 
   deploy:
-    desc: Daftarkan deployment dari prefect.yaml ke server lokal
+    desc: Daftarkan deployment dari prefect.yaml ke server lokal (host worker)
+    env:
+      PREFECT_API_URL: http://127.0.0.1:4200/api
     cmds:
-      - 'docker compose -f compose/base.yml -f compose/vps-core.yml -f compose/vps-batch.yml run --rm -e PREFECT_API_URL=http://core:4200/api prefect-worker python -m prefect deploy --all'
+      - 'python -m prefect deploy --all'
 
   # ----------------------------------------------------------- node lain
   up-core:

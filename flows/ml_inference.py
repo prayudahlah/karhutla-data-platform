@@ -89,13 +89,19 @@ def discover_model_dirs(
         return resolved
 
     root = settings.temporal_model_root
+    # Model D-D+2 (cell-risk-3d) dilatih dan disimpan di direktori sibling
+    # `models/cell-risk-3d/<run_id>/...`, bukan di dalam models/temporal.
+    search_roots = [root]
+    sibling = root.parent / "cell-risk-3d"
+    if sibling.is_dir():
+        search_roots.append(sibling)
+
     if run_id:
-        candidates = [root / run_id]
         found = [
-            candidate / name
-            for candidate in candidates
+            search_root / run_id / name
+            for search_root in search_roots
             for name in model_names
-            if (candidate / name / "model.joblib").is_file()
+            if (search_root / run_id / name / "model.joblib").is_file()
         ]
         if not found:
             raise InferencePipelineError(
@@ -104,12 +110,18 @@ def discover_model_dirs(
             )
         return found
 
-    if not root.is_dir():
+    existing_roots = [item for item in search_roots if item.is_dir()]
+    if not existing_roots:
         raise InferencePipelineError(
             f"Direktori model tidak ditemukan: {root}. Jalankan `task ml-train`."
         )
     runs = sorted(
-        (child for child in root.iterdir() if child.is_dir()),
+        (
+            child
+            for search_root in existing_roots
+            for child in search_root.iterdir()
+            if child.is_dir()
+        ),
         key=lambda path: (path.stat().st_mtime, path.name),
         reverse=True,
     )

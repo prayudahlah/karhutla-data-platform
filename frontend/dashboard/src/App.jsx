@@ -116,7 +116,7 @@ export default function App() {
     const predQuery = new URLSearchParams({
       date: applied.end,
       horizon_days: "2",
-      limit: "5000",
+      limit: "1000",
     });
     if (applied.province) predQuery.set("province", applied.province);
 
@@ -135,7 +135,8 @@ export default function App() {
         setCells(cellData.rows || []);
         setPredictions({
           rows: predData.rows || [],
-          total: predData.total || 0,
+          total: predData.total ?? predData.count ?? (predData.rows || []).length,
+          tierCounts: predData.tier_counts || null,
           modelVersion: predData.model_version || "",
         });
       })
@@ -145,7 +146,7 @@ export default function App() {
         setDaily([]);
         setMonthly([]);
         setCells([]);
-        setPredictions({ rows: [], total: 0 });
+        setPredictions({ rows: [], total: 0, tierCounts: null, modelVersion: "" });
         setError(err.message);
       })
       .finally(() => {

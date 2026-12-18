@@ -1,0 +1,54 @@
+# Audit Terkini — Karhutla Data Platform
+
+Terakhir diperbarui: **2026-12-18 13:15 WIB** (Audit #2 — eksekusi P0)
+
+Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checklist (2).xlsx`, `docs/rencana-lanjutan.md`.
+
+## Status P0 (selesai 18 Des 2026)
+
+| Kode | Item | Status | Bukti / verifikasi |
+|---|---|---|---|
+| P0-1 | Prefect scheduled flow berjalan lagi | ✅ Selesai | Worker host Windows via Task Scheduler (`scripts/run_worker.ps1`, API `:4200`); container worker dinonaktifkan di lokal (`profiles: [container-worker]`) karena katalog Iceberg SQLite menyimpan path drive Windows. 6 deployment `READY` dengan working directory `E:\karhutla-data-platform`; `gold-daily` dan `ml-inference-daily` Completed via deployment (lihat `evidence/artifacts/p0-verification-20261218.json`). `PREFECT_SERVER_DATABASE_TIMEOUT=60` ditambahkan. |
+| P0-2 | Metrik job Prefect terbaca Prometheus | ✅ Selesai | Root cause: file `.prom` ditulis CRLF dari Windows sehingga textfile collector node-exporter error. `record_job_metrics` sekarang menulis LF; `prefect_job_status`, `prefect_job_duration_seconds`, `prefect_job_rows`, `prefect_model_info` tampil di Prometheus (`exported_job` = nama job). |
+| P0-3 | Snapshot serving segar & prediksi terbaru | ✅ Selesai | Gold dipublish ulang + inferensi 2026-11-29 (190 same-day + 3.524 D-D+2) + sync Postgres. `/health`: `latest_date=2026-11-29`, `iceberg.stale=false`, `predictions.rows=8430`, `predictions.latest_date=2026-11-29`, `predictions.stale=false`. |
+| P0-4 | Panel prediksi dashboard diperbaiki | ✅ Selesai | `limit=5000` → `1000` di React & legacy; KPI memakai `total`/`tier_counts`; catatan “Menampilkan 1.000 dari … sel teratas”; asset dibangun ulang (`?v=20261218a`). |
+| P0-5 | Perubahan di-commit & di-push | ✅ Selesai | Commit baseline P0/P1 + commit P0 18 Des; push ke `origin/dev`. |
+| P0-6 | Jadwal Windows terpasang & diuji | ✅ Selesai | Task `Karhutla Backup`, `Karhutla Prefect Worker`, `Karhutla Gold Daily`, `Karhutla Gold Maintenance` terpasang; autostart worker ditulis; task Backup dijalankan manual sukses (`backups/20261218T055940Z`, 1.463 objek Garage, 674.993.303 byte, MLflow 1 file). |
+
+## Status requirement (ringkas, per 18 Des 2026)
+
+- F-01 Sebagian (healthcheck/resource limit/redeploy bersih belum)
+- F-02 Sebagian (scheduler sudah jalan; bukti retry gagal & idempotensi raw perlu dilengkapi)
+- F-03 Sebagian (Silver incremental & policy merge belum)
+- F-04/F-05 Sebagian (bukti restart pending, lag/throughput, late data, replay DLQ belum)
+- F-06 Sebagian (scar Okt–Nov belum tersedia)
+- F-07 Selesai dengan catatan
+- F-08 Selesai dengan catatan
+- F-09 Sebagian (lineage per-run lengkap belum)
+- F-10 Selesai dengan catatan
+- F-11 Sebagian (registry MLflow kosong, run lokal belum sinkron)
+- F-12 Selesai dengan catatan (prediksi lokal terbaru 2026-11-29)
+- F-13 Sebagian (bug panel prediksi sudah diperbaiki; bukti walkthrough & rekonsiliasi 2 rentang perlu disimpan)
+- F-14 Sebagian (metrik job sudah terlihat; tracing error end-to-end & Alloy warning belum)
+- F-15 Sebagian (Alert A kini bisa trigger; bukti timeline A/B/C belum lengkap)
+- F-16 Sebagian (access matrix/risk register/riwayat Git belum)
+- F-17 Sebagian (backup & restore OK; uji restart + timeline belum)
+- F-18 Sebagian (artefak coverage belum disimpan)
+- F-19 Sebagian (p50/p95 stream & analisis bottleneck belum)
+- F-20 Sebagian (dokumen/ADR/spreadsheet/video masih perlu sinkron)
+
+## Langkah berikutnya (P1)
+
+1. Bukti end-to-end Alert A/B/C + delivery Telegram + resolved.
+2. Tracing satu error via `run_id` JSON log → Loki → Prefect; simpan contoh.
+3. F-02/F-03: retry gagal sukses, policy merge FIRMS, Silver incremental.
+4. F-04/F-05: restart pending, lag/throughput, late data, replay DLQ.
+5. F-01/F-18/F-19: healthcheck & resource limit, coverage artifact, benchmark stream p50/p95 + analisis.
+6. F-09/F-11/F-17: lineage lengkap, sinkron MLflow registry, uji restart komponen.
+7. P2: sinkronkan laporan/demo/README/evidence/ADR dan `Checklist (2).xlsx`.
+
+## Catatan operasional
+
+- Data lokal terbaru yang tersedia: **2026-11-29** (silver FIRMS s.d. 2026-11-29, Open-Meteo s.d. 2026-11-30).
+- Worker Prefect lokal = host Windows (Task Scheduler); jangan aktifkan container worker bersamaan tanpa migrasi path katalog Iceberg.
+- API lokal `:8010` memakai `AUTH_REQUIRED=false` dari `compose/local.override.yml` (khusus pengembangan); akses publik lewat Caddy/Authelia.

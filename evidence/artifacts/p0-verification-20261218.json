@@ -1,0 +1,161 @@
+﻿{
+    "verified_at":  "2026-12-18T06:15:07.5941992Z",
+    "p0":  {
+               "P0-1_prefect":  {
+                                    "deployment_paths":  [
+                                                             {
+                                                                 "name":  "gold-daily",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             },
+                                                             {
+                                                                 "name":  "gold-maintenance-weekly",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             },
+                                                             {
+                                                                 "name":  "mcd64a1-bronze-monthly",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             },
+                                                             {
+                                                                 "name":  "ml-inference-daily",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             },
+                                                             {
+                                                                 "name":  "ml-temporal-training",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             },
+                                                             {
+                                                                 "name":  "open-meteo-bronze-daily",
+                                                                 "version":  "ca5e63ad",
+                                                                 "directory":  "E:\\karhutla-data-platform"
+                                                             }
+                                                         ],
+                                    "recent_completed_runs":  [
+                                                                  {
+                                                                      "flow_run":  "carrot-earwig",
+                                                                      "state":  "Completed",
+                                                                      "start":  "2026-12-18T06:14:12.795274Z",
+                                                                      "end":  "2026-12-18T06:14:34.441105Z"
+                                                                  },
+                                                                  {
+                                                                      "flow_run":  "abstract-mackerel",
+                                                                      "state":  "Completed",
+                                                                      "start":  "2026-12-18T06:11:16.578873Z",
+                                                                      "end":  "2026-12-18T06:11:38.692393Z"
+                                                                  },
+                                                                  {
+                                                                      "flow_run":  "imperious-numbat",
+                                                                      "state":  "Completed",
+                                                                      "start":  "2026-12-18T06:10:09.028101Z",
+                                                                      "end":  "2026-12-18T06:10:35.368097Z"
+                                                                  },
+                                                                  {
+                                                                      "flow_run":  "benign-fennec",
+                                                                      "state":  "Completed",
+                                                                      "start":  "2026-12-18T05:58:06.975504Z",
+                                                                      "end":  "2026-12-18T05:58:29.692508Z"
+                                                                  }
+                                                              ],
+                                    "worker":  "host Windows (Task Scheduler karhutla-prefect-worker.vbs / scripts/run_worker.ps1); container worker disabled via profile container-worker",
+                                    "prefect_database_timeout_seconds":  60
+                                },
+               "P0-2_job_metrics":  {
+                                        "prefect_job_rows":  [
+                                                                 {
+                                                                     "labels":  {
+                                                                                    "__name__":  "prefect_job_rows",
+                                                                                    "exported_job":  "gold-daily",
+                                                                                    "instance":  "node-exporter:9100",
+                                                                                    "job":  "node-exporter"
+                                                                                },
+                                                                     "value":  "329078"
+                                                                 },
+                                                                 {
+                                                                     "labels":  {
+                                                                                    "__name__":  "prefect_job_rows",
+                                                                                    "exported_job":  "ml-inference-daily",
+                                                                                    "instance":  "node-exporter:9100",
+                                                                                    "job":  "node-exporter"
+                                                                                },
+                                                                     "value":  "3714"
+                                                                 }
+                                                             ],
+                                        "prefect_job_status":  [
+                                                                   {
+                                                                       "labels":  {
+                                                                                      "__name__":  "prefect_job_status",
+                                                                                      "exported_job":  "gold-daily",
+                                                                                      "instance":  "node-exporter:9100",
+                                                                                      "job":  "node-exporter"
+                                                                                  },
+                                                                       "value":  "1"
+                                                                   },
+                                                                   {
+                                                                       "labels":  {
+                                                                                      "__name__":  "prefect_job_status",
+                                                                                      "exported_job":  "ml-inference-daily",
+                                                                                      "instance":  "node-exporter:9100",
+                                                                                      "job":  "node-exporter"
+                                                                                  },
+                                                                       "value":  "1"
+                                                                   }
+                                                               ],
+                                        "prefect_model_info":  [
+                                                                   {
+                                                                       "labels":  {
+                                                                                      "__name__":  "prefect_model_info",
+                                                                                      "exported_job":  "ml-inference-daily",
+                                                                                      "instance":  "node-exporter:9100",
+                                                                                      "job":  "node-exporter",
+                                                                                      "model_version":  "20261122T072446Z/lgbm-temporal-29,20261130T023327Z/lgbm-cell-risk-3d"
+                                                                                  },
+                                                                       "value":  "1"
+                                                                   }
+                                                               ]
+                                    },
+               "P0-3_freshness":  {
+                                      "latest_date":  "2026-11-29",
+                                      "iceberg_stale":  false,
+                                      "iceberg_published_at":  "2026-12-18T06:14:24.403180+00:00",
+                                      "predictions_rows":  8430,
+                                      "predictions_latest_date":  "2026-11-29",
+                                      "predictions_latest_target_date":  "2026-12-01",
+                                      "predictions_stale":  false
+                                  },
+               "P0-4_dashboard_bundle":  {
+                                             "has_limit_1000":  true,
+                                             "has_limit_5000":  false,
+                                             "has_tier_counts":  true,
+                                             "has_truncation_note":  true
+                                         },
+               "P0-6_windows_tasks":  [
+                                          {
+                                              "task":  "Karhutla Backup",
+                                              "state":  "Ready"
+                                          },
+                                          {
+                                              "task":  "Karhutla Gold Daily",
+                                              "state":  "Ready"
+                                          },
+                                          {
+                                              "task":  "Karhutla Gold Maintenance",
+                                              "state":  "Ready"
+                                          },
+                                          {
+                                              "task":  "Karhutla Prefect Worker",
+                                              "state":  "Running"
+                                          }
+                                      ],
+               "P0-6_latest_backup":  {
+                                          "dir":  "20261218T055940Z",
+                                          "garage_objects":  1463,
+                                          "garage_bytes":  674993303,
+                                          "mlflow_files":  1,
+                                          "created_at":  "2026-12-18T05:59:40.509876+00:00"
+                                      }
+           }
+}

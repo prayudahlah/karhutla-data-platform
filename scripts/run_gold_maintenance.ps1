@@ -6,7 +6,7 @@ Set-Location $root
 $python = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) { $python = "python" }
 
-$env:PREFECT_API_URL = "http://127.0.0.1:14200/api"
+$env:PREFECT_API_URL = "http://127.0.0.1:4200/api"
 
 $logDir = Join-Path $root "logs"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
