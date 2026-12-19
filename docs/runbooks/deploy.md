@@ -18,6 +18,12 @@ bagian bawah dokumen ini.
 - Konfigurasi hasil render dibuat dari `.env` dan tidak di-commit:
   `infra/authelia/configuration.yml`, `infra/authelia/users.yml`,
   `infra/alertmanager/alertmanager.yml`.
+- `infra/garage/garage.toml` juga gitignored (berisi `rpc_secret`/token admin).
+  Pada clone bersih, salin dari secret store/checkout aman atau buat dari
+  `infra/garage/garage.toml.example` mengikuti `docs/runbooks/garage-bronze.md`
+  **sebelum** `docker compose up`. Jika file ini tidak ada, Docker Desktop dapat
+  membuat direktori di path bind mount dan Garage gagal start
+  (`Loading configuration from /etc/garage.toml... Is a directory`).
 - Untuk stack berisi data di lokal: `data/` dan `stream/data/` tidak dibawa
   Git (gitignored). Siapkan dari backup/snapshot yang disetujui atau salin dari
   checkout sebelumnya; untuk clone kosong murni, lihat bagian
@@ -33,8 +39,11 @@ cd <folder-tujuan>
 git status --short
 ```
 
-2. Siapkan `.env` (salin dari mesin/secret store, jangan pernah commit atau
-   cetak isinya), lalu render konfigurasi (script memuat `.env` root otomatis;
+2. Siapkan `.env` dan `infra/authelia/users.yml` (salin dari secret store /
+   checkout aman sebelumnya; jangan pernah commit atau cetak isinya). Jika
+   `users.yml` belum ada, isi `AUTHELIA_VIEWER_PASSWORD_HASH_B64` dan
+   `AUTHELIA_ADMIN_PASSWORD_HASH_B64` di `.env` lalu script akan merendernya.
+   Render konfigurasi lain (script memuat `.env` root otomatis;
    `task sso-config` / `task render-alertmanager` juga bisa dipakai bila Task
    terpasang):
 

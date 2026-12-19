@@ -26,6 +26,7 @@ def install_request_logging(app: FastAPI) -> None:
         if request.url.path == "/metrics":
             return await call_next(request)
         run_id = request.headers.get("X-Run-ID") or uuid.uuid4().hex[:12]
+        request.state.run_id = run_id
         started = time.perf_counter()
         try:
             response = await call_next(request)

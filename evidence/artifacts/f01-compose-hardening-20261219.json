@@ -1,0 +1,426 @@
+{
+  "captured_at": "2026-12-19T01:25:41.328335+00:00",
+  "requirement": "F-01 konfigurasi efektif Compose (sanitized, tanpa env value)",
+  "profiles": [
+    "full",
+    "sso"
+  ],
+  "service_count": 21,
+  "services": {
+    "alertmanager": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.25,
+      "ports": [
+        {
+          "published": "9093",
+          "target": 9093,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "alloy": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "12345",
+          "target": 12345,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "docker-socket-proxy": "service_started",
+        "loki": "service_started"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "api": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "8010",
+          "target": 8000,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "postgres": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "authelia": {
+      "profiles": [
+        "sso"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.5,
+      "ports": [],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "caddy": {
+      "profiles": [
+        "sso"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "18088",
+          "target": 80,
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "published": "18443",
+          "target": 443,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "api": "service_healthy",
+        "authelia": "service_healthy",
+        "grafana": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "consumer": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "9102",
+          "target": 9102,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "garage": "service_healthy",
+        "redpanda": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "docker-socket-proxy": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "134217728",
+      "cpus": 0.25,
+      "ports": [],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "garage": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1610612736",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "3900",
+          "target": 3900,
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "published": "3901",
+          "target": 3901,
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "published": "3902",
+          "target": 3902,
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "published": "3903",
+          "target": 3903,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "garage-webui": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.25,
+      "ports": [
+        {
+          "published": "3909",
+          "target": 3909,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "garage": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "grafana": {
+      "profiles": [
+        "sso"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "loki": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": false,
+      "mem_limit": "1073741824",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "3100",
+          "target": 3100,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "mlflow": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "15000",
+          "target": 5000,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "node-exporter": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "134217728",
+      "cpus": 0.1,
+      "ports": [
+        {
+          "published": "9100",
+          "target": 9100,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "postgres": {
+      "profiles": [
+        "full"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "15432",
+          "target": 5432,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "prefect-server": {
+      "profiles": [
+        "full",
+        "demo"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "4200",
+          "target": 4200,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "prefect-services": {
+      "profiles": [
+        "full",
+        "demo"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [],
+      "depends_on": {
+        "prefect-server": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "producer": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "9101",
+          "target": 9101,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "redpanda": "service_healthy",
+        "redpanda-init": "service_completed_successfully"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "prometheus": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "9090",
+          "target": 9090,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "redpanda": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "1610612736",
+      "cpus": 1,
+      "ports": [
+        {
+          "published": "19092",
+          "target": 19092,
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "published": "9644",
+          "target": 9644,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {},
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "redpanda-console": {
+      "profiles": null,
+      "restart": "unless-stopped",
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "ports": [
+        {
+          "published": "18080",
+          "target": 8080,
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "depends_on": {
+        "redpanda": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    },
+    "redpanda-init": {
+      "profiles": null,
+      "restart": "no",
+      "healthcheck": false,
+      "mem_limit": null,
+      "cpus": null,
+      "ports": [],
+      "depends_on": {
+        "redpanda": "service_healthy"
+      },
+      "networks": [
+        "karhutla"
+      ]
+    }
+  },
+  "healthcheck_exemptions": {
+    "loki": "image tanpa shell/HTTP client; probe HTTP eksternal /ready",
+    "redpanda-init": "job one-shot Exited(0)"
+  },
+  "all_host_ports_loopback": true
+}

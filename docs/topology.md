@@ -70,7 +70,7 @@ flowchart TB
   CADDY --> API
   CADDY --> GRAF
   CADDY --> PS
-  API --> PG
+  API -->|baca| PG
   PS --> PSVC
   PROD --> RP
   RPI --> RP
@@ -79,12 +79,12 @@ flowchart TB
   HOSTW --> GAR
   HOSTW --> PG
   HOSTW --> MLF
+  HOSTW --> DB
   DB --> GAR
-  GAR --> API
-  API --> PROM
-  PROD --> PROM
-  CONS --> PROM
-  NE --> PROM
+  PROM -. scrape .-> API
+  PROM -. scrape .-> PROD
+  PROM -. scrape .-> CONS
+  PROM -. scrape .-> NE
   PROM --> AM
   PROM --> GRAF
   ALLOY --> LOKI

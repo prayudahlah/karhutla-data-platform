@@ -1,0 +1,5 @@
+{"ts": "2026-12-19T01:25:41.640870+00:00", "user": "", "groups": "", "method": "GET", "path": "/admin", "status": 401, "client": "testclient", "run_id": "bd7b3ba2e616"}
+{"ts": "2026-12-19T01:25:41.671757+00:00", "user": "viewer", "groups": "viewer", "method": "GET", "path": "/admin", "status": 403, "client": "testclient", "run_id": "43026c6f4e20"}
+{"ts": "2026-12-19T01:25:41.721070+00:00", "user": "admin", "groups": "admin", "method": "GET", "path": "/admin", "status": 200, "client": "testclient", "run_id": "078d80137324"}
+{"ts": "2026-12-19T01:25:41.738216+00:00", "user": "ops", "groups": "operator", "method": "GET", "path": "/ops/status", "status": 200, "client": "testclient", "run_id": "72ec7a094a24"}
+{"ts": "2026-12-19T01:25:42.111181+00:00", "user": "viewer", "groups": "viewer", "method": "GET", "path": "/predictions/daily", "status": 503, "client": "testclient", "run_id": "532057e335a9"}

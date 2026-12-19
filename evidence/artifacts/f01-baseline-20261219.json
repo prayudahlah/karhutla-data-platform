@@ -1,0 +1,431 @@
+{
+  "captured_at": "2026-12-19T00:54:55.396886+00:00",
+  "purpose": "Baseline F-01 sebelum hardening dan uji clean-clone deploy",
+  "containers": [
+    {
+      "name": "karhutla-firms-consumer",
+      "image": "karhutla/firms-consumer:local",
+      "status": "Up About an hour (healthy)",
+      "ports": "127.0.0.1:9102->9102/tcp"
+    },
+    {
+      "name": "karhutla-firms-producer",
+      "image": "karhutla/firms-producer:local",
+      "status": "Up 3 hours (healthy)",
+      "ports": "127.0.0.1:9101->9101/tcp"
+    },
+    {
+      "name": "karhutla-alloy",
+      "image": "grafana/alloy:v1.22.0",
+      "status": "Up 3 hours",
+      "ports": "127.0.0.1:12345->12345/tcp"
+    },
+    {
+      "name": "karhutla-prefect-services",
+      "image": "prefecthq/prefect:3-latest",
+      "status": "Up 4 hours",
+      "ports": ""
+    },
+    {
+      "name": "karhutla-prefect-server",
+      "image": "prefecthq/prefect:3-latest",
+      "status": "Up 4 hours (healthy)",
+      "ports": "127.0.0.1:4200->4200/tcp"
+    },
+    {
+      "name": "karhutla-node-exporter",
+      "image": "prom/node-exporter:v1.8.2",
+      "status": "Up 4 hours",
+      "ports": "127.0.0.1:9100->9100/tcp"
+    },
+    {
+      "name": "karhutla-api",
+      "image": "karhutla-api",
+      "status": "Up 3 hours (healthy)",
+      "ports": "0.0.0.0:8010->8000/tcp, [::]:8010->8000/tcp"
+    },
+    {
+      "name": "karhutla-docker-socket-proxy",
+      "image": "tecnativa/docker-socket-proxy:0.3.0",
+      "status": "Up 4 hours",
+      "ports": "2375/tcp"
+    },
+    {
+      "name": "karhutla-garage",
+      "image": "dxflrs/garage:v2.3.0",
+      "status": "Up 4 hours (healthy)",
+      "ports": "127.0.0.1:3900-3903->3900-3903/tcp"
+    },
+    {
+      "name": "karhutla-authelia",
+      "image": "authelia/authelia:4",
+      "status": "Up 4 hours (healthy)",
+      "ports": "9091/tcp"
+    },
+    {
+      "name": "karhutla-caddy",
+      "image": "caddy:2-alpine",
+      "status": "Up 4 hours (healthy)",
+      "ports": "0.0.0.0:18088->80/tcp, [::]:18088->80/tcp, 0.0.0.0:18443->443/tcp, [::]:18443->443/tcp"
+    },
+    {
+      "name": "karhutla-garage-webui",
+      "image": "khairul169/garage-webui:latest",
+      "status": "Up 4 hours (healthy)",
+      "ports": "127.0.0.1:3909->3909/tcp"
+    },
+    {
+      "name": "karhutla-grafana",
+      "image": "grafana/grafana:latest",
+      "status": "Up 3 hours (healthy)",
+      "ports": "3000/tcp"
+    },
+    {
+      "name": "karhutla-mlflow",
+      "image": "ghcr.io/mlflow/mlflow:v2.17.2",
+      "status": "Up 4 hours (healthy)",
+      "ports": "0.0.0.0:15000->5000/tcp, [::]:15000->5000/tcp"
+    },
+    {
+      "name": "karhutla-loki",
+      "image": "grafana/loki:3.7.11",
+      "status": "Up 4 hours",
+      "ports": "127.0.0.1:3100->3100/tcp"
+    },
+    {
+      "name": "karhutla-alertmanager",
+      "image": "prom/alertmanager:v0.28.1",
+      "status": "Up 4 hours",
+      "ports": "127.0.0.1:9093->9093/tcp"
+    },
+    {
+      "name": "karhutla-prometheus",
+      "image": "prom/prometheus:v3.5.0",
+      "status": "Up 4 hours",
+      "ports": "127.0.0.1:9090->9090/tcp"
+    },
+    {
+      "name": "karhutla-redpanda-console",
+      "image": "redpandadata/console:latest",
+      "status": "Up 4 hours",
+      "ports": "127.0.0.1:18080->8080/tcp"
+    },
+    {
+      "name": "karhutla-postgres",
+      "image": "postgres:16-alpine",
+      "status": "Up 3 hours (healthy)",
+      "ports": "0.0.0.0:15432->5432/tcp, [::]:15432->5432/tcp"
+    },
+    {
+      "name": "karhutla-redpanda",
+      "image": "redpandadata/redpanda:v26.2.7",
+      "status": "Up 4 hours (healthy)",
+      "ports": "127.0.0.1:9644->9644/tcp, 127.0.0.1:19092->19092/tcp"
+    }
+  ],
+  "docker_stats": [
+    {
+      "name": "karhutla-firms-consumer",
+      "cpu": "0.31%",
+      "mem": "49.52MiB / 7.664GiB",
+      "mem_pct": "0.63%"
+    },
+    {
+      "name": "karhutla-firms-producer",
+      "cpu": "14.56%",
+      "mem": "63.55MiB / 7.664GiB",
+      "mem_pct": "0.81%"
+    },
+    {
+      "name": "karhutla-alloy",
+      "cpu": "5.48%",
+      "mem": "87.89MiB / 7.664GiB",
+      "mem_pct": "1.12%"
+    },
+    {
+      "name": "karhutla-prefect-services",
+      "cpu": "25.50%",
+      "mem": "167MiB / 7.664GiB",
+      "mem_pct": "2.13%"
+    },
+    {
+      "name": "karhutla-prefect-server",
+      "cpu": "21.57%",
+      "mem": "221.9MiB / 7.664GiB",
+      "mem_pct": "2.83%"
+    },
+    {
+      "name": "karhutla-node-exporter",
+      "cpu": "0.00%",
+      "mem": "13.24MiB / 7.664GiB",
+      "mem_pct": "0.17%"
+    },
+    {
+      "name": "karhutla-api",
+      "cpu": "0.28%",
+      "mem": "93.82MiB / 7.664GiB",
+      "mem_pct": "1.20%"
+    },
+    {
+      "name": "karhutla-docker-socket-proxy",
+      "cpu": "1.45%",
+      "mem": "8.254MiB / 7.664GiB",
+      "mem_pct": "0.11%"
+    },
+    {
+      "name": "karhutla-garage",
+      "cpu": "0.02%",
+      "mem": "28.41MiB / 7.664GiB",
+      "mem_pct": "0.36%"
+    },
+    {
+      "name": "karhutla-authelia",
+      "cpu": "0.06%",
+      "mem": "26.77MiB / 7.664GiB",
+      "mem_pct": "0.34%"
+    },
+    {
+      "name": "karhutla-caddy",
+      "cpu": "0.00%",
+      "mem": "47.41MiB / 7.664GiB",
+      "mem_pct": "0.60%"
+    },
+    {
+      "name": "karhutla-garage-webui",
+      "cpu": "0.00%",
+      "mem": "5.961MiB / 7.664GiB",
+      "mem_pct": "0.08%"
+    },
+    {
+      "name": "karhutla-grafana",
+      "cpu": "1.49%",
+      "mem": "140.7MiB / 7.664GiB",
+      "mem_pct": "1.79%"
+    },
+    {
+      "name": "karhutla-mlflow",
+      "cpu": "9.42%",
+      "mem": "240.3MiB / 7.664GiB",
+      "mem_pct": "3.06%"
+    },
+    {
+      "name": "karhutla-loki",
+      "cpu": "4.17%",
+      "mem": "85.04MiB / 7.664GiB",
+      "mem_pct": "1.08%"
+    },
+    {
+      "name": "karhutla-alertmanager",
+      "cpu": "0.25%",
+      "mem": "18.5MiB / 7.664GiB",
+      "mem_pct": "0.24%"
+    },
+    {
+      "name": "karhutla-prometheus",
+      "cpu": "0.78%",
+      "mem": "46.62MiB / 7.664GiB",
+      "mem_pct": "0.59%"
+    },
+    {
+      "name": "karhutla-redpanda-console",
+      "cpu": "0.00%",
+      "mem": "26.35MiB / 7.664GiB",
+      "mem_pct": "0.34%"
+    },
+    {
+      "name": "karhutla-postgres",
+      "cpu": "8.98%",
+      "mem": "136.2MiB / 7.664GiB",
+      "mem_pct": "1.74%"
+    },
+    {
+      "name": "karhutla-redpanda",
+      "cpu": "0.85%",
+      "mem": "159.9MiB / 7.664GiB",
+      "mem_pct": "2.04%"
+    }
+  ],
+  "health_probes": {
+    "api_health": {
+      "url": "http://127.0.0.1:8010/health",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"row_counts\":{\"province_daily\":3420,\"burn_scar_monthly\":68,\"cell_daily\":317160},\"latest_date\":\"2026-11-29\",\"latest_ingest\":\"2026-11-29T10:40:43\",\"province_count\":38,\"iceberg\":{\"status\":\"ok\",\"published_at\":\"2026-12-18T21:35:39.181473+00:00\",\"age_hours\":3.32,\"stale\":false,\"snapshots\":{\"cell_daily\":1629298236550202848,\"province_daily\":2172938292655627722,\"burn_scar_monthly\":4263731576903230026,\"risk_prediction_daily\":5584993742253130781}},\"predictions\":{\"status\":\"ok\",\"rows\":8430,\"lat"
+    },
+    "api_livez": {
+      "url": "http://127.0.0.1:8010/livez",
+      "status": 200,
+      "body": "{\"status\":\"ok\"}"
+    },
+    "prom_ready": {
+      "url": "http://127.0.0.1:9090/-/ready",
+      "status": 200,
+      "body": "Prometheus Server is Ready.\n"
+    },
+    "alertmanager_ready": {
+      "url": "http://127.0.0.1:9093/-/ready",
+      "status": 200,
+      "body": "OK"
+    },
+    "loki_ready": {
+      "url": "http://127.0.0.1:3100/ready",
+      "status": 200,
+      "body": "ready\n"
+    },
+    "loki_loki_api_ready": {
+      "url": "http://127.0.0.1:3100/loki/api/v1/status/ready",
+      "status": 404,
+      "body": "404 page not found\n"
+    },
+    "alloy_ready": {
+      "url": "http://127.0.0.1:12345/-/ready",
+      "status": 200,
+      "body": "Alloy is ready.\n"
+    },
+    "prefect_health": {
+      "url": "http://127.0.0.1:4200/api/health",
+      "status": 200,
+      "body": "true"
+    },
+    "mlflow_health": {
+      "url": "http://127.0.0.1:15000/health",
+      "status": 200,
+      "body": "OK"
+    }
+  },
+  "garage": {
+    "bucket": "lakehouse",
+    "total_objects": 2699,
+    "total_bytes": 823071166,
+    "by_prefix_top2": {
+      "bronze/firms": {
+        "objects": 589,
+        "bytes": 469767503
+      },
+      "bronze/mcd64a1": {
+        "objects": 38,
+        "bytes": 44921086
+      },
+      "bronze/open_meteo": {
+        "objects": 340,
+        "bytes": 25892242
+      },
+      "gold/iceberg": {
+        "objects": 208,
+        "bytes": 12643304
+      },
+      "gold/manifests": {
+        "objects": 1,
+        "bytes": 3421
+      },
+      "gold/models": {
+        "objects": 404,
+        "bytes": 93498985
+      },
+      "gold/published": {
+        "objects": 582,
+        "bytes": 40940164
+      },
+      "gold/splits": {
+        "objects": 1,
+        "bytes": 3963
+      },
+      "silver/_dq": {
+        "objects": 10,
+        "bytes": 41105
+      },
+      "silver/_normalized": {
+        "objects": 371,
+        "bytes": 60456606
+      },
+      "silver/firms": {
+        "objects": 60,
+        "bytes": 72239597
+      },
+      "silver/manifests": {
+        "objects": 2,
+        "bytes": 29582
+      },
+      "silver/mcd64a1": {
+        "objects": 31,
+        "bytes": 788883
+      },
+      "silver/open_meteo": {
+        "objects": 62,
+        "bytes": 1844725
+      }
+    }
+  },
+  "postgres_counts": {
+    "gold_cell_daily": {
+      "rc": 0,
+      "count": 317160
+    },
+    "gold_province_daily": {
+      "rc": 0,
+      "count": 3420
+    },
+    "gold_burn_scar_monthly": {
+      "rc": 0,
+      "count": 68
+    },
+    "gold_risk_prediction_daily": {
+      "rc": 0,
+      "count": 8430
+    }
+  },
+  "prefect_deployments": [
+    {
+      "name": "gold-daily",
+      "id": "a2f21639-173c-4389-bb14-3e4cd99b11f8"
+    },
+    {
+      "name": "gold-maintenance-weekly",
+      "id": "e5aed3fe-9aa1-4f1a-ac5f-2326d89f5998"
+    },
+    {
+      "name": "mcd64a1-bronze-monthly",
+      "id": "b5dc8891-5b41-48d5-99db-2d1702b73e8d"
+    },
+    {
+      "name": "ml-inference-daily",
+      "id": "bfa5ebf4-3f58-4965-887c-0072fcbdede1"
+    },
+    {
+      "name": "ml-temporal-training",
+      "id": "dd56aa63-cd25-4407-ace2-c1aeff87d999"
+    },
+    {
+      "name": "open-meteo-bronze-daily",
+      "id": "e35b3397-40e6-43c6-8e05-041a56ff6f52"
+    }
+  ],
+  "mlflow": {
+    "health": {
+      "url": "http://127.0.0.1:15000/health",
+      "status": 200,
+      "body": "OK"
+    },
+    "experiments": {
+      "experiments": [
+        {
+          "experiment_id": "1",
+          "name": "karhutla-hotspot-risk",
+          "artifact_location": "/mlflow/artifacts/1",
+          "lifecycle_stage": "active",
+          "last_update_time": 1796005913423,
+          "creation_time": 1796005913423
+        },
+        {
+          "experiment_id": "0",
+          "name": "Default",
+          "artifact_location": "/mlflow/artifacts/0",
+          "lifecycle_stage": "active",
+          "last_update_time": 1795931752363,
+          "creation_time": 1795931752363
+        }
+      ]
+    }
+  },
+  "backup_latest": "20261218T213003Z",
+  "backup_dir_count": 4
+}

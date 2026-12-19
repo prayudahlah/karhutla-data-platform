@@ -122,3 +122,11 @@ Status: P0 selesai diimplementasikan dan diuji pada branch `dev` (16 Desember 20
 - [x] P1.9 Sebagian: lineage event nyata dari inference tercatat; artefak parity Iceberg baru dan katalog raw lain belum.
 - [x] P1.10 SQL eksplisit (sql/gold/serving_marts.sql) ditambahkan; contoh request-response/freshness docs belum lengkap.
 
+---
+
+## Status Paket C ? Hardening Deployment & Keamanan (19 Des 2026)
+
+- [x] F-01 deployment hardening: healthcheck seluruh long-running service/exemption terdokumentasi, `mem_limit`/`cpus` 21 service, semua port host lokal loopback, topologi+inventory, clean-clone deploy `verify_deploy` ok, restart persistence data identik.
+- [x] F-16 keamanan & audit: access matrix, `require_user` seluruh router data JSON, 35 test auth/access/config, audit log `run_id`, config/secret audit tracked 0 temuan, risk register + threat checklist, pembatasan jaringan demo terdokumentasi.
+- Catatan: clean-clone deploy diuji di Docker Desktop lokal; VM produksi terpisah belum. `gitleaks` hanya di CI (host lokal fallback scan); riwayat Git lama hash demo sudah dirotasi dan tidak ditulis ulang tanpa persetujuan pemilik.
+

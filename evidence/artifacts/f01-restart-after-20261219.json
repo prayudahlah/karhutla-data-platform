@@ -1,0 +1,137 @@
+{
+  "captured_at": "2026-12-19T01:19:04.973725+00:00",
+  "api_health": {
+    "status": 200,
+    "body": "{\"status\":\"ok\",\"row_counts\":{\"province_daily\":3420,\"burn_scar_monthly\":68,\"cell_daily\":317160},\"latest_date\":\"2026-11-29\",\"latest_ingest\":\"2026-11-29T10:40:43\",\"province_count\":38,\"iceberg\":{\"status\":\"ok\",\"published_at\":\"2026-12-18T21:35:39.181473+00:00\",\"age_hours\":3.72,\"stale\":false,\"snapshots\":{\"cell_daily\":1629298236550202848,\"province_daily\":2172938292655627722,\"burn_scar_monthly\":4263731576903230026,\"risk_prediction_daily\":5584993742253130781}},\"predictions\":{\"status\":\"ok\",\"rows\":8430,\"latest_date\":\"2026-11-29\",\"latest_target_date\":\"2026-12-01\",\"latest_predicted_at\":\"2026-12-18T21:35:30.551554+00:00\",\"age_hours\":3.73,\"stale\":false,\"stale_after_hours\":26}}"
+  },
+  "api_livez": {
+    "status": 200,
+    "body": "{\"status\":\"ok\"}"
+  },
+  "garage": {
+    "total_objects": 2699,
+    "total_bytes": 823071166,
+    "by_prefix_top2": {
+      "bronze/firms": {
+        "objects": 589,
+        "bytes": 469767503
+      },
+      "bronze/mcd64a1": {
+        "objects": 38,
+        "bytes": 44921086
+      },
+      "bronze/open_meteo": {
+        "objects": 340,
+        "bytes": 25892242
+      },
+      "gold/iceberg": {
+        "objects": 208,
+        "bytes": 12643304
+      },
+      "gold/manifests": {
+        "objects": 1,
+        "bytes": 3421
+      },
+      "gold/models": {
+        "objects": 404,
+        "bytes": 93498985
+      },
+      "gold/published": {
+        "objects": 582,
+        "bytes": 40940164
+      },
+      "gold/splits": {
+        "objects": 1,
+        "bytes": 3963
+      },
+      "silver/_dq": {
+        "objects": 10,
+        "bytes": 41105
+      },
+      "silver/_normalized": {
+        "objects": 371,
+        "bytes": 60456606
+      },
+      "silver/firms": {
+        "objects": 60,
+        "bytes": 72239597
+      },
+      "silver/manifests": {
+        "objects": 2,
+        "bytes": 29582
+      },
+      "silver/mcd64a1": {
+        "objects": 31,
+        "bytes": 788883
+      },
+      "silver/open_meteo": {
+        "objects": 62,
+        "bytes": 1844725
+      }
+    }
+  },
+  "postgres_counts": {
+    "gold_cell_daily": {
+      "rc": 0,
+      "count": 317160
+    },
+    "gold_province_daily": {
+      "rc": 0,
+      "count": 3420
+    },
+    "gold_burn_scar_monthly": {
+      "rc": 0,
+      "count": 68
+    },
+    "gold_risk_prediction_daily": {
+      "rc": 0,
+      "count": 8430
+    }
+  },
+  "prefect_deployments": [
+    [
+      "a2f21639-173c-4389-bb14-3e4cd99b11f8",
+      "gold-daily"
+    ],
+    [
+      "b5dc8891-5b41-48d5-99db-2d1702b73e8d",
+      "mcd64a1-bronze-monthly"
+    ],
+    [
+      "bfa5ebf4-3f58-4965-887c-0072fcbdede1",
+      "ml-inference-daily"
+    ],
+    [
+      "dd56aa63-cd25-4407-ace2-c1aeff87d999",
+      "ml-temporal-training"
+    ],
+    [
+      "e35b3397-40e6-43c6-8e05-041a56ff6f52",
+      "open-meteo-bronze-daily"
+    ],
+    [
+      "e5aed3fe-9aa1-4f1a-ac5f-2326d89f5998",
+      "gold-maintenance-weekly"
+    ]
+  ],
+  "mlflow_experiments": {
+    "experiments": [
+      {
+        "experiment_id": "1",
+        "name": "karhutla-hotspot-risk",
+        "artifact_location": "/mlflow/artifacts/1",
+        "lifecycle_stage": "active",
+        "last_update_time": 1796005913423,
+        "creation_time": 1796005913423
+      },
+      {
+        "experiment_id": "0",
+        "name": "Default",
+        "artifact_location": "/mlflow/artifacts/0",
+        "lifecycle_stage": "active",
+        "last_update_time": 1795931752363,
+        "creation_time": 1795931752363
+      }
+    ]
+  }
+}

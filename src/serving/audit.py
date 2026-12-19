@@ -34,7 +34,10 @@ def install_audit(app: FastAPI, settings: Settings) -> None:
                 "path": request.url.path,
                 "status": response.status_code,
                 "client": request.client.host if request.client else "",
-                "run_id": response.headers.get("X-Run-ID", ""),
+                "run_id": str(
+                    getattr(request.state, "run_id", "")
+                    or response.headers.get("X-Run-ID", "")
+                ),
             }
             try:
                 settings.audit_log_path.parent.mkdir(parents=True, exist_ok=True)

@@ -96,6 +96,7 @@ def test_sensitive_access_is_audited_for_denied_and_allowed(tmp_path: Path) -> N
     ]
     for record in records:
         assert {"ts", "user", "groups", "method", "path", "status", "run_id"} <= set(record)
+        assert record["run_id"]
     assert records[1]["user"] == "viewer"
     assert records[3]["user"] == "ops"
     assert records[3]["groups"] == "operator"
