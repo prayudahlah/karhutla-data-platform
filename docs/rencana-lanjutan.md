@@ -86,14 +86,14 @@ Status: P0 selesai diimplementasikan dan diuji pada branch `dev` (16 Desember 20
 
 ## P2 — Dokumen, ADR, dan demo
 
-- [ ] Isi `docs/adr/ADR-001-broker.md`, `ADR-004-inference.md`, `ADR-005-recovery.md` (masih `Proposed/TBD`) dan koreksi klaim ADR-002/003.
-- [ ] Lengkapi `docs/data-sources.md` (lisensi, deskripsi, keterbatasan, volume) dan pernyataan data non-sintetis.
-- [ ] Perbarui `docs/final-report.md`, `docs/demo.md`, slide, README, dan `evidence/README.md` agar sesuai snapshot terbaru dan status aktual.
-- [ ] Isi MLflow dengan run/artefak (dari `mlruns/` lokal atau jalankan ulang training) agar UI `:15000` menampilkan model & metrik.
-- [ ] Putuskan pembersihan riwayat Git hash demo lama (butuh persetujuan pemilik; `git filter-repo`).
-- [ ] Buat risk register/threat checklist, access matrix per path, dan dokumentasi pembatasan port demo.
-- [ ] Rekam video demo end-to-end dan buat tabel kontribusi anggota.
-- [ ] Perbarui `evidence/artifacts/` untuk semua F yang masih memakai bukti lama.
+- [x] Isi `docs/adr/ADR-001-broker.md`, `ADR-004-inference.md`, `ADR-005-recovery.md` (Accepted + bukti) dan update bukti final ADR-002/003.
+- [x] Lengkapi `docs/data-sources.md` (lisensi, deskripsi, keterbatasan, volume) dan pernyataan data non-sintetis; `docs/data-dictionary.md` diperluas dari kontrak.
+- [x] Perbarui `docs/final-report.md`, `docs/demo.md`, `docs/slides-karhutla.pptx`, `README.md`, `docs/panduan-uas.md`, `docs/status-handoff.md`, `docs/sisa-pekerjaan.md`, `docs/audit-terkini.md`, dan `evidence/README.md` sesuai snapshot 2026-11-29 & status final.
+- [x] MLflow `:15000` terisi 2 run (`lr-t3-c10` vs `lgbm-t3-vif`) + artifacts + tags + Model Registry v1 READY (Paket D/F-11).
+- [ ] Putuskan pembersihan riwayat Git hash demo lama (butuh persetujuan pemilik; `git filter-repo`); hash sudah dirotasi, riwayat belum ditulis ulang dan tercatat di risk register R-02.
+- [x] Buat risk register/threat checklist (14 risiko/15 kontrol), access matrix per path, audit log `run_id`, dan dokumentasi pembatasan port demo (Paket C/F-16).
+- [x] Demo script + video visual walkthrough senyap 82 dtk + pemetaan spesifikasi; `docs/contributions.md` template siap (nama anggota tetap perlu diisi mahasiswa); bila diminta presenter/voice-over, rekam ulang mengikuti `docs/demo.md`.
+- [x] Bukti terkini F-01-F-20 + artefak `evidence/artifacts/` diperbarui/diperiksa (lihat `evidence/README.md` dan `evidence/F-20-demo-report.md`).
 
 ---
 
@@ -148,3 +148,12 @@ Status: P0 selesai diimplementasikan dan diuji pada branch `dev` (16 Desember 20
 - [x] F-07/F-08/F-10/F-12/F-13: bukti terkini snapshot 2026-11-29, DQ terkini, contoh API+400, prediksi 8.430 (190+3.524 terkini), walkthrough + rekonsiliasi 2 rentang/2 horizon; evidence docs diperbarui.
 - Catatan residual: benchmark bukan SLA & bervariasi di laptop; integration gabungan timeout lokal (per berkas PASS); screenshot prediksi lama historis; retrain scar tetap ditahan F-06.
 
+---
+
+## Status Paket F - Finalisasi Laporan, Demo & Evidence (19 Des 2026)
+
+- [x] F-20: laporan akhir `docs/final-report.md`, slide `docs/slides-karhutla.pptx` (13 slide), demo script `docs/demo.md`, video visual walkthrough senyap 82 dtk `docs/demo-karhutla-20261219.mp4`, evidence table `evidence/README.md` + `evidence/F-20-demo-report.md`, pemetaan `docs/pemetaan-spesifikasi.md`, daftar kontribusi `docs/contributions.md`.
+- [x] ADR-001/004/005 Accepted + update ADR-002/003; data-sources/data-dictionary; README/panduan-UAS/status-handoff/sisa-pekerjaan/audit-terkini sinkron.
+- [x] `Checklist (2).xlsx` diperbarui (backup asli `Checklist (2).backup-20261219.xlsx` di Downloads): Definisi 3/3 Sudah, Arsitektur 8/8 Sudah, ADR final notes, FR 19 Selesai + F-06 Sebagian (blocker eksternal) + Notes/Bukti path.
+- [ ] Tindakan manusia: isi nama anggota di `docs/contributions.md`; bila perlu presenter/voice-over rekam ulang demo mengikuti `docs/demo.md`; putuskan rewrite riwayat Git hash demo lama (butuh persetujuan pemilik).
+- Blocker tetap: **F-06** (MCD64A1 Oktober-November 2026 0 granule -> label scar belum final, retrain ditahan, prediksi terakhir 2026-11-29).

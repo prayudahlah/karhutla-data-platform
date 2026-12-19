@@ -1,7 +1,8 @@
 # Arsitektur
 
-Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Dashboard analitik memakai dashboard React yang membaca API serving.
+Status final 19 Des 2026: **Bronze, Silver, Gold, serving read-only, pipeline ML temporal,
+observability, alert, security, dan recovery berjalan dan terverifikasi**
+(F-06 sebagian/blocker eksternal: scar MCD64A1 Oktober?November belum tersedia). Dashboard analitik memakai dashboard React yang membaca API serving.
 Model same-day dan D-D+2 sudah dilatih dan dipakai `/predictions/daily`.
 
 ## Tiga VM
@@ -77,7 +78,7 @@ flowchart LR
 5. `task gold-publish` menulis **Iceberg v2 canonical** + parity +
    `current.json` (snapshot aktif).
 6. `sync_marts` membaca snapshot Iceberg aktif → Postgres → FastAPI → dashboard React.
-7. ML membaca `cell_daily` dari Iceberg; menulis `risk_prediction_daily`.
+7. ML membaca `cell_daily` (model D-D+2) dan Parquet `hotspot_cell_day` (baseline same-day; residual transisi) lalu menulis `risk_prediction_daily`; inference batch Prefect 04:00 WIB.
 
 ## Layer data
 
@@ -86,7 +87,7 @@ flowchart LR
 | Bronze | JSON/JSONL/HDF + manifest + checksum, prefix `bronze/` | jalan |
 | Silver | 6 tabel Parquet, dedup, DQ, karantina, prefix `silver/` | jalan |
 | Gold | 3 mart dbt + 1 tabel prediksi, prefix `gold/` | jalan |
-| Serving | 4 mart Postgres + FastAPI 10 endpoint | jalan (API + dashboard HTML) |
+| Serving | 4 mart Postgres + FastAPI 13 endpoint + OpenAPI | jalan (API + dashboard React/portal) |
 
 ### Gold
 

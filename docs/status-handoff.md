@@ -1,44 +1,50 @@
-# Status Handoff — Audit Karhutla
+# Status Handoff — Karhutla Data Platform
 
-Per 2026-12-12 · branch `fix/md-completion` (sudah di-push).
-PR: `https://github.com/prayudahlah/karhutla-data-platform/pull/new/fix/md-completion`
+Diperbarui: **19 Desember 2026** (setelah Paket A–F). Branch kerja: `dev`
+(basis commit `906f043` + finalisasi Paket F). Dokumen ini menggantikan
+status handoff historis 12 Desember 2026 yang sudah tidak berlaku.
 
-## Status
+## Ringkasan status
 
-| Item | Status | Catatan |
+| Area | Status | Bukti / catatan |
 |---|---|---|
-| P0-1 Auth | selesai | default `true`, loopback, audit identitas; 401/403/200 terverifikasi |
-| P0-2 Kredensial | selesai kecuali riwayat | `users.yml` keluar dari Git, wajib-env, gitleaks; token & sandi dirotasi |
-| P0-3 Backup/restore | selesai lokal | drill 225.648 / 2.736 / 34 / 6.716; parity 4/4; RTO 8,56 dtk; RPO 3,70 dtk. **317.160 tidak tersedia** di host yang bisa diakses |
-| P0-4 Prediksi | selesai lokal | 2026-12-12: 181 same-day + 3.134 D-D+2; total 6.716 baris |
-| P0-5 Dokumen | selesai | `evidence/numbers.json` kanonik + cek CI |
-| P1-1 backfill | selesai | `flows/backfill.py`, `task backfill` diperbaiki |
-| P1-2 stub | selesai | 12 modul 0 byte dihapus, flow diisi |
-| P1-3 jadwal | selesai | Gold daily, maintenance (diuji), backup, worker aktif |
-| P1-4 November | sebagian | cuaca/FIRMS Nov lengkap; scar Okt–Nov belum |
-| P1-5 s.d. P1-12 | selesai | DQ, secret, port, CORS, Alloy proxy, healthcheck, paginasi, ADR-009 |
-| P2-1 s.d. P2-5 | selesai | run_id, benchmark SLA, angka, evidence, penamaan |
-| P3 | sebagian | expire/retensi diuji; deploy bersih valid; runtime host belum |
-| Deploy host | tidak mungkin | teman tidak punya host/SSH/SMB; semua di laptopnya via Docker |
+| Requirement F-01–F-20 | Selesai 19/20; **F-06 sebagian (blocker eksternal)** | `docs/pemetaan-spesifikasi.md`, `evidence/README.md` |
+| Blocker F-06 | Terbuka | MCD64A1 Oktober–November 2026 = 0 granule; label scar belum final, retrain model ditahan; prediksi terakhir snapshot 2026-11-29 |
+| Data & Gold | Selesai | Silver FIRMS 1.064.494 unik; Gold 317.160 `cell_daily`, 3.420 `province_daily`, 68 `burn_scar_monthly`, 8.430 `risk_prediction_daily` |
+| Batch & stream | Selesai | Prefect auto-scheduled + idempotensi/retry; policy merge FIRMS; Silver incremental; Redpanda raw/DLQ; lag 3→0; late/DLQ/replay |
+| Storage | Selesai | Parquet zstd staging + Iceberg v2 canonical (4 snapshot aktif 2026-11-29) + mirror Garage + Postgres serving; integration Garage PASS |
+| Governance & DQ | Selesai | Katalog 4 Gold + 4 raw, lineage nyata `run_id` (18 event, 13 node/13 edge), DQ gate, 0 quarantine |
+| Serving & dashboard | Selesai | 4 mart Postgres, 13 endpoint read-only + OpenAPI; walkthrough 5 halaman 200; rekonsiliasi API vs SQL cocok 0 selisih |
+| ML & inference | Selesai (dengan caveat) | MLflow `lr-t3-c10` vs `lgbm-t3-vif` test set sama (PR-AUC 0,6311 vs 0,7156), Model Registry v1 READY; inferensi 2026-11-29: 190 same-day + 3.524 D-D+2; test window `seen` = bukti pengembangan, bukan tuning baru |
+| Observability & alert | Selesai | Metrics/structured log JSON/tracing `run_id`; alert A/B/C trigger → Alertmanager → Telegram → resolved; failed_total=0 |
+| Security | Selesai (residual dicatat) | Access matrix, 35 test auth/access/config, audit log `run_id`, config/secret audit 0 temuan tracked, loopback, risk register + threat checklist; hash demo lama dirotasi tanpa rewrite riwayat (butuh persetujuan pemilik) |
+| Recovery | Selesai (lokal) | Backup `20261219T022547Z` + checksum 4 komponen; restore Postgres+Iceberg RTO 33,64 dtk, Garage 2.704 objek verified, MLflow 40 file verified; failure timeline API 12,73 dtk |
+| Testing & benchmark | Selesai | Coverage 76,19% (590 test/66 berkas), integration 4/4 PASS per berkas; benchmark before/after + bottleneck (bukan SLA) |
+| Demo & laporan | Selesai | `docs/final-report.md`, `docs/slides-karhutla.pptx` (13 slide), `docs/demo.md`, `docs/demo-karhutla-20261219.mp4` (visual walkthrough senyap 82 dtk), `docs/pemetaan-spesifikasi.md`, `docs/contributions.md` (isi nama anggota), `Checklist (2).xlsx` diperbarui |
 
-## Selesai (bukti)
+## Yang perlu ditindaklanjuti manusia
 
-- Data lokal: Bronze+Silver disalin dari `batch`; backfill Nov + FIRMS Desember + forecast cuaca 12-12..12-14; `dbt build` 202 PASS.
-- Gold lokal: 225.648 `cell_daily`, 2.736 `province_daily`, 34 scar, 6.716 prediksi; publish Iceberg + sync Postgres.
-- Prediksi 2026-12-12: 181 same-day (target 12-12) + 3.134 D-D+2 (target 12-14); `/health.predictions.stale = false`.
-- API: `127.0.0.1:8000` (auth) dan `:8010` (UI tanpa auth).
-- Jadwal Windows: Backup 04.30 (diuji), Gold Daily 03.00 (COMPLETED), Maintenance Minggu 05.00 (COMPLETED), Worker tiap 15 menit + Startup.
-- Prefect: server `:14200`, 6 deployment, `prefect-services` untuk scheduler.
-- Verifikasi: 542 unit test (590 item lulus, 3 skip), ruff bersih, cek angka 9/9, Compose valid, clean clone valid.
+1. **Isi nama anggota** di `docs/contributions.md` dan sesuaikan pembagian
+   penjelasan sebelum submit/UAS.
+2. **Pantau MCD64A1** (NASA CMR/LAADS) untuk Oktober–November 2026; setelah
+   granule tersedia: normalize MCD64A1 → label scar → rebuild Gold → evaluasi
+   ulang model → publish/sync → perbarui evidence F-06/F-11/F-12. Jangan retrain
+   sebelum label lengkap.
+3. Putuskan apakah perlu **pembersihan riwayat Git** (`git filter-repo`) untuk
+   3 commit lama yang memuat hash demo yang sudah dirotasi; jangan rewrite tanpa
+   persetujuan pemilik.
+4. Bila mensyaratkan **video dengan presenter/voice-over**, rekam ulang layar
+   mengikuti `docs/demo.md`; video saat ini adalah visual walkthrough senyap
+   dari output aktual/evidence.
+5. Untuk produksi: siapkan VM terpisah, backup off-site, uji clean-clone/restore
+   dan benchmark di lingkungan produksi; state Prefect/Redpanda dipulihkan via
+   rebuild/replay, secret dari secret store.
 
-## Belum (butuh data/host/keputusan)
+## Bukti utama
 
-1. **Riwayat Git** — hash demo masih di history; force-push hanya di branch kerja kami (`fix/md-completion`), bukan `feat/ui-react`/dev/main.
-2. **Angka 317.160 / 3.420 / 68 / 4.716** — tidak ada di host yang bisa diakses; data teman 95.360 dan lokal 225.648. Pakai baseline yang tersedia, jangan klaim 317k.
-3. **Scar Oktober–November** — MCD64A1 belum dirilis.
-4. **Deploy ke host** — tidak ada host bersama/SSH/SMB; teman menjalankan perintah di laptopnya dan mengirim log.
-5. **Operasional host** — restart Alertmanager dilakukan teman di Docker lokalnya; tidak bisa kami akses.
-
-## Commit
-
-`b41bc1a` · `99eeb3e` · `3e394d0` · `11edeb1` · `4be1e34` · `3324e8c` · `64fd4af`
+- Indeks: `evidence/README.md`
+- Laporan: `docs/final-report.md`
+- Pemetaan F-01–F-20: `docs/pemetaan-spesifikasi.md`
+- Panduan UAS: `docs/panduan-uas.md`
+- Audit & rencana: `docs/audit-terkini.md`, `docs/rencana-lanjutan.md`,
+  `docs/sisa-pekerjaan.md`

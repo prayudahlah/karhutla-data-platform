@@ -6,7 +6,11 @@
     "cell_daily": 317160,
     "province_daily": 3420,
     "burn_scar_monthly": 68,
-    "risk_prediction_daily": 4716
+    "risk_prediction_daily": 8430,
+    "risk_prediction_daily_historical_2026_09_30": 4716,
+    "risk_prediction_daily_snapshot_2026_11_29": 3714,
+    "risk_prediction_daily_snapshot_2026_11_29_h0": 190,
+    "risk_prediction_daily_snapshot_2026_11_29_h2": 3524
   },
   "labels": {
     "positive_2026_09": 6493,
@@ -23,6 +27,7 @@
   },
   "tests": {
     "unit_functions": 590,
-    "unit_files": 66
+    "unit_files": 66,
+    "coverage_percent": 76.19
   }
 }

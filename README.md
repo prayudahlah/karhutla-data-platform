@@ -1,12 +1,24 @@
 # Karhutla Data Platform
 
-Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS dan Open-Meteo.
+Platform data untuk memantau dan memprediksi risiko hotspot karhutla dari FIRMS, Open-Meteo, dan MCD64A1.
 
-Status: **Bronze, Silver, Gold, serving read-only, dan pipeline ML temporal
-berjalan**. Tabel prediksi same-day dan D-D+2 sudah terisi; API dan panel prediksi aktif.
+Status final (19 Desember 2026, Paket A-F): **Bronze, Silver, Gold, stream,
+serving read-only, ML/MLflow, observability, alert, security, dan recovery
+berjalan dan terverifikasi**. Snapshot data aktif: **2026-11-29**; Gold:
+`cell_daily=317.160`, `province_daily=3.420`, `burn_scar_monthly=68`,
+`risk_prediction_daily=8.430` (4.716 historis 30 Sep + 3.714 snapshot terkini:
+190 same-day + 3.524 D-D+2). Coverage unit **76,19%** (590 test/66 berkas);
+integration test 4/4 PASS per berkas. Status requirement: F-01-F-05 dan
+F-07-F-20 selesai; **F-06 sebagian/blocker eksternal** (scar MCD64A1 Okt-Nov
+belum tersedia, retrain ditahan).
 
 - Laporan akhir: `docs/final-report.md`
 - Slide demo: `docs/slides-karhutla.pptx`
+- Demo script & video: `docs/demo.md`, `docs/demo-karhutla-20261219.mp4`
+- Panduan testing: `docs/TESTING.md`
+- Pemetaan spesifikasi ke bukti: `docs/pemetaan-spesifikasi.md`
+- Daftar kontribusi: `docs/contributions.md`
+- Index bukti F-01-F-20: `evidence/README.md`
 
 ## Arsitektur singkat
 
@@ -22,6 +34,7 @@ Detail ada di `docs/architecture.md`.
 
 - FIRMS hotspot, near-stream.
 - Open-Meteo historis dan forecast, batch.
+- MCD64A1 burned area, batch bulanan (blokir F-06: granule Oktober-November belum tersedia).
 
 Detail ada di `docs/data-sources.md`.
 
@@ -189,7 +202,7 @@ API read-only membaca **Postgres** yang disalin dari Iceberg. Tanpa
 
 ```bash
 task serving-dev    # http://127.0.0.1:8000/docs
-task serving-sync   # salin 3 mart dari Iceberg ke Postgres (butuh DATABASE_DSN)
+task serving-sync   # salin 4 mart dari Iceberg ke Postgres (butuh DATABASE_DSN)
 task up-core        # Prefect + Postgres + API
 ```
 
@@ -207,9 +220,9 @@ Detail ada di `docs/serving.md`.
 | Perintah | Fungsi |
 |---|---|
 | `task up-obs` | Prometheus, Alertmanager, Grafana, Loki, dan Alloy |
-| `task backup` | Backup Postgres + Iceberg ke `backups/` |
-| `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji |
-| `task benchmark` | Benchmark API + Gold check, CSV dan grafik |
+| `task backup` | Backup Postgres + Iceberg + Garage + MLflow ke `backups/` (retensi 7 harian + 4 mingguan) |
+| `task restore -- --postgres ... --iceberg ...` | Restore ke DB/folder uji; lihat `docs/runbooks/recovery.md` |
+| `task benchmark` | Benchmark API + Gold check, CSV dan grafik (profil lengkap: `scripts/benchmark_profile.py`; lihat `docs/benchmark.md`) |
 
 Endpoint operasional:
 
@@ -219,7 +232,7 @@ Endpoint operasional:
 - Loki: <http://127.0.0.1:3100> (debug lokal)
 - Alloy: <http://127.0.0.1:12345> (debug lokal)
 - MLflow: <http://127.0.0.1:15000>
-- - Runbook log: `docs/runbooks/logs.md`
+- Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
 `AUTH_REQUIRED` default `true`; `compose/local.override.yml` mematikannya secara eksplisit untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan biarkan `AUTH_REQUIRED=true`.
@@ -228,8 +241,8 @@ Endpoint operasional:
 
 - `src/` kode aplikasi
 - `compose/` Compose per VM
-- `docs/` arsitektur, ADR, runbook
-- `evidence/` indeks bukti F-01 sampai F-20
+- `docs/` arsitektur, ADR, runbook, laporan akhir, demo, testing, pemetaan spesifikasi
+- `evidence/` indeks bukti F-01 sampai F-20 + `evidence/artifacts/`
 - `metadata/` data contract
 - `lineage/` event lineage
 

@@ -9,7 +9,7 @@ Status per 29 November 2026. Basis: `dev` setelah Silver selesai; build terbaru 
 | `cell_daily` | `cell_id` × `date` | 317.160 | 13 uji + 1 singular |
 | `province_daily` | `province` × `date` | 3.420 | 6 uji + 2 singular |
 | `burn_scar_monthly` | `burn_month` × `province` | 68 | 5 uji + 3 singular |
-| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 4.716 | inference + parity |
+| `risk_prediction_daily` | `date` x `target_date` x `cell_id` | 8.430 (4.716 historis 30 Sep + 3.714 snapshot 2026-11-29) | inference + parity |
 
 Total `dbt build`: **202 lulus, 0 gagal**, ±2 menit.
 
@@ -37,7 +37,7 @@ Rekonsiliasi yang diuji otomatis (angka kanonik di `evidence/numbers.json`):
 Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi, grain, dan schema. Lineage berisi
 13 node dan 13 edge Bronze → Silver → Gold.
 
-`risk_prediction_daily` berisi 4.716 baris untuk 30 September 2026: 1.192 same-day + 3.524 D-D+2.
+Snapshot historis `risk_prediction_daily` berisi 4.716 baris untuk 30 September 2026 (1.192 same-day + 3.524 D-D+2); snapshot terkini 2026-11-29 menambah 3.714 baris (190 same-day + 3.524 D-D+2), total 8.430 baris.
 
 ## Keputusan desain
 
@@ -68,14 +68,16 @@ Katalog memuat 4 tabel Gold (4 `implemented`) dengan owner, klasifikasi, retensi
 
 ## Berikutnya (di luar ML)
 
-Kontrak Gold (3 tabel `implemented`), `catalog.json`/`lineage.json`, Iceberg v2
+Kontrak Gold (4 tabel `implemented`), `catalog.json`/`lineage.json`, Iceberg v2
 (ADR-002), serving read-only, dan mart Postgres sudah ada. Serving membaca
 Postgres yang disalin dari Iceberg. Yang belum:
 
 1. Migrasi baseline same-day ke Iceberg; saat ini baseline masih membaca
    Parquet `hotspot_cell_day` agar 29 fitur tidak berubah. Model D-D+2 sudah
-   membaca `cell_daily`.
-2. Penjadwalan expire/backup dan pengujian jalur Garage.
+   membaca `cell_daily`. (Residual transisi, tidak mengubah contrak canonical.)
+2. Penjadwalan expire/backup dan pengujian jalur Garage **sudah dilakukan**
+   (Paket C/D/E: mirror Garage 208 objek, verify parity, integration Garage
+   PASS, backup/restore F-17).
 
 Pipeline ML temporal (`F-11`/`F-12` tahap training) sudah ada. Inference dan
 penyajian prediksi ke API/dashboard sudah aktif; yang tersisa adalah evaluasi

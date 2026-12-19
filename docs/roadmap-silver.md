@@ -1,3 +1,5 @@
+> **Catatan historis:** dokumen ini adalah pedoman kerja tahap Silver (arsip branch/merge). Status final proyek dan bukti F-01?F-20 ada di `docs/final-report.md`, `docs/pemetaan-spesifikasi.md`, dan `evidence/README.md`.
+
 # Roadmap: Bronze ke Silver
 
 Dokumen ini adalah pedoman kerja tahap Silver. Perbarui kolom status setiap kali

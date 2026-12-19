@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-19",
+  "package": "F (F-20 finalisasi)",
+  "pytest_unit_coverage": {
+    "exit_code": 0,
+    "tests": 590,
+    "files": 66,
+    "coverage_percent": 76.19,
+    "covered_statements": 5867,
+    "total_statements": 7700,
+    "threshold_percent": 40,
+    "reached_threshold": true
+  },
+  "ruff_check": {
+    "exit_code": 0,
+    "result": "All checks passed!"
+  },
+  "check_docs_numbers": {
+    "exit_code": 0,
+    "result": "ok: 9 angka cocok, 0 klaim lama (snapshot 2026-11-29)"
+  },
+  "compose_config": {
+    "exit_code": 0,
+    "command": "docker compose --env-file .env -f compose/base.yml -f compose/vps-stream.yml -f compose/vps-batch.yml -f compose/vps-core.yml -f compose/vps-portal.yml -f compose/observability.yml -f compose/local.override.yml --profile sso config --quiet"
+  },
+  "verify_deploy": {
+    "exit_code": 0,
+    "ok": true,
+    "probe_failures": []
+  },
+  "deliverables": {
+    "final_report": "docs/final-report.md",
+    "slides": "docs/slides-karhutla.pptx",
+    "slides_count": 13,
+    "slides_bytes": 350601,
+    "demo_script": "docs/demo.md",
+    "demo_video": "docs/demo-karhutla-20261219.mp4",
+    "demo_video_bytes": 1200477,
+    "demo_video_duration_seconds": 82.03,
+    "demo_video_note": "Visual walkthrough senyap dari output aktual/evidence; tanpa presenter/voice-over",
+    "pemetaan": "docs/pemetaan-spesifikasi.md",
+    "kontribusi": "docs/contributions.md (placeholder nama anggota perlu diisi)",
+    "checklist_backup": "C:\\Users\\Asus\\Downloads\\Checklist (2).backup-20261219.xlsx",
+    "checklist_updated": "C:\\Users\\Asus\\Downloads\\Checklist (2).xlsx"
+  },
+  "live_api_checks": {
+    "health": {
+      "status": 200,
+      "latest_date": "2026-11-29",
+      "predictions_rows": 8430,
+      "predictions_stale": false
+    },
+    "predictions_2026_11_29_h0": {
+      "status": 200,
+      "total": 190,
+      "model_version": "20261122T072446Z/lgbm-temporal-29"
+    },
+    "predictions_2026_11_29_h2": {
+      "status": 200,
+      "total": 3524,
+      "model_version": "20261130T023327Z/lgbm-cell-risk-3d"
+    }
+  }
+}

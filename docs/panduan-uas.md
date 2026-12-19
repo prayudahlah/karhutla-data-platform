@@ -1,5 +1,7 @@
 # Panduan Memahami Proyek Karhutla Data Platform untuk UAS
 
+> **Status final 19 Desember 2026 (setelah Paket A-E/F):** Seluruh requirement F-01-F-20 telah diimplementasikan dan memiliki bukti di `evidence/`, kecuali **F-06 sebagian/blocker eksternal** (scar MCD64A1 Oktober-November belum tersedia; retrain model ditahan). Catatan audit historis di beberapa bagian dokumen ini dipertahankan sebagai konteks; status final ada di bagian 10 dan `docs/pemetaan-spesifikasi.md`.
+
 Dokumen ini merangkum **apa yang sudah dikerjakan, bagaimana alurnya dari awal sampai akhir, dan bagaimana menjelaskannya saat UAS**. Ditulis berdasarkan kondisi repositori dan audit tanggal 15 Desember 2026.
 
 ---
@@ -325,7 +327,7 @@ Flow Prefect `ml-inference-daily` (jadwal 04.00 WIB) menjalankan:
 
 Kolom penting tabel prediksi: `date`, `target_date`, `horizon_days`, `cell_id`, `province`, `risk_score`, `risk_tier`, `model_version`, `predicted_at`.
 
-**Catatan audit penting:** kontrak prediksi saat ini belum memuat kolom eksplisit `input_record_id` dan `status` error per record. Ini salah satu gap yang belum sinkron dengan checklist F-12 dan perlu ditambahkan bila ditanya.
+**Catatan final:** kolom `input_record_id`, `model_version`, `predicted_at`, `risk_score`, `risk_tier`, `status` sudah ada dan diverifikasi pada prediksi 2026-11-29 (190 same-day + 3.524 D-D+2); lihat `evidence/F-12-predictions.md`.
 
 ### Freshness prediksi
 
@@ -370,7 +372,7 @@ Cara kerja:
 - **Loki** menyimpan log container dengan retensi 7 hari (`168h`).
 - **Alloy** mengumpulkan log container lewat `docker-socket-proxy` read-only, lalu mengirim ke Loki.
 - Alloy juga meredaksi token Telegram, header Authorization, password, dan secret umum.
-- **Catatan audit:** konfigurasi proxy saat ini menimbulkan error 403 saat Alloy melakukan discovery label network; perlu izin `NETWORKS=1` pada proxy atau penyesuaian konfigurasi. Selain itu, log aplikasi sebagian besar masih `print` biasa, belum JSON terstruktur dengan `severity`, `service`, `run_id`.
+**Catatan final:** Alloy proxy sudah memakai `NETWORKS=1`, structured log JSON `timestamp/severity/service/run_id` aktif untuk API/producer/consumer/flow/worker host, dan tracing error + alert tervalidasi; lihat `evidence/F-14-observability.md` dan `F-15-alerts.md`.
 
 ### Tiga alert Prometheus
 
@@ -382,7 +384,7 @@ Rule ada di `infra/prometheus/rules/karhutla.yml`:
 
 Alertmanager sudah aktif dan dikonfigurasi mengirim notifikasi ke **Telegram** (token/chat id di `.env`, config dirender lewat `scripts/render_alertmanager.py`).
 
-**Catatan audit jujur:** checklist F-15 meminta alert A = job Prefect gagal, B = lag/freshness, C = resource RAM/disk. Saat ini yang terpasang adalah producer down, lag/freshness, dan API error rate. Alert job Prefect gagal dan alert resource (RAM/disk dengan node_exporter/cAdvisor) belum ada; runbook alert juga masih memetakan alert A ke API error rate. Bukti timeline trigger–delivery–clear juga belum lengkap, baru satu uji kirim Telegram.
+**Catatan final:** Alert A `KarhutlaPrefectJobFailed`, B `KarhutlaConsumerLagOrFreshnessHigh` (polling >30 menit), dan C `KarhutlaNodeResourceHigh` (RAM/disk >93%) sudah terpasang dan diuji end-to-end trigger?Alertmanager?Telegram?clear/resolved; lihat `evidence/F-15-alerts.md` dan `docs/runbooks/alert.md`.
 
 ---
 
@@ -405,7 +407,7 @@ Alertmanager sudah aktif dan dikonfigurasi mengirim notifikasi ke **Telegram** (
 - `.env` tidak di-commit (gitignored), `.env.example` hanya placeholder.
 - File hasil render (`infra/authelia/configuration.yml`, `users.yml`, `infra/alertmanager/alertmanager.yml`) gitignored.
 - CI menjalankan gitleaks untuk working tree.
-- **Catatan audit:** riwayat Git lama masih mengandung hash password demo yang sudah dirotasi. Jika repo dibagikan publik, riwayat perlu dibersihkan (`git filter-repo`) dengan persetujuan pemilik.
+**Catatan final:** hash demo lama di riwayat Git sudah dirotasi; file users.yml tidak lagi ter-track; riwayat tidak ditulis ulang tanpa persetujuan pemilik (risk register R-02, prosedur `git filter-repo` di `docs/security.md`).
 
 ### Governance data
 
@@ -424,58 +426,59 @@ Alertmanager sudah aktif dan dikonfigurasi mengirim notifikasi ke **Telegram** (
 - `scripts/backup_garage.py`: backup/restore objek bucket Garage per prefix (terpisah dari `task backup` utama).
 - Output backup: `backups/<stamp>/` berisi `postgres.dump`, `iceberg/`, `manifest.json` (memuat `created_at`, `git_commit`, path, ukuran).
 - `docs/runbooks/recovery.md` mendokumentasikan RPO 24 jam dan RTO 1 jam layanan / 2 jam Gold, jadwal backup Windows, serta langkah uji restart.
-- **Catatan audit:** `task backup` utama belum memasukkan backup Garage; backup Garage masih manual lewat script terpisah. Artefak drill restore terbaru belum tersimpan di `evidence/artifacts`.
+**Catatan final:** `scripts/backup.py` sudah mencakup Postgres, Iceberg, Garage (sha256 per objek), dan MLflow; restore Postgres/Iceberg/Garage/MLflow dan failure timeline 19 Des 2026 terverifikasi di `evidence/F-17-recovery.md` dan `docs/runbooks/recovery.md`.
 
 ### Testing & CI
 
 - Unit test: ratusan test (`tests/unit/`), fixture tersedia, `pytest`, `ruff`, dan `dbt build` dijalankan di CI GitHub Actions.
 - CI juga menjalankan `scripts/check_docs_numbers.py` untuk memastikan angka dokumen cocok dengan `evidence/numbers.json`.
 - Ada 4 berkas integration test (Garage Bronze, Iceberg Garage, Postgres serving, Feast PIT), tetapi test tersebut di-skip bila env/DSN tidak tersedia.
-- **Catatan audit:** integration test belum terbukti PASS di lingkungan bersih dalam CI (karena butuh service hidup); perlu dijalankan dengan service container atau direkam hasilnya. Saat audit di mesin ini, `pytest tests/unit` berjalan lebih lama dari catatan artefak (timeout >5 menit) sehingga durasi perlu dicek ulang.
+**Catatan final:** 590 unit test/66 berkas lulus exit 0, coverage **76,19%** (ambang 40% via `fail_under=40`); integration test 4/4 PASS per berkas (catatan: satu invocation gabungan timeout lokal 280 dtk); `docs/TESTING.md`, `evidence/F-18-tests.md`; CI menjalankan lint/cov/dbt/gitleaks.
 - Reproducibility: seed ML tetap, konfigurasi beku ber-hash, `git_commit` dicatat di MLflow dan backup manifest, `evidence/numbers.json` sebagai angka kanonik.
 
 ---
 
-## 10. Status Implementasi Requirement F-01 – F-20 (jujur untuk UAS)
+## 10. Status Implementasi Requirement F-01 - F-20 (final 19 Desember 2026)
 
-| Req | Topik | Status saat audit | Inti yang sudah ada / catatan |
+| Req | Topik | Status final | Bukti/inti |
 |---|---|---|---|
-| F-01 | Deployment & isolasi | Sebagian | Compose banyak service, network, volume, healthcheck, SSO. Perlu inventory port/volume di runbook, resource limit lengkap, bukti redeploy clone bersih & data selamat setelah restart. |
-| F-02 | Batch & schedule | Sebagian | Ingest Open-Meteo/FIRMS/MCD64A1, manifest, checksum, retry, 2 deployment terjadwal. Raw Open-Meteo masih menulis objek baru per `run_id`; idempotensi raw belum penuh, `batch_id` masih `run_id`. |
-| F-03 | Transformasi, retry, backfill | Sebagian | dbt/Python, business key jelas, backfill FIRMS/Open-Meteo, rerun idempoten. Silver masih full rebuild (belum incremental); policy merge revisi FIRMS belum ditulis; bukti input-output backfill perlu diperbarui. |
-| F-04 | Stream processing | Sebagian | Producer, Redpanda, consumer, commit manual, DLQ, metrik lag. Bukti consumer memproses otomatis, grafik lag/throughput, dan restart saat pending belum tersimpan. |
-| F-05 | Event-time, late data, dedup | Sebagian | `event_time` vs `ingest_time`, dedup `event_id`, DLQ, watermark freshness. Policy allowed lateness dan metrik `late_dropped` belum ada; bukti agregat sebelum/sesudah dedup dan replay DLQ belum ada. |
-| F-06 | Medallion | Sebagian | Bronze 3 sumber, Silver, Gold 4 tabel, transaksi/agregat. Catatan: scar Okt–Nov belum tersedia sehingga label tersebut incomplete; lineage per run belum. |
-| F-07 | Penyimpanan analitik | Implementasi selesai | Parquet zstd + Iceberg v2 canonical, snapshot, parity, upsert, schema evolution, expire, backup/restore. Artefak parity snapshot 317k perlu diperbarui; jalur Garage Iceberg belum jalur utama. |
-| F-08 | DQ gate | Sebagian | DQ report JSON, karantina, uji unit, dbt test. Blokir publish otomatis saat DQ gagal belum ada; uji injeksi end-to-end belum tersimpan sebagai artefak. |
-| F-09 | Metadata & lineage | Sebagian | 5 kontrak + katalog Gold 4 tabel + lineage statis. Lineage per run (`run_id` dari Bronze→Silver→Gold) belum ada; katalog raw baru 1 entri. |
-| F-10 | Serving SQL & API | Selesai dengan catatan | FastAPI read-only, Postgres mart, banyak endpoint, validasi 400, OpenAPI, freshness. `sql/gold` belum berisi file SQL DDL/view (DDL dibuat di Python `sync_marts`). |
-| F-11 | ML dataset & eksperimen | Selesai dengan catatan | LR baseline, LightGBM, split temporal, seed, Feast PIT, MLflow + registry, laporan eksperimen. Artefak MLflow ada di lokal/MLflow, tidak di-commit; ekspor ringkasan ke evidence disarankan. |
-| F-12 | Integrasi inference | Sebagian | Flow inference harian, publish Iceberg + sync, endpoint prediksi, `model_version`, `predicted_at`. Belum ada kolom `input_record_id` dan `status` error per record sesuai checklist. |
-| F-13 | Dashboard | Selesai dengan catatan | Dashboard React + portal, filter tanggal/provinsi, freshness, panel prediksi, tes rekonsiliasi.  bug limit panel prediksi di `docs/sisa-pekerjaan.md`. |
-| F-14 | Metrics & structured logs | Sebagian | Prometheus, Grafana, Loki, Alloy + redaksi, `/metrics`, audit JSONL. Log aplikasi belum JSON terstruktur (`severity`, `service`, `run_id`); metrik status/durasi/row count job Prefect belum ada; Alloy masih error 403 dari proxy. |
-| F-15 | Tiga alert | Sebagian | 3 rule + Alertmanager + Telegram. Jenis alert belum persis A job gagal, B lag/freshness, C resource; belum ada node_exporter/cAdvisor, alert Prefect failure, dan bukti timeline trigger-delivery-clear. |
-| F-16 | Keamanan | Sebagian | Authelia/Caddy, 3 role, 401/403 tests, audit log, secret `.env`, gitleaks. Riwayat Git masih memuat hash demo lama (sudah dirotasi); role operator belum punya job yang mengubah data. |
-| F-17 | Recovery/backup | Sebagian | Script backup/restore Postgres+Iceberg+Garage, drill lokal, runbook RPO/RTO. `task backup` belum mencakup Garage; artefak drill terbaru belum tersimpan di evidence; uji restart komponen belum terekam. |
-| F-18 | Tests & reproducibility | Sebagian | Unit test, lint, CI, dbt build, cek angka. Integration test di-skip tanpa service hidup; bukti PASS di lingkungan bersih belum ada. |
-| F-19 | Profiling & trade-off | Sebagian | Script benchmark, CSV, grafik, metode. Baru 5 sampel (checklist meminta 30), belum ada stream freshness p50/p95, disk/resource usage, before/after, dan analisis bottleneck. |
-| F-20 | Demo & laporan | Sebagian | README, laporan, PPTX, demo script, runbook, evidence index. Dokumen laporan/demo masih memuat angka lama (30 Sep) dan belum ada video serta tabel kontribusi anggota; evidence table terlalu optimistis untuk beberapa item. |
+| F-01 | Deployment & isolasi | Selesai | Clean-clone deploy `f6a1b98` + restart 7 container data identik; healthcheck/resource limit/loopback/topologi (`evidence/F-01-deployment.md`) |
+| F-02 | Batch & schedule | Selesai | 3 deployment Prefect auto-scheduled Completed; idempotensi raw 5 objek; retry gagal -> sukses (`F-02`) |
+| F-03 | Transformasi, retry, backfill | Selesai | Policy merge FIRMS SP > non-NRT > NRT; Silver incremental setara dbt; backfill dua kali 18/18 skip (`F-03`, `docs/transform-policy.md`) |
+| F-04 | Stream processing | Selesai | Consumer otomatis; restart backlog lag 3 -> 0; topik 3 partisi/retensi 7 hari; CSV/SVG lag-throughput (`F-04`) |
+| F-05 | Event-time, late, dedup, DLQ | Selesai | Late drop `firms_late_dropped_total=1`; out-of-order accepted; malformed -> DLQ; repair replay + `replay_dlq.py`; dedup 1.067.504 -> 1.064.494 (`F-05`, `docs/streaming-policy.md`) |
+| F-06 | Medallion | **Sebagian (blocker eksternal)** | Bronze/Silver/Gold + metadata/lineage lengkap; **MCD64A1 Okt-Nov 0 granule** -> label scar belum final & retrain ditahan (`F-07/08/09`, `docs/data-dictionary.md`) |
+| F-07 | Penyimpanan analitik | Selesai | Parquet zstd + Iceberg v2 canonical; snapshot 4 tabel, parity, upsert, schema evolution, expire, backup/restore; integration Garage PASS (`F-07`, `ADR-002`) |
+| F-08 | DQ gate | Selesai | DQ Open-Meteo terbaru passed 0 rejected; FIRMS 1.067.504 -> 1.064.494 unik (3.010 duplikat), 0 quarantine; threshold gate (`F-08`) |
+| F-09 | Metadata & lineage | Selesai | Katalog 4 Gold + 4 raw lengkap (owner/schema/classification/retention/refresh/location/consumers); lineage nyata Bronze -> Silver -> Gold -> Consumer dengan `run_id` (`F-09`) |
+| F-10 | Serving SQL & API | Selesai | 4 mart Postgres, 13 endpoint, OpenAPI, 11 contoh sukses + tanggal invalid 400 (`F-10`, `docs/serving.md`) |
+| F-11 | ML dataset & eksperimen | Selesai | MLflow 2 run test set sama (5.302/635): PR-AUC LR 0,6311 vs LGBM 0,7156; tags code/dataset/model version + Model Registry v1 READY (`F-11`, `docs/ml-experiment-log.md`) |
+| F-12 | Integrasi inference | Selesai | Prediksi 2026-11-29: 190 same-day + 3.524 D-D+2; total 8.430 (termasuk 4.716 historis); `input_record_id`/`status`/`model_version`; stale=false (`F-12`) |
+| F-13 | Dashboard | Selesai | Walkthrough 5 halaman 200; rekonsiliasi API vs SQL 2 rentang hotspot/FRP & 2 horizon prediksi cocok sempurna (`F-13`) |
+| F-14 | Metrics & structured logs | Selesai | Prometheus, structured log JSON + `run_id`, tracing error inference/API, Grafana/Loki/Alloy (`F-14`) |
+| F-15 | Tiga alert | Selesai | Alert A job gagal, B lag/polling freshness, C resource >93%; timeline trigger -> Telegram -> resolved; runbook (`F-15`) |
+| F-16 | Keamanan | Selesai | Access matrix, 401/403 tests 35 passed, audit log `run_id`, config/secret audit 0 temuan tracked, risk register + threat checklist; `AUTH_REQUIRED=false` hanya lokal (`F-16`) |
+| F-17 | Recovery/backup | Selesai | Backup segar 20261219T022547Z + checksum; restore Postgres/Iceberg RTO 33,64 dtk ok, Garage 2.704 objek verified, MLflow 40 file verified; failure timeline API 12,73 dtk (`F-17`) |
+| F-18 | Tests & reproducibility | Selesai | Coverage 76,19% >= 40%; 590 unit test/66 berkas lulus; integration 4/4 PASS per berkas; `docs/TESTING.md`; CI lint/cov/dbt/gitleaks (`F-18`) |
+| F-19 | Profiling & trade-off | Selesai | Benchmark serving before/after, batch 5 sampel ~10,6 dtk/31-40rb baris/dt, stream freshness event+poll, resource/disk, config diff, bottleneck; CSV/grafik (`F-19`, `docs/benchmark.md`) - bukan SLA |
+| F-20 | Demo & laporan | Selesai | Laporan final, PPTX 13 slide, demo script + video visual walkthrough senyap 82 dtk, evidence table, daftar kontribusi template, spreadsheet checklist diperbarui, pemetaan spesifikasi (`F-20-demo-report.md`, `docs/pemetaan-spesifikasi.md`) |
+
 
 **Cara menjawab jika ditanya "sudah sampai mana?"**
 
-> "Secara implementasi inti sudah berjalan end-to-end: Bronze, Silver, Gold, Iceberg, serving, dashboard, ML training dan inference, autentikasi, observability, dan backup/restore. Ada beberapa item yang masih sebagian terutama pada bukti formal dan hardening: idempotensi raw, transformasi inkremental, policy late data, blokir DQ otomatis, lineage per run, structured logging, penyesuaian jenis alert, integration test bersih, benchmark 30 sampel, dan kelengkapan dokumen/evidence."
+> "Secara implementasi inti sudah berjalan end-to-end dan seluruh requirement F-01-F-20 sudah dibuktikan, kecuali F-06 yang sebagian karena blocker eksternal: granule MCD64A1 Oktober-November 2026 belum tersedia sehingga label scar belum final dan retrain model ditahan. Pipeline Bronze/Silver/Gold, Iceberg, serving, dashboard, ML/MLflow, inference, observability, alert, security, backup/restore, testing, benchmark, dan dokumen/demo sudah selesai; residual teknis dicatat jujur di laporan akhir."
 
 ---
 
 ## 11. Batasan dan Catatan Jujur yang Perlu Disampaikan
 
-1. **MCD64A1 Oktober–November 2026 belum dirilis** saat pengembangan, sehingga `burn_scar_monthly` hanya mencakup Agustus–September dan sebagian besar label scar Oktober–November `incomplete`. Jangan retrain model sebelum label lengkap.
-2. **Cuaca November** sempat gagal di satu backfill; status terbaru menyebut cuaca/FIRMS November sudah lengkap lokal, tetapi dokumen evidence lama masih menyebut gagal — perlu diselaraskan.
-3. **Prediksi yang tersimpan di snapshot lokal saat ini adalah 30 September 2026** (1.192 same-day + 3.524 D–D+2). Status handoff lain sempat menyebut prediksi 11–12 Desember di mesin lain; laporan final harus memilih satu snapshot kanonik dan menyelaraskan semua angka.
-4. **`/health` saat audit menunjukkan `stale = true`** karena snapshot Iceberg dipublikasikan 29 November 2026; perlu `task gold-refresh` dan inference ulang untuk data terbaru.
-5. **Status layanan:** semua service utama sudah berjalan. Yang belum normal: Alloy error 403 dari docker-socket-proxy, worker container belum bisa import LightGBM karena `libgomp.so.1`, dan jadwal Windows Task Scheduler belum terpasang di mesin ini (jadwal Prefect sudah terdaftar).
-6. **Dokumen ADR-001, ADR-004, ADR-005** di repo masih berupa stub `Proposed/TBD`, padahal keputusannya sudah ada di dokumen checklist/sheet terpisah; perlu diisi ke repo sebelum dikumpulkan.
-7. **Build worker image** sempat lama karena resolver pip; tetapi container yang berjalan tetap hidup. Untuk jangka panjang tambahkan `libgomp1` di Dockerfile dan pin dependency.
+1. **MCD64A1 Oktober-November 2026 belum tersedia (0 granule)**; label scar Oktober-November belum final. Jangan retrain model sebelum label lengkap. Prediksi terakhir adalah snapshot 2026-11-29 (190 same-day + 3.524 D-D+2; total tabel 8.430 = 4.716 historis 30 Sep + 3.714 terkini) dan retrain model scar ditahan (F-06 blocker).
+2. **Open-Meteo weather November** gagal HTTP 400 saat backfill archive; forecast harian tetap berjalan. Data cuaca November historis tidak lengkap dan dicatat di `docs/data-sources.md`/`evidence/F-03-backfill.md`.
+3. **Snapshot kanonik lokal adalah 2026-11-29**; `/health` menunjukkan `latest_date=2026-11-29`, `iceberg.stale=false`, `predictions.rows=8430`, `predictions.stale=false`, snapshot Iceberg `published_at=2026-12-18T21:35:39Z`. Screenshot prediksi lama (`same-day-inference.jpg`, `prediction-table-end-to-end.jpg`) adalah bukti historis 30 Sep 2026.
+4. **Status layanan:** seluruh service utama sehat (`scripts/verify_deploy.py` ok, `probe_failures=[]`); Alloy/structured log/tracing dan worker host Windows (Task Scheduler) sudah diperbaiki; resource uji sudah dibersihkan kecuali group kosong `pkgb-test-20261219` yang tercatat di coordinator Redpanda (offset committed, tidak dipakai produksi).
+5. **ADR-001, ADR-004, ADR-005 sudah berstatus Accepted** dengan bukti; ADR-002/003 sudah ditambah update bukti final. Seluruh ADR ada di `docs/adr/`.
+6. **Residual yang diakui:** VM produksi terpisah belum diuji; backup lokal single-host belum off-site; state Prefect/Redpanda dipulihkan via rebuild/replay; benchmark bukan SLA; integration test 4/4 PASS per berkas tetapi satu invocation gabungan timeout lokal 280 dtk; 3 commit lama hash demo dirotasi tanpa rewrite riwayat (butuh persetujuan pemilik); operator read-only; video demo saat ini visual walkthrough senyap (tanpa presenter/voice-over); nama anggota di `docs/contributions.md` masih placeholder untuk diisi.
+7. **Tidak ada data sintetis untuk dataset.** Uji fault injection/DLQ memakai salinan event asli yang dimodifikasi di topik/prefix terisolasi dan terdokumentasi.
 
 ---
 
@@ -491,7 +494,7 @@ Bisa dibacakan kurang lebih 3–5 menit:
 6. **Serving:** `sync_marts` menyalin snapshot Iceberg ke PostgreSQL. FastAPI read-only menyajikan endpoint hotspot, FRP, scar, cuaca, AQ, peta sel, dan prediksi. Dashboard React membaca API.
 7. **ML:** Fitur dari Gold didaftarkan ke Feast, diambil dengan point-in-time join, lalu training LR baseline dan LightGBM dicatat di MLflow. Split berbasis waktu, metrik PR-AUC, konfigurasi beku. Inference harian menulis prediksi same-day dan D–D+2 dengan `model_version` dan `predicted_at`.
 8. **Operasional:** Prometheus/Grafana untuk metrik, Loki/Alloy untuk log, Alertmanager ke Telegram. Authelia/Caddy untuk SSO dan role viewer/operator/admin, audit log akses. Backup Postgres + Iceberg + Garage, drill restore diuji.
-9. **Penutup jujur:** Inti pipeline sudah berjalan end-to-end; pekerjaan lanjutan mencakup granule scar Oktober–November, retrain setelah label lengkap, hardening idempotensi raw, DQ gate, lineage per run, alert, integration test bersih, benchmark, dan penyelarasan dokumen.
+9. **Penutup jujur:** Inti pipeline berjalan end-to-end dengan bukti F-01-F-20; satu-satunya requirement yang belum penuh adalah F-06 karena granule scar MCD64A1 Oktober-November 2026 belum tersedia sehingga label scar belum final dan retrain ditahan. Residual teknis lain (VM produksi, backup off-site, benchmark bukan SLA, video walkthrough senyap, nama kontribusi) dicatat di laporan akhir.
 
 ---
 

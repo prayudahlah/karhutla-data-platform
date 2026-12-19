@@ -35,9 +35,9 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - F-17 Selesai (backup segar 20261219T022547Z + checksum; restore Postgres/Iceberg RTO 33,64 dtk ok, Garage 2.704 objek verified, MLflow 40 file verified, failure/recovery API 12,73 dtk; cleanup; recovery runbook)
 - F-18 Selesai (coverage 76,19% ?40% + fail_under=40; 590 test/66 berkas lulus; integration 4/4 PASS per berkas; docs/TESTING.md; CI lint/cov/dbt/numbers/gitleaks)
 - F-19 Selesai (profile serving before/after, batch 5 sampel ~10,6 dtk/31?40rb baris/dt, stream freshness event+poll p50/p95, resource/disk, config diff, bottleneck, CSV/grafik; bukan SLA)
-- F-20 Sebagian (dokumen/ADR/spreadsheet/video masih perlu sinkron)
+- F-20 Selesai (final 19 Des 2026: laporan akhir, PPTX 13 slide, demo script + video visual walkthrough senyap 82 dtk, pemetaan F-01-F-20, daftar kontribusi template, spreadsheet checklist diperbarui; blocker F-06 & residual dicatat jujur)
 
-## Langkah berikutnya (P1)
+## Langkah berikutnya (P1 — historis, sudah ditutup Paket A–E)
 
 1. Bukti end-to-end Alert A/B/C + delivery Telegram + resolved.
 2. Tracing satu error via `run_id` JSON log → Loki → Prefect; simpan contoh.
@@ -111,3 +111,21 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - Topik/container/prefix uji Paket B (`firms.hotspot.test`, `bronze/_pkgb_test/...`) dibersihkan setelah artefak bukti disimpan; group uji kosong `pkgb-test-20261219` masih tercatat di coordinator Redpanda (offset committed, tidak dipakai produksi). Data produksi tidak diubah selain redeploy consumer untuk perbaikan bug offset.
 - Worker Prefect lokal = host Windows (Task Scheduler); jangan aktifkan container worker bersamaan tanpa migrasi path katalog Iceberg.
 - API lokal `:8010` memakai `AUTH_REQUIRED=false` dari `compose/local.override.yml` (khusus pengembangan); akses publik lewat Caddy/Authelia.
+
+## Update 19 Des 2026 - Paket F (F-20 & finalisasi dokumen selesai)
+
+| Item | Status | Bukti / verifikasi |
+|---|---|---|
+| Laporan akhir & panduan | Selesai | `docs/final-report.md` (status F-01-F-20, angka snapshot 2026-11-29, residual jujur); `docs/panduan-uas.md` tabel status final bagian 10 + banner; `docs/status-handoff.md` & `docs/sisa-pekerjaan.md` disinkronkan; `README.md` status final. |
+| Slide presentasi | Selesai | `docs/slides-karhutla.pptx` 13 slide (350.601 byte) mencakup arsitektur, sumber/kontrak, medallion/DQ/lineage, Iceberg/serving/dashboard, batch/stream, ML/MLflow/inference, observability/alert, security/audit, recovery/testing/benchmark, evidence/kontribusi. |
+| Demo script & video | Selesai (catatan jujur) | `docs/demo.md` skrip 15-20 menit dengan URL/angka aktual; `docs/demo-karhutla-20261219.mp4` 1.200.477 byte, 82,03 dtk, H.264 1920x1080, visual walkthrough senyap dari output aktual & evidence (bukan presenter/voice-over; rekam ulang mengikuti `docs/demo.md` bila diminta). Validasi live API: `/health` 200 `predictions.rows=8430`, h0 total=190, h2 total=3524. |
+| Evidence table, pemetaan, kontribusi | Selesai | `evidence/README.md` baris F-20 diperbarui + `evidence/F-20-demo-report.md`; `docs/pemetaan-spesifikasi.md` 20 requirement ke bukti/perintah; `docs/contributions.md` template peran & penjelasan (nama anggota placeholder `(isi nama)` wajib diisi mahasiswa). |
+| ADR & data docs | Selesai | `docs/adr/ADR-001-broker.md`, `ADR-004-inference.md`, `ADR-005-recovery.md` berstatus Accepted + bukti; `ADR-002`/`ADR-003` update bukti final; `docs/data-sources.md` lengkap (lisensi/volume/keterbatasan/non-sintetis); `docs/data-dictionary.md` 277 baris dari kontrak raw/Gold + ringkasan Silver. |
+| Spreadsheet checklist | Selesai | Backup asli `Checklist (2).backup-20261219.xlsx` di Downloads; `Checklist (2).xlsx` diperbarui: Definisi Hasil Minimum 3/3 Sudah + bukti; Arsitektur 8/8 Sudah + bukti; ADR-01..05 ditambah status final Accepted + bukti; FR F-01..F-20: 19 Selesai, F-06 `Sebagian (blocker eksternal)`, Notes/Bukti aktual + path evidence. |
+| Validasi akhir | Selesai | Full unit coverage exit 0 (590 test/66 berkas, 76,19%), `ruff check .` bersih, `scripts/check_docs_numbers.py` 9/9, Compose config valid, `scripts/verify_deploy.py` ok; lihat ringkasan di `evidence/F-20-demo-report.md`. |
+
+### Residual setelah Paket F (jujur)
+- **F-06 tetap sebagian/blocker eksternal:** MCD64A1 Oktober-November 2026 = 0 granule; label scar belum final; retrain model ditahan; prediksi terakhir snapshot 2026-11-29. Cek ulang CMR berkala; jangan klaim scar/retrain selesai.
+- Video demo saat ini **visual walkthrough senyap** dari output aktual/evidence; bila diminta presenter/voice-over, rekam layar mengikuti `docs/demo.md`.
+- `docs/contributions.md` masih memuat placeholder `(isi nama)`; isi nama & pastikan setiap anggota menjelaskan komponennya.
+- Residual lain tidak berubah: VM produksi terpisah belum diuji; backup lokal single-host belum off-site; benchmark bukan SLA; integration gabungan timeout lokal (per berkas PASS); screenshot prediksi lama historis 30 Sep; 3 commit lama hash demo dirotasi tanpa rewrite riwayat (butuh persetujuan pemilik); operator read-only; Open-Meteo weather November gagal HTTP 400 archive; group uji kosong `pkgb-test-20261219` masih tercatat.

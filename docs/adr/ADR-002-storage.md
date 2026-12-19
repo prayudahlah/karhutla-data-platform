@@ -102,3 +102,16 @@ Bukti F-07:
 - schema evolution menambah kolom tanpa rewrite;
 - expire menyisakan minimal N snapshot;
 - backup/restore katalog diuji.
+
+## Update 19 Des 2026 ? status bukti final
+
+- Warehouse Garage `s3://lakehouse/gold/iceberg` sudah diverifikasi berfungsi
+  (mirror Gold, integration test `tests/integration/test_iceberg_garage.py`
+  PASS 19 Des 2026); katalog lokal + mirror Garage aktif.
+- Snapshot aktif 2026-11-29: 4 tabel (termasuk `risk_prediction_daily` 8.430
+  baris), `published_at=2026-12-18T21:35:39Z`; parity `publish --check` exit 0.
+- Artifact MLflow disimpan di volume container via `--serve-artifacts
+  --artifacts-destination /mlflow/artifacts` dan ikut backup F-17.
+- Catatan transisi konsumen ML: baseline same-day masih memakai Parquet
+  `hotspot_cell_day`; model D-D+2 memakai `cell_daily`; dicatat sebagai residual
+  transisi yang tidak mengubah kontrak canonical Iceberg.

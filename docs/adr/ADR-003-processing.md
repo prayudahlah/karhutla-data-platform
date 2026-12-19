@@ -56,3 +56,19 @@ node lewat Tailscale, dan waktu pengerjaan terbatas.
   langsung dari pilihan at-least-once.
 - Consumer bisa dipindah ke node lain tanpa mengubah kode: cukup ganti
   `REDPANDA_BROKERS` dan `GARAGE_ENDPOINT`.
+
+## Update 19 Des 2026 ? hardening & bukti final
+
+- Resource budget `mem_limit`/`cpus` diterapkan ke seluruh service long-running
+  di Compose (20 aktif profil lokal + `prefect-worker` container; `redpanda-init`
+  one-shot dikecualikan); healthcheck seluruh long-running service diverifikasi
+  (`docs/runbooks/deploy.md`, Paket C).
+- Bukti stream end-to-end: consumer otomatis, restart backlog lag 3?0, allowed
+  lateness/watermark, DLQ + replay (`evidence/F-04-streaming.md`,
+  `F-05-late-dlq.md`); policy `docs/streaming-policy.md`; event/offset/partition
+  terverifikasi dengan topik terisolasi salinan event asli.
+- Batch Prefect terjadwal otomatis + retry + idempotensi raw terverifikasi
+  (`evidence/F-02-openmeteo-bronze.md`, `F-03-backfill.md`).
+- Benchmark 19 Des 2026 mengukur serving p95, batch throughput, stream freshness,
+  resource/disk (`evidence/F-19-benchmark.md`); angka bukan SLA dan bervariasi
+  pada laptop.
