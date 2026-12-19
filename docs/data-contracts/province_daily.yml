@@ -2,6 +2,7 @@ name: province_daily
 owner: Kelompok 8 - Batch
 layer: gold
 status: implemented
+refresh_schedule: "harian setelah dbt Gold selesai (flow gold-daily 03:00 WIB; rebuild manual task gold-build)"
 location:
   storage: Garage (S3-compatible)
   bucket: lakehouse

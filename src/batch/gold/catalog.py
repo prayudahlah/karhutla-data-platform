@@ -61,6 +61,7 @@ CATALOG_FIELDS: tuple[str, ...] = (
     "business_key",
     "location",
     "freshness",
+    "refresh_schedule",
     "quality_rules",
     "consumers",
     "source_models",
@@ -71,7 +72,25 @@ DEFAULT_CONTRACT_DIR = Path("docs/data-contracts")
 DEFAULT_OUTPUT_DIR = Path(
     os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog")
 )
+DEFAULT_EVENTS_PATH = Path("lineage/events.jsonl")
 
+
+
+def load_lineage_events(path: Path) -> list[dict[str, Any]]:
+    """Baca event lineage JSONL bila tersedia (untuk lineage per-run)."""
+    if not path.is_file():
+        return []
+    events: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            payload = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict):
+            events.append(payload)
+    return events
 
 def _load_contract(path: Path) -> dict[str, Any]:
     payload = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -100,8 +119,9 @@ def build_catalog(
 def build_lineage(
     contract_dir: Path = DEFAULT_CONTRACT_DIR,
     run_id: str | None = None,
+    events_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Bangun lineage Bronze -> Silver -> Gold dari kontrak."""
+    """Bangun lineage Bronze -> Silver -> Gold + event run/job/consumer."""
     silver_to_gold: dict[str, list[str]] = {}
     for name in IMPLEMENTED_TABLES:
         contract = _load_contract(contract_dir / f"{name}.yml")
@@ -140,7 +160,7 @@ def build_lineage(
                 }
             )
 
-    return {
+    payload: dict[str, Any] = {
         "layer": "gold",
         "run_id": run_id,
         "node_count": len(nodes),
@@ -148,6 +168,11 @@ def build_lineage(
         "nodes": nodes,
         "edges": edges,
     }
+    if events_path is not None:
+        events = load_lineage_events(events_path)
+        payload["event_count"] = len(events)
+        payload["events"] = events
+    return payload
 
 
 def write_artifacts(
@@ -205,13 +230,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="penanda run, mis. tanggal build (default: GOLD_RUN_ID / invocation_id dbt)",
     )
+    parser.add_argument(
+        "--events",
+        default=str(DEFAULT_EVENTS_PATH),
+        help="path JSONL lineage events untuk lineage per-run (default: lineage/events.jsonl)",
+    )
     args = parser.parse_args(argv)
 
     run_id = args.run_id or _default_run_id()
     contract_dir = Path(args.contracts)
     output_dir = Path(args.out)
     catalog = build_catalog(contract_dir, run_id)
-    lineage = build_lineage(contract_dir, run_id)
+    events_path = Path(args.events)
+    lineage = build_lineage(
+        contract_dir, run_id, events_path=events_path if events_path.is_file() else None
+    )
     written = write_artifacts(output_dir, catalog, lineage)
     print(
         json.dumps(
@@ -219,6 +252,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "tables": catalog["table_count"],
                 "nodes": lineage["node_count"],
                 "edges": lineage["edge_count"],
+                "events": lineage.get("event_count", 0),
                 "files": [str(path) for path in written],
             },
             indent=2,

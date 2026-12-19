@@ -2,6 +2,7 @@ name: risk_prediction_daily
 owner: Kelompok 8 - Batch
 layer: gold
 status: implemented
+refresh_schedule: "harian via deployment ml-inference-daily 04:00 WIB setelah gold-daily"
 location:
   storage: Garage (S3-compatible)
   bucket: lakehouse

@@ -1,0 +1,88 @@
+{
+  "requirement": "F-17 failure/recovery timeline untuk satu komponen",
+  "started_at": "2026-12-19T02:32:41.586106+00:00",
+  "events": [
+    {
+      "ts": "2026-12-19T02:32:41.586106+00:00",
+      "event": "controlled_stop_begin",
+      "target": "karhutla-api"
+    },
+    {
+      "ts": "2026-12-19T02:32:44.134787+00:00",
+      "event": "stopped",
+      "exit_code": 0
+    },
+    {
+      "ts": "2026-12-19T02:32:48.340160+00:00",
+      "event": "failure_observed",
+      "probe": {
+        "status": null,
+        "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+      }
+    },
+    {
+      "ts": "2026-12-19T02:32:49.207328+00:00",
+      "event": "start_issued",
+      "exit_code": 0
+    },
+    {
+      "ts": "2026-12-19T02:32:55.392809+00:00",
+      "event": "livez_200",
+      "probe": {
+        "status": 200,
+        "body": "{\"status\":\"ok\"}"
+      }
+    }
+  ],
+  "failure_probe": {
+    "status": null,
+    "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  "recovered": true,
+  "recovery_observed_at": "2026-12-19T02:32:55.392809+00:00",
+  "recovery_duration_seconds": 12.73,
+  "post_recovery_health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "row_counts": {
+        "province_daily": 3420,
+        "burn_scar_monthly": 68,
+        "cell_daily": 317160
+      },
+      "latest_date": "2026-11-29",
+      "latest_ingest": "2026-11-29T10:40:43",
+      "province_count": 38,
+      "iceberg": {
+        "status": "ok",
+        "published_at": "2026-12-18T21:35:39.181473+00:00",
+        "age_hours": 4.96,
+        "stale": false,
+        "snapshots": {
+          "cell_daily": 1629298236550202848,
+          "province_daily": 2172938292655627722,
+          "burn_scar_monthly": 4263731576903230026,
+          "risk_prediction_daily": 5584993742253130781
+        }
+      },
+      "predictions": {
+        "status": "ok",
+        "rows": 8430,
+        "latest_date": "2026-11-29",
+        "latest_target_date": "2026-12-01",
+        "latest_predicted_at": "2026-12-18T21:35:30.551554+00:00",
+        "age_hours": 4.96,
+        "stale": false,
+        "stale_after_hours": 26
+      }
+    }
+  },
+  "post_recovery_container_status": "Up 11 seconds (healthy)",
+  "data_integrity_ok": true,
+  "expected_row_counts": {
+    "cell_daily": 317160,
+    "province_daily": 3420,
+    "burn_scar_monthly": 68
+  },
+  "note": "API dihentikan terkontrol, kegagalan /livez teramati, lalu API dijalankan kembali dan health + data diverifikasi. Bukti restart container stateful (postgres/garage/redpanda/prefect/mlflow) ada di f01-restart-persistence-20261219.json."
+}

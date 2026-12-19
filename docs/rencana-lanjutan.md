@@ -130,3 +130,12 @@ Status: P0 selesai diimplementasikan dan diuji pada branch `dev` (16 Desember 20
 - [x] F-16 keamanan & audit: access matrix, `require_user` seluruh router data JSON, 35 test auth/access/config, audit log `run_id`, config/secret audit tracked 0 temuan, risk register + threat checklist, pembatasan jaringan demo terdokumentasi.
 - Catatan: clean-clone deploy diuji di Docker Desktop lokal; VM produksi terpisah belum. `gitleaks` hanya di CI (host lokal fallback scan); riwayat Git lama hash demo sudah dirotasi dan tidak ditulis ulang tanpa persetujuan pemilik.
 
+---
+
+## Status Paket D ? Metadata/Lineage, MLflow, Recovery (19 Des 2026)
+
+- [x] F-09: rantai lineage nyata Bronze?Silver?Gold?Consumer dengan `run_id` cocok manifest/katalog; `lineage.json` memuat events; metadata 4 Gold + 4 raw lengkap (`refresh_schedule`, owner, schema, classification, retention, location, consumers); tests + evidence.
+- [x] F-11: sinkronisasi 2 run lokal ke MLflow server (`lr-t3-c10` vs `lgbm-t3-vif`) pada test set sama; code/dataset/model version, artifacts, Model Registry v1 READY; bukti perbandingan; bug artifact serving MLflow diperbaiki.
+- [x] F-17: state inventory + recovery runbook; backup segar + checksum; restore Postgres/Iceberg/Garage/MLflow terverifikasi; failure/recovery timeline; cleanup; evidence.
+- Catatan residual: backup single-host, VM produksi belum, Prefect/Redpanda state via rebuild/replay, secret dari secret store, test window ML melihat `seen` (bukti pengembangan).
+

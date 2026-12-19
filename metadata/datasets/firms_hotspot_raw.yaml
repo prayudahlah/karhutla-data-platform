@@ -1,6 +1,8 @@
 name: firms_hotspot_raw
-owner: Kelompok 8
+owner: Kelompok 8 - Batch
 layer: bronze
+refresh_schedule: "polling setiap 10 menit oleh producer stream (flow FIRMS -> Redpanda -> consumer -> Garage Bronze)"
+status: implemented
 location:
   storage: Garage (S3-compatible)
   bucket: lakehouse

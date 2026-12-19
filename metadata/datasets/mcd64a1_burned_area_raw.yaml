@@ -1,6 +1,7 @@
 name: mcd64a1_burned_area_raw
 owner: Kelompok 8 - Batch
 layer: bronze
+refresh_schedule: "bulanan via deployment mcd64a1-bronze-monthly (tanggal 5)"
 status: implemented
 location:
   storage: Garage (S3-compatible)
@@ -29,3 +30,8 @@ consumers:
   - dbt mcd64a1_burn_scar
   - gold.burn_scar_monthly
   - gold.cell_daily
+owner_contact: lihat README repository
+lineage:
+  upstream: NASA CMR / MCD64A1 burned area HDF granules
+  pipeline: flows.burned_area_ingestion -> bronze/mcd64a1 -> batch.silver.mcd64a1.normalize
+  downstream: dbt mcd64a1_burn_scar -> gold.cell_daily, gold.burn_scar_monthly

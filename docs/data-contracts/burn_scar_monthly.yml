@@ -2,6 +2,7 @@ name: burn_scar_monthly
 owner: Kelompok 8 - Batch
 layer: gold
 status: implemented
+refresh_schedule: "mengikuti refresh Gold harian setelah Silver MCD64A1 tersedia; rebuild manual task gold-build"
 location:
   storage: Garage (S3-compatible)
   bucket: lakehouse

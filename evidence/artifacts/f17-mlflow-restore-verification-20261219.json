@@ -1,0 +1,43 @@
+{
+  "backup_dir": "backups\\20261219T022547Z\\mlflow",
+  "target": "logs\\f17_mlflow_restore",
+  "before": {
+    "files": 40,
+    "bytes": 9838766
+  },
+  "after": {
+    "files": 40,
+    "bytes": 9838766
+  },
+  "checksum_match": true,
+  "sqlite": {
+    "integrity": "ok",
+    "counts": {
+      "experiments": 2,
+      "runs": 5,
+      "metrics": 377,
+      "params": 39,
+      "tags": 56,
+      "registered_models": 2,
+      "model_versions": 2
+    },
+    "model_versions": [
+      {
+        "name": "karhutla-hotspot-cell-fire-lr",
+        "version": "1",
+        "run_id": "079fa8dce45440efa55f3730bbd0f9ab",
+        "source": "runs:/079fa8dce45440efa55f3730bbd0f9ab/pipeline.joblib",
+        "status": "READY"
+      },
+      {
+        "name": "karhutla-hotspot-cell-fire-lgbm",
+        "version": "1",
+        "run_id": "02f8b87edbe04912827146dd42448b4a",
+        "source": "runs:/02f8b87edbe04912827146dd42448b4a/model.joblib",
+        "status": "READY"
+      }
+    ]
+  },
+  "model_versions_artifact_missing": [],
+  "ok": true
+}

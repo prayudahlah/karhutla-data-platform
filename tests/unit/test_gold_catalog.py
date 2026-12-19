@@ -30,6 +30,7 @@ def test_catalog_tables_have_owner_and_classification() -> None:
         assert table["layer"] == "gold"
         assert table["classification"] == "public"
         assert table["retention"]
+        assert table["refresh_schedule"]
         assert table["location"]["prefix"].startswith("gold/")
         assert table["schema"]
 
@@ -78,3 +79,31 @@ def test_write_artifacts_creates_valid_json(tmp_path: Path) -> None:
     assert catalog_payload["table_count"] == 4
     assert lineage_payload["run_id"] == "2026-09"
     assert lineage_payload["edge_count"] == len(lineage_payload["edges"])
+
+
+def test_lineage_includes_run_events_when_provided(tmp_path: Path) -> None:
+    events = tmp_path / "events.jsonl"
+    payload = {
+        "run_id": "run-1",
+        "job": "bronze.open_meteo.ingest",
+        "inputs": ["api"],
+        "outputs": ["bronze"],
+        "consumers": ["silver"],
+    }
+    events.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+
+    lineage = build_lineage(CONTRACT_DIR, run_id="run-1", events_path=events)
+
+    assert lineage["event_count"] == 1
+    assert lineage["events"][0]["run_id"] == "run-1"
+    assert lineage["events"][0]["consumers"] == ["silver"]
+
+
+def test_load_lineage_events_ignores_missing_and_invalid_lines(tmp_path: Path) -> None:
+    from batch.gold.catalog import load_lineage_events
+
+    missing = tmp_path / "missing.jsonl"
+    assert load_lineage_events(missing) == []
+    mixed = tmp_path / "mixed.jsonl"
+    mixed.write_text('not-json\n{"run_id":"ok"}\n', encoding="utf-8")
+    assert load_lineage_events(mixed) == [{"run_id": "ok"}]

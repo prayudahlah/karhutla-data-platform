@@ -1,121 +1,152 @@
 # Recovery Runbook
 
-## Backup
+Diperbarui: 2026-12-19 (Paket D — F-17). Bukti drill terbaru:
+`evidence/F-17-recovery.md` dan `evidence/artifacts/f17-*`.
+
+## 1. State inventory (yang harus dipertahankan)
+
+| State | Lokasi | Backup/restore | Recovery bila hilang |
+|---|---|---|---|
+| Object data Bronze/Silver/Gold | Garage bucket `lakehouse` (`s3://lakehouse`) | `scripts/backup.py` (`garage/`, manifest + sha256 per objek); restore `scripts/backup_garage.py restore` | Restore objek dari backup; atau rebuild Silver/Gold dari Bronze dengan normalizer + dbt |
+| Mart serving | Postgres `gold_cell_daily`, `gold_province_daily`, `gold_burn_scar_monthly`, `gold_risk_prediction_daily` | `scripts/backup.py` (`postgres.dump`); `scripts/restore.py` ke DB uji `karhutla_restore` lalu `sync_marts`/restore | Restore dump Postgres atau bangun ulang dari Iceberg (`serving.sync_marts`) |
+| Iceberg canonical + catalog/DB | `data/gold/_iceberg` (catalog SQLite + warehouse Parquet) | `scripts/backup.py` (`iceberg/`); `scripts/restore.py` ke `_iceberg_restore` + parity check | Restore folder Iceberg; atau publish ulang dari Parquet Gold (`batch.gold.publish`) |
+| Model registry + artifacts MLflow | volume `karhutla-mlflow-data` (`/mlflow/mlflow.db` + `/mlflow/artifacts`) | `scripts/backup.py` (`mlflow/`); verifikasi/restore `scripts/restore_mlflow.py` ke target terisolasi | Restore folder MLflow; daftar ulang model dari artifact lokal `data/gold/models` bila perlu |
+| Artefak model/ML lokal | `data/gold/models/`, `mlruns/` | ikut data host/backup opsional; artifact MLflow sudah di volume | `mlruns` dapat disinkronkan ulang via `scripts/sync_mlflow_experiments.py` |
+| Prefect state (deployments/SQLite) | volume `karhutla-prefect-data` | Tidak termasuk `backup.py` (state orkestrasi dapat dibangun ulang) | Daftarkan ulang deployment via `prefect.yaml` / task; host worker tetap Task Scheduler |
+| Redpanda topic config, offsets, broker data | volume `karhutla-redpanda-data` | Tidak termasuk `backup.py` (transient, retensi topik 7/14 hari) | Topik dibuat ulang oleh `redpanda-init`; consumer at-least-once + replay spool `stream/src/replay_spool.py`; Gold/Silver dibangun dari Garage |
+| Watermark/heartbeat/spool producer | `data/batch/state/`, `stream/data/` | State host kecil; salin bersama data host bila perlu | Watermark dibangun ulang dari event; spool pending di-replay |
+| Konfigurasi & secret | `.env`, `infra/authelia/users.yml`, `infra/garage/garage.toml`, rendered config (gitignored) | **Tidak di-commit/di backup otomatis**; simpan di secret store/password manager | Provision ulang dari secret store sebelum `docker compose up` (lihat `docs/runbooks/deploy.md`) |
+
+Prinsip: `backups/` dan seluruh secret tidak pernah di-commit. Backup berisi
+kredensial Garage? Manifest hanya metadata path/byte/checksum; file dump/objek
+tetap di folder `backups/` yang gitignored.
+
+## 2. Backup
 
 ```powershell
-python scripts/backup.py
+python scripts/backup.py --out backups
 ```
 
-Jadwalkan di host (bukan di worker Prefect, karena butuh akses Docker):
+Output `backups/<timestamp>/` berisi `postgres.dump`, `iceberg/`, `garage/`
+(termasuk `manifest.json` per objek dengan sha256), `mlflow/` (SQLite +
+artifacts), dan `manifest.json` (git commit, waktu, jumlah objek/byte, retensi).
 
-```cron
-# setiap hari 04.30
-30 4 * * * cd /opt/karhutla && /usr/bin/env task backup >> logs/backup.log 2>&1
-```
-
-Di Windows (mesin pengembangan ini) jadwal dipasang lewat Task Scheduler:
+Retensi default: 7 harian + 4 mingguan. Jadwal Windows: task **Karhutla Backup**
+harian 04.30 (`scripts/install_schedules.ps1`). Verifikasi manual:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_schedules.ps1
-schtasks /Run /TN "Karhutla Backup"   # uji sekali
+schtasks /Query /TN "Karhutla Backup"
+python scripts/backup.py --out backups
 ```
 
-Status lokal: task **Karhutla Backup** aktif harian 04.30; uji manual berhasil
-membuat `backups/<stamp>/` berisi `postgres.dump`, `iceberg/`, dan
-`manifest.json`.
+## 3. Restore dan verifikasi
 
-Output di `backups/<timestamp>/`:
-
-- `postgres.dump`
-- `iceberg/`
-- `manifest.json`
-
-## Backup Garage
+### Postgres + Iceberg
 
 ```powershell
-python scripts/backup_garage.py backup --prefix silver/firms
+python scripts/restore.py --latest --out backups/restore-report.json
 ```
 
-Contoh restore ke bucket uji:
+Restore Postgres ke database uji `karhutla_restore` dan Iceberg ke
+`data/gold/_iceberg_restore`, lalu parity check 4 tabel. Pastikan `ok=true`,
+`check_exit=0`, row count sesuai snapshot aktif (saat ini 317.160 / 3.420 / 68 /
+8.430). Bersihkan setelah drill:
+
+```powershell
+docker exec karhutla-postgres psql -U karhutla -d postgres -c 'drop database if exists "karhutla_restore"'
+Remove-Item -Recurse -Force data\gold\_iceberg_restore
+```
+
+### Garage
 
 ```powershell
 python scripts/backup_garage.py restore `
   --backup backups/<stamp>/garage `
-  --bucket lakehouse-restore `
+  --bucket lakehouse-f17-restore `
   --prefix restore-test/
 ```
 
-Manifest Garage menyimpan bucket, prefix, jumlah objek, ukuran, dan daftar
-objek. Jangan menyimpan access key/secret di manifest.
+Verifikasi jumlah objek/byte sama dengan manifest backup dan checksum sampel
+sha256 terhadap `backups/<stamp>/garage/manifest.json`; setelah selesai hapus
+bucket uji (`lakehouse-f17-restore`) agar tidak tertinggal. Jangan restore ke
+bucket `lakehouse` produksi tanpa rencana rollback.
 
-## Restore
-
-Restore Postgres ke database uji dan Iceberg ke folder uji. Untuk drill cepat,
-pakai backup terbaru sekaligus (membaca `manifest.json` untuk commit dan waktu
-backup):
+### MLflow
 
 ```powershell
-task backup
-python scripts/restore.py --latest --out backups/restore-report.json
+python scripts/restore_mlflow.py `
+  --backup-dir backups/<stamp>/mlflow `
+  --target backups/mlflow-restore `
+  --out backups/mlflow-restore-report.json
 ```
 
-Atau pilih folder backup secara eksplisit:
+Script menyalin backup ke target terisolasi, membandingkan checksum semua file,
+menjalankan `PRAGMA integrity_check` SQLite, menghitung tabel
+`experiments/runs/metrics/params/tags/registered_models/model_versions`, dan
+memastikan artifact setiap model version tersedia. Hapus folder target setelah
+drill.
 
-```powershell
-python scripts/restore.py `
-  --backup-dir backups/<timestamp> `
-  --out backups/restore-report.json
-```
+## 4. Uji restart / failure timeline
 
-Laporan memuat `rto_seconds` (durasi restore), `backup.age_seconds` (proxy RPO),
-jumlah baris Postgres, dan hasil parity Iceberg (`check_exit`). Verifikasi yang
-diharapkan:
+- Failure terkontrol: hentikan `karhutla-api` (`docker stop karhutla-api`),
+  catat timestamp stop, verifikasi `/livez` gagal/connection refused, jalankan
+  kembali (`docker start karhutla-api`), tunggu `/livez` 200, lalu cek `/health`
+  dan row count data.
+- Stateful restart: restart `postgres`, `garage`, `redpanda`, `api`,
+  `prefect-server`, `prefect-services`, `mlflow` (Paket C: lihat
+  `evidence/artifacts/f01-restart-persistence-20261219.json`) dan bandingkan
+  snapshot data sebelum/sesudah.
+- Jangan menjalankan `docker compose down -v` pada stack berisi data tanpa
+  backup terverifikasi.
 
-| Tabel | Baris |
-|---|---:|
-| `gold_cell_daily` | 317.160 |
-| `gold_province_daily` | 3.420 |
-| `gold_burn_scar_monthly` | 68 |
-| `gold_risk_prediction_daily` | 4.716 |
+## 5. Hasil drill terbaru (2026-12-19)
 
-Iceberg `--check` harus `ok` untuk empat tabel. Angka di atas adalah snapshot
-2026-11-29; setelah data bertambah, ambil angka terbaru dari laporan restore,
-bukan dari tabel ini.
+Backup **`backups/20261219T022547Z`** (commit `6aff910`):
 
-### Hasil drill 2026-12-12
+| Komponen | Ukuran / checksum |
+|---|---|
+| Postgres dump | 8.687.156 byte; sha256 `d1381103857b29b8...` (lihat `f17-backup-manifest-20261219.json`) |
+| Iceberg | 2.034 file, 120.870.197 byte; hash tree `iceberg_tree_sha256` di artefak manifest |
+| Garage | 2.704 objek, 823.120.949 byte; sha256 per objek di manifest Garage |
+| MLflow | 40 file, 9.838.766 byte (SQLite 1 + artifacts 39), `mlflow.db` sha256 tercatat |
 
-Drill gabungan Postgres + Iceberg dari Gold lokal hasil build ulang (Bronze/
-Silver dari `batch`, November di-backfill lokal, prediksi D-D+2 tersedia).
+Hasil restore & verifikasi:
 
-| Tabel | Baris |
-|---|---:|
-| `gold_cell_daily` | 225.648 |
-| `gold_province_daily` | 2.736 |
-| `gold_burn_scar_monthly` | 34 |
-| `gold_risk_prediction_daily` | 6.716 |
+- **Postgres + Iceberg:** `ok=true`, RTO **33,64 detik**, row count
+  `gold_cell_daily=317.160`, `gold_province_daily=3.420`,
+  `gold_burn_scar_monthly=68`, `gold_risk_prediction_daily=8.430`; parity
+  Iceberg `check_exit=0` untuk 4 tabel. Laporan:
+  `evidence/artifacts/f17-restore-verification-20261219.json`.
+- **Garage:** restore 2.704 objek / 823.120.949 byte ke bucket uji
+  `lakehouse-f17-restore`; jumlah objek/byte sama dengan manifest; 28 sampel
+  checksum sha256 (termasuk objek terbesar lintas prefix) cocok dengan backup;
+  bucket uji sudah dihapus. Artefak:
+  `evidence/artifacts/f17-garage-restore-verification-20261219.json`.
+- **MLflow:** restore ke target terisolasi; 40 file / 9.838.766 byte checksum
+  sama sebelum-sesudah; SQLite `integrity_check=ok`; 2 experiments, 5 runs,
+  377 metrics, 39 params, 56 tags, 2 registered models, 2 model versions, semua
+  artifact model version ditemukan. Artefak:
+  `evidence/artifacts/f17-mlflow-restore-verification-20261219.json`.
+- **Failure timeline API:** stop terkontrol 02:32:44Z, `/livez` gagal teramati
+  02:32:48Z, start 02:32:49Z, `/livez` 200 pada 02:32:55Z (recovery 12,73 dtk),
+  `/health` `ok` dengan row count utuh. Artefak:
+  `evidence/artifacts/f17-recovery-timeline-20261219.json`.
 
-- `ok`: **true**; parity Iceberg **4/4** (`check_exit: 0`)
-- RTO: **8,56 detik** (restore Postgres + Iceberg)
-- Umur backup saat restore: **3,70 detik** (proxy RPO)
-- Commit: `64fd4af`; `published_at` Iceberg: `2026-12-12T10:02:45Z`
-- Laporan: `backups/restore-report.json`; data terakhir 2026-12-12
+**Catatan perbaikan MLflow (Paket D):** Compose MLflow sebelumnya memakai
+`--default-artifact-root /mlflow/artifacts` sehingga artifact dari client HTTP
+tertulis ke path lokal host (`E:\mlflow\artifacts`), bukan volume container.
+Sekarang memakai `--serve-artifacts --artifacts-destination /mlflow/artifacts`;
+artifact diproksikan server ke volume `karhutla-mlflow-data` dan ikut ter-backup
+(pada backup di atas 40 file vs sebelumnya hanya 1 file DB).
 
-Snapshot 2026-11-29 (317.160 / 3.420 / 68 / 4.716) belum ada di mesin ini;
-drill untuk snapshot itu tetap harus dijalankan di host yang memilikinya.
+## 6. RPO/RTO target
 
-## Uji restart
-
-1. Hentikan API: `docker restart karhutla-api`
-2. Cek `/health` dan `/predictions/daily`.
-3. Hentikan producer/consumer lalu nyalakan lagi.
-4. Cek Prometheus target dan freshness.
-
-## RTO dan RPO
-
-- RTO diukur otomatis: lihat `rto_seconds` di `backups/restore-report.json`.
-- RPO diproksikan oleh `backup.age_seconds` (selisih waktu backup dibuat vs
-  restore dimulai). Untuk RPO sebenarnya, samakan dengan jadwal backup.
-- Backup masih dijalankan manual; setelah jadwal backup dipasang (P1-3), RPO
-  ditargetkan ≤ 24 jam.
-- Simpan laporan drill dan sebutkan commit (`backup.git_commit`) serta
-  `published_at` Iceberg saat melaporkan hasil.
+- **RPO target ≤ 24 jam** dengan backup harian 04.30 (task **Karhutla Backup**);
+  `backup.age_seconds` di laporan restore adalah proxy umur backup.
+- **RTO target ≤ 15 menit** untuk restore lokal; drill terbaru 33,64 detik
+  (Postgres + Iceberg); total drill termasuk Garage + MLflow dijalankan pada
+  2026-12-19.
+- Residual: backup berada di disk lokal yang sama dengan data (belum off-site);
+  VM produksi terpisah belum diuji; state Prefect/Redpanda tidak di-backup
+  penuh dan dipulihkan lewat rebuild/replay; secret harus diprovisikan dari
+  secret store.

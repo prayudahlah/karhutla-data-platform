@@ -1,0 +1,232 @@
+{
+  "requirement": "F-17 verifikasi restore Garage (bucket terisolasi) sebelum-sesudah checksum",
+  "captured_at": "2026-12-19T02:30:35.041007+00:00",
+  "backup_manifest": "backups/20261219T022547Z/garage/manifest.json",
+  "test_bucket": "lakehouse-f17-restore",
+  "test_prefix": "restore-test/",
+  "backup": {
+    "objects": 2704,
+    "bytes": 823120949,
+    "prefix": "",
+    "bucket": "lakehouse"
+  },
+  "restored": {
+    "objects": 2704,
+    "bytes": 823120949
+  },
+  "objects_match": true,
+  "bytes_total_match": true,
+  "missing_count": 0,
+  "extra_count": 0,
+  "bytes_mismatch_count": 0,
+  "etag_match_count": 2474,
+  "etag_total": 2704,
+  "checksum_sample": {
+    "count": 28,
+    "all_ok": true,
+    "items": [
+      {
+        "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/ingest_date=2026-11-29/ingest_hour=05/part-p0-000000000651-000000000763.jsonl",
+        "bytes": 56609,
+        "sha256_before": "9c0df2eaad26380c92eb625ab076a1fef175ee3f05fe72035791696fab7ce982",
+        "sha256_after": "9c0df2eaad26380c92eb625ab076a1fef175ee3f05fe72035791696fab7ce982",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/ingest_date=2026-12-17/ingest_hour=09/part-p2-000000005992-000000005992.jsonl",
+        "bytes": 499,
+        "sha256_before": "6efe08716897a568e0f72cc8426f07acc2a02df54ca8657ba0fb08fb7ddcd639",
+        "sha256_after": "6efe08716897a568e0f72cc8426f07acc2a02df54ca8657ba0fb08fb7ddcd639",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA20_NRT/ingest_date=2026-12-05/ingest_hour=07/part-p1-000000002592-000000002682.jsonl",
+        "bytes": 46148,
+        "sha256_before": "d315dd9f2388a631857fd9b28eb03226c4a7b03a0556019485e7a6b7bbb174c5",
+        "sha256_after": "d315dd9f2388a631857fd9b28eb03226c4a7b03a0556019485e7a6b7bbb174c5",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA20_NRT/ingest_date=2026-12-17/ingest_hour=08/part-p2-000000005975-000000005989.jsonl",
+        "bytes": 7601,
+        "sha256_before": "2a0b89de0a085275a71be95c72463d01e7eb640d0066e1b4a705b577fc16f726",
+        "sha256_after": "2a0b89de0a085275a71be95c72463d01e7eb640d0066e1b4a705b577fc16f726",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA20_NRT/period=2026-10/part-backfill-VIIRS_NOAA20_NRT-2026-10-01-2026-10-05.jsonl",
+        "bytes": 20604373,
+        "sha256_before": "3c588a3a291b8414f37e6febc05bc4bc508f06fadaa3a9f84e771f02d3d60610",
+        "sha256_after": "3c588a3a291b8414f37e6febc05bc4bc508f06fadaa3a9f84e771f02d3d60610",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA20_NRT/period=2026-10/part-backfill-VIIRS_NOAA20_NRT-2026-10-06-2026-10-10.jsonl",
+        "bytes": 21735823,
+        "sha256_before": "771999a94a2a08089296acf5b1b4481271962e3f2abae9dfc02e98f119e6bb13",
+        "sha256_after": "771999a94a2a08089296acf5b1b4481271962e3f2abae9dfc02e98f119e6bb13",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA21_NRT/ingest_date=2026-12-05/ingest_hour=06/part-p1-000000002456-000000002561.jsonl",
+        "bytes": 53820,
+        "sha256_before": "eae506f3da472f4c4b178cef79a208a9451ac5862f24eb4333b1516a1ca6dcfe",
+        "sha256_after": "eae506f3da472f4c4b178cef79a208a9451ac5862f24eb4333b1516a1ca6dcfe",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA21_NRT/ingest_date=2026-12-16/ingest_hour=20/part-p2-000000005894-000000005894.jsonl",
+        "bytes": 508,
+        "sha256_before": "3c3176d628b8022c590d3ba037895c26b0826c3fc97c4ff5051c5936336c05d5",
+        "sha256_after": "3c3176d628b8022c590d3ba037895c26b0826c3fc97c4ff5051c5936336c05d5",
+        "ok": true
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=VIIRS_NOAA21_NRT/period=2026-09/part-backfill-VIIRS_NOAA21_NRT-2026-09-11-2026-09-15.jsonl",
+        "bytes": 20577344,
+        "sha256_before": "660947d78c2487aae6ea36b05569710b85253c38ec9f66c7062eff790f07d74c",
+        "sha256_after": "660947d78c2487aae6ea36b05569710b85253c38ec9f66c7062eff790f07d74c",
+        "ok": true
+      },
+      {
+        "key": "bronze/open_meteo/dataset=air_quality/ingest_date=2026-12-18/22_banjarmasin_kalimantan_selatan.json",
+        "bytes": 10396,
+        "sha256_before": "deee2a35ba07299eb9719ab48e8ecfefc36bba75606deb43d3421eca68ac30b3",
+        "sha256_after": "deee2a35ba07299eb9719ab48e8ecfefc36bba75606deb43d3421eca68ac30b3",
+        "ok": true
+      },
+      {
+        "key": "bronze/open_meteo/dataset=air_quality/period=2026-10/run_id=backfill/padang_sumatera_barat.json",
+        "bytes": 96176,
+        "sha256_before": "9db478a188218ef3d9d6fd6b67e0fd51a6a12736c19aee356e0db4fb73948552",
+        "sha256_after": "9db478a188218ef3d9d6fd6b67e0fd51a6a12736c19aee356e0db4fb73948552",
+        "ok": true
+      },
+      {
+        "key": "bronze/open_meteo/dataset=weather/period=2026-06/run_id=backfill/manado_sulawesi_utara.json",
+        "bytes": 99375,
+        "sha256_before": "1c753e7f4eb04781254b8fd13bae5d807426daeb37aae6d7b69a92f2eb12b324",
+        "sha256_after": "1c753e7f4eb04781254b8fd13bae5d807426daeb37aae6d7b69a92f2eb12b324",
+        "ok": true
+      },
+      {
+        "key": "gold/iceberg/gold/burn_scar_monthly/metadata/00003-dfd51a44-be0e-4572-8369-2d9ea2d510fd.metadata.json",
+        "bytes": 2507,
+        "sha256_before": "1bfbd933721140ab051ca24fb4dce8d6ef9e3c203ae4d7705a6c3c489c3ff215",
+        "sha256_after": "1bfbd933721140ab051ca24fb4dce8d6ef9e3c203ae4d7705a6c3c489c3ff215",
+        "ok": true
+      },
+      {
+        "key": "gold/iceberg/gold/province_daily/data/date=2026-09-10/00000-66-17d73ada-4e1b-4f65-8dd7-4e236d3d5452.parquet",
+        "bytes": 12237,
+        "sha256_before": "07f6cbcc266ae93bfc643fc71bf4ef6ad1365bea4172dfe647c8291def739473",
+        "sha256_after": "07f6cbcc266ae93bfc643fc71bf4ef6ad1365bea4172dfe647c8291def739473",
+        "ok": true
+      },
+      {
+        "key": "gold/models/analysis/c0/top50_province.csv",
+        "bytes": 2430,
+        "sha256_before": "5e19d0b487a4911b8cc3f2c72370ec9f493111dfc4c84704aaf593be7cddaac1",
+        "sha256_after": "5e19d0b487a4911b8cc3f2c72370ec9f493111dfc4c84704aaf593be7cddaac1",
+        "ok": true
+      },
+      {
+        "key": "gold/models/lr-spatial-kalimantan/pipeline.joblib",
+        "bytes": 8346,
+        "sha256_before": "6509fd00f846c191eb835f11e6d3f48a6cf987f7f8226d50f1576ff44bc874ef",
+        "sha256_after": "6509fd00f846c191eb835f11e6d3f48a6cf987f7f8226d50f1576ff44bc874ef",
+        "ok": true
+      },
+      {
+        "key": "gold/models/temporal/20261121T105125Z/lgbm-temporal-29/threshold.json",
+        "bytes": 161,
+        "sha256_before": "aca2ae1049f159242978812a85c2a654a157f0a4504522736c63d4597e0717fd",
+        "sha256_after": "aca2ae1049f159242978812a85c2a654a157f0a4504522736c63d4597e0717fd",
+        "ok": true
+      },
+      {
+        "key": "gold/models/tuning/lgbm-fp/C2/params.json",
+        "bytes": 1763,
+        "sha256_before": "893197ee8bf214229db3b13a8c845b00585afa5b74e4b2986916a6956ed0f7df",
+        "sha256_after": "893197ee8bf214229db3b13a8c845b00585afa5b74e4b2986916a6956ed0f7df",
+        "ok": true
+      },
+      {
+        "key": "gold/published/cell_daily/date=2026-10-09/data_0.parquet",
+        "bytes": 164471,
+        "sha256_before": "7f3c19c776c8182f01db7bd7afc95c78a2c540cd7a0972c21d854f418a6e30a1",
+        "sha256_after": "7f3c19c776c8182f01db7bd7afc95c78a2c540cd7a0972c21d854f418a6e30a1",
+        "ok": true
+      },
+      {
+        "key": "gold/published/hotspot_cell_day/date=2026-10-27/data_0.parquet",
+        "bytes": 47979,
+        "sha256_before": "a12506a4e33d99d233c324073ffd1bc709f696b64b8890dd4bcefd7d5f65a58e",
+        "sha256_after": "a12506a4e33d99d233c324073ffd1bc709f696b64b8890dd4bcefd7d5f65a58e",
+        "ok": true
+      },
+      {
+        "key": "gold/published/hotspot_cell_day_labeled/date=2026-11-14/data_0.parquet",
+        "bytes": 76196,
+        "sha256_before": "a7534ee6455a2ac5d8a5839d7884426b17f856d31377169033c9f0da3fcd2a82",
+        "sha256_after": "a7534ee6455a2ac5d8a5839d7884426b17f856d31377169033c9f0da3fcd2a82",
+        "ok": true
+      },
+      {
+        "key": "gold/published/ml_feature_province_day/date=2026-06-02/data_0.parquet",
+        "bytes": 15034,
+        "sha256_before": "3c9851b6bd31c1029640a44d78b969df0a62a1b52f7d5db3c1d3697291c2bfcf",
+        "sha256_after": "3c9851b6bd31c1029640a44d78b969df0a62a1b52f7d5db3c1d3697291c2bfcf",
+        "ok": true
+      },
+      {
+        "key": "gold/published/ml_feature_province_day/date=2026-11-18/data_0.parquet",
+        "bytes": 12610,
+        "sha256_before": "e18a0dbfe6779220d4d1fa85c66b19dd697445dcbcd34d291d2dc70bdae5c543",
+        "sha256_after": "e18a0dbfe6779220d4d1fa85c66b19dd697445dcbcd34d291d2dc70bdae5c543",
+        "ok": true
+      },
+      {
+        "key": "gold/published/risk_prediction_daily/date=2026-09-30/part-00000.parquet",
+        "bytes": 77959,
+        "sha256_before": "f4589a3b71f81d4919c597e18c71968589654cfd4402c8551934ca14e2248871",
+        "sha256_after": "f4589a3b71f81d4919c597e18c71968589654cfd4402c8551934ca14e2248871",
+        "ok": true
+      },
+      {
+        "key": "silver/_normalized/mcd64a1/dataset=burn_scar/date=2026-08-03/part-00000.parquet",
+        "bytes": 44591,
+        "sha256_before": "ca43d6518cbbc5a9b1df7c59b22db39840c6052e6e38fb2156821a19533964cb",
+        "sha256_after": "ca43d6518cbbc5a9b1df7c59b22db39840c6052e6e38fb2156821a19533964cb",
+        "ok": true
+      },
+      {
+        "key": "silver/_normalized/open_meteo/dataset=air_quality/date=2026-09-14/part-00000.parquet",
+        "bytes": 20719,
+        "sha256_before": "e76753fe9ff06fcb319e62f2305ac68af6da308e3c030bf3a3346de90b66cd61",
+        "sha256_after": "e76753fe9ff06fcb319e62f2305ac68af6da308e3c030bf3a3346de90b66cd61",
+        "ok": true
+      },
+      {
+        "key": "silver/_normalized/open_meteo/dataset=weather/date=2026-06-30/part-00000.parquet",
+        "bytes": 17285,
+        "sha256_before": "64f4c4a518e32274489c6385165cb31ce883942d98dd9437569c0c504c3f986c",
+        "sha256_after": "64f4c4a518e32274489c6385165cb31ce883942d98dd9437569c0c504c3f986c",
+        "ok": true
+      },
+      {
+        "key": "silver/firms/dataset=hotspot_label/date=2026-09-16/data_0.parquet",
+        "bytes": 1005185,
+        "sha256_before": "02eddc97eaa90aec1c25b9c613578fe62a90e7d4009ef8dbbad076c2dd45f46e",
+        "sha256_after": "02eddc97eaa90aec1c25b9c613578fe62a90e7d4009ef8dbbad076c2dd45f46e",
+        "ok": true
+      }
+    ]
+  },
+  "rto_seconds": 85.0,
+  "cleanup": {
+    "deleted_objects": 2704,
+    "bucket_deleted": true
+  },
+  "note": "Objek diverifikasi dengan list count/bytes penuh, perbandingan ETag, dan 28 sampel sha256 terhadap manifest backup (botocore response checksum validation diset when_required agar dapat membaca objek hasil upload multipart Garage; integritas byte diuji manual via sha256)."
+}

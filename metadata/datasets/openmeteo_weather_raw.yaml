@@ -1,6 +1,7 @@
 name: openmeteo_weather_raw
 owner: Kelompok 8 - Batch
 layer: bronze
+refresh_schedule: "harian 02:00 WIB via deployment open-meteo-bronze-daily"
 status: implemented
 location:
   storage: Garage (S3-compatible)
@@ -33,3 +34,8 @@ consumers:
   - dbt open_meteo_weather
   - gold.province_daily
   - ml.training
+owner_contact: lihat README repository
+lineage:
+  upstream: Open-Meteo forecast API (hourly weather)
+  pipeline: flows.openmeteo_ingestion -> bronze/open_meteo/dataset=weather -> batch.silver.openmeteo.normalize
+  downstream: dbt open_meteo_weather -> gold.cell_daily, gold.province_daily, ml.training

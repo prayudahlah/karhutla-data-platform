@@ -366,3 +366,30 @@ model LightGBM ke MLflow.
 Catatan: target D..D+2 masih mencakup hari D. Model ini adalah risiko tiga hari
 termasuk hari ini, bukan early warning murni. Data hanya September dan test
 hanya lima tanggal; angka belum bisa diklaim sebagai generalisasi.
+
+## Bukti MLflow server & perbandingan F-11 (19 Des 2026)
+
+- Script `scripts/sync_mlflow_experiments.py` menyinkronkan run lokal
+  `mlruns/` ke MLflow server `http://127.0.0.1:15000` (experiment
+  `karhutla-hotspot-risk`, id `1`) secara idempotent berdasarkan tag
+  `source_local_run_id`.
+- Dua run yang dibandingkan pada test set yang sama
+  (`2026-09-19` s/d `2026-09-23`, 5.302 baris, 635 positif, label fingerprint
+  `8efc6a5b...`):
+  - `lr-t3-c10` ? server run `079fa8dce45440efa55f3730bbd0f9ab`; model LR 29
+    fitur `t3`; test PR-AUC 0,6311, ROC-AUC 0,9041, F1 0,5707, Brier 0,0865.
+  - `lgbm-t3-vif` ? server run `02f8b87edbe04912827146dd42448b4a`; model
+    LightGBM 29 fitur `t3` VIF protected; test PR-AUC 0,7156, ROC-AUC 0,9263,
+    F1 0,6301, Brier 0,0672.
+  - Selisih PR-AUC test `lgbm - lr` = **+0,0845**; test window sudah `seen`
+    untuk baseline LR sehingga ini bukti pengembangan, bukan tuning baru.
+- Versioning dicatat sebagai tags run: `code_version`, `dataset_version`
+  (`label_fingerprint`, `manifest_hash`, rule/horizon/grid), `test_window`,
+  `model_version`, `source_local_run_id`, dan checksum artifact.
+- Model Registry: `karhutla-hotspot-cell-fire-lr` versi 1 dan
+  `karhutla-hotspot-cell-fire-lgbm` versi 1, keduanya `READY`, terhubung ke
+  `run_id` masing-masing.
+- Bukti: `evidence/F-11-mlflow.md`,
+  `evidence/artifacts/f11-mlflow-sync-20261219.json`,
+  `evidence/artifacts/f11-experiment-comparison-20261219.json`.
+
