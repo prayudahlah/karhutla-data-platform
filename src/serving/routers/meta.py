@@ -6,10 +6,11 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
+from serving.auth import require_user
 from serving.db import GoldStore
 from serving.deps import get_store
 
-router = APIRouter(prefix="/meta", tags=["meta"])
+router = APIRouter(prefix="/meta", tags=["meta"], dependencies=[Depends(require_user)])
 
 
 @router.get("/provinces")

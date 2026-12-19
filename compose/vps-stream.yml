@@ -13,6 +13,8 @@ services:
     image: redpandadata/redpanda:v26.2.7
     container_name: karhutla-redpanda
     restart: unless-stopped
+    mem_limit: 1536m
+    cpus: 1.0
     command:
       - redpanda
       - start
@@ -69,11 +71,22 @@ services:
     image: redpandadata/console:latest
     container_name: karhutla-redpanda-console
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
     depends_on:
       redpanda:
         condition: service_healthy
     environment:
       KAFKA_BROKERS: redpanda:9092
+    healthcheck:
+      # Console tidak punya endpoint /api/health khusus; root SPA merespons 200 saat server siap.
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:8080/ >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     networks:
       - karhutla
 
@@ -84,6 +97,8 @@ services:
     image: karhutla/firms-producer:local
     container_name: karhutla-firms-producer
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
     depends_on:
       redpanda:
         condition: service_healthy

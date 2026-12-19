@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# Urutan ini sengaja tidak memasukkan local.override.yml karena file itu memakai
+# tag Compose (!override) dan hanya override pengembangan lokal.
+COMPOSE_FILES = (
+    "base.yml",
+    "vps-stream.yml",
+    "dev.yml",
+    "vps-batch.yml",
+    "vps-core.yml",
+    "vps-portal.yml",
+    "observability.yml",
+)
+
+# Loki memakai image tanpa shell/wget/curl; readiness-nya diverifikasi lewat
+# probe HTTP eksternal /ready (lihat docs/runbooks/deploy.md). redpanda-init
+# adalah job one-shot yang memang berakhir Exited(0).
+HEALTHCHECK_EXEMPTIONS = {"loki", "redpanda-init"}
+
+
+def _service_defs() -> dict[str, dict[str, Any]]:
+    services: dict[str, dict[str, Any]] = {}
+    for name in COMPOSE_FILES:
+        payload = yaml.safe_load((ROOT / "compose" / name).read_text(encoding="utf-8")) or {}
+        for service, definition in (payload.get("services") or {}).items():
+            merged = services.setdefault(service, {})
+            if isinstance(definition, dict):
+                merged.update(definition)
+    return services
+
+
+def test_long_running_services_have_healthcheck_and_resource_budget() -> None:
+    services = _service_defs()
+    assert "api" in services and "garage" in services
+    missing_healthcheck = sorted(
+        name
+        for name, definition in services.items()
+        if name not in HEALTHCHECK_EXEMPTIONS
+        and not definition.get("healthcheck")
+    )
+    missing_limits = sorted(
+        name
+        for name, definition in services.items()
+        if name != "redpanda-init"
+        and (not definition.get("mem_limit") or not definition.get("cpus"))
+    )
+    assert missing_healthcheck == []
+    assert missing_limits == []
+
+
+def test_internal_ports_default_to_loopback_except_vps_edge() -> None:
+    services = _service_defs()
+    offenders: list[tuple[str, str]] = []
+    for name, definition in services.items():
+        if name == "caddy":
+            continue
+        for port in definition.get("ports") or []:
+            text = str(port)
+            if ":" in text and "127.0.0.1" not in text:
+                offenders.append((name, text))
+    assert offenders == []
+
+
+def test_local_override_binds_internal_ports_to_loopback() -> None:
+    text = (ROOT / "compose" / "local.override.yml").read_text(encoding="utf-8")
+    for expected in (
+        '"127.0.0.1:8010:8000"',
+        '"127.0.0.1:15432:5432"',
+        '"127.0.0.1:18088:80"',
+        '"127.0.0.1:18443:443"',
+        '"127.0.0.1:15000:5000"',
+    ):
+        assert expected in text
+    assert '\n      - "8010:8000"' not in text
+    assert '\n      - "15000:5000"' not in text
+
+
+def test_security_defaults_and_gitignore_are_intact() -> None:
+    security_checks = {
+        "compose/observability.yml": ('POST: "0"', "/var/run/docker.sock:/var/run/docker.sock:ro"),
+        "compose/vps-core.yml": ("AUTH_REQUIRED: ${AUTH_REQUIRED:-true}", "${POSTGRES_PASSWORD:?"),
+        "compose/vps-portal.yml": ("${AUTHELIA_SESSION_SECRET:?",),
+        "compose/local.override.yml": ('AUTH_REQUIRED: "false"',),
+    }
+    for relative, needles in security_checks.items():
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        for needle in needles:
+            assert needle in text, f"{relative}: hilang {needle!r}"
+
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert ".env" in gitignore
+    assert "infra/authelia/users.yml" in gitignore

@@ -3,6 +3,8 @@ services:
     image: prom/prometheus:v3.5.0
     container_name: karhutla-prometheus
     restart: unless-stopped
+    mem_limit: 1g
+    cpus: 0.5
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -13,6 +15,14 @@ services:
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:9090:9090"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9090/-/ready >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     networks:
       - karhutla
     logging:
@@ -25,6 +35,8 @@ services:
     image: prom/alertmanager:v0.28.1
     container_name: karhutla-alertmanager
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.25
     dns:
       - 8.8.8.8
       - 1.1.1.1
@@ -36,6 +48,14 @@ services:
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9093/-/ready >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     networks:
       - karhutla
     logging:
@@ -57,6 +77,8 @@ services:
     image: prom/node-exporter:v1.8.2
     container_name: karhutla-node-exporter
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.1
     command:
       - --path.rootfs=/host
       - --collector.textfile.directory=/var/lib/node_exporter/textfile_collector
@@ -65,6 +87,14 @@ services:
       - ../data/metrics:/var/lib/node_exporter/textfile_collector:ro
     ports:
       - "127.0.0.1:9100:9100"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9100/metrics >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     networks:
       - karhutla
     logging:
@@ -77,6 +107,8 @@ services:
     image: grafana/loki:3.7.11
     container_name: karhutla-loki
     restart: unless-stopped
+    mem_limit: 1g
+    cpus: 0.5
     command:
       - -config.file=/etc/loki/loki-config.yml
     volumes:
@@ -84,6 +116,8 @@ services:
       - loki-data:/loki
     ports:
       - "127.0.0.1:3100:3100"
+    # Image Loki tidak menyediakan shell/wget/curl; readiness diverifikasi lewat
+    # probe HTTP http://127.0.0.1:3100/ready (lihat docs/runbooks/deploy.md).
     networks:
       - karhutla
     logging:
@@ -96,6 +130,8 @@ services:
     image: tecnativa/docker-socket-proxy:0.3.0
     container_name: karhutla-docker-socket-proxy
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
     environment:
       # Hanya endpoint baca yang dibuka untuk Alloy.
       CONTAINERS: "1"
@@ -107,6 +143,14 @@ services:
       POST: "0"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
     networks:
       - karhutla
     logging:
@@ -119,6 +163,8 @@ services:
     image: grafana/alloy:v1.22.0
     container_name: karhutla-alloy
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
     command:
       - run
       - /etc/alloy/config.alloy
@@ -132,6 +178,14 @@ services:
     depends_on:
       - loki
       - docker-socket-proxy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "bash -c 'exec 3<>/dev/tcp/127.0.0.1/12345'"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     networks:
       - karhutla
     logging:

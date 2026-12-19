@@ -7,11 +7,12 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
+from serving.auth import require_user
 from serving.db import GoldStore
 from serving.deps import get_store
 from serving.queries import province_date_filters
 
-router = APIRouter(prefix="/frp", tags=["frp"])
+router = APIRouter(prefix="/frp", tags=["frp"], dependencies=[Depends(require_user)])
 
 
 @router.get("/daily")

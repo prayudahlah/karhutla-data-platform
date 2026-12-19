@@ -7,10 +7,11 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from serving.auth import require_user
 from serving.db import GoldStore
 from serving.deps import get_store
 
-router = APIRouter(prefix="/cells", tags=["cells"])
+router = APIRouter(prefix="/cells", tags=["cells"], dependencies=[Depends(require_user)])
 
 
 @router.get("/hotspots")

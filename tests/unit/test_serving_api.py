@@ -494,7 +494,7 @@ def test_health_marks_missing_iceberg(gold_root: Path) -> None:
 
 
 def test_hotspot_api_matches_sql_for_two_ranges(gold_root: Path) -> None:
-    client = TestClient(create_app(Settings(gold_root=gold_root)))
+    client = TestClient(create_app(Settings(gold_root=gold_root, auth_required=False)))
     connection = duckdb.connect()
     try:
         for start, end in (

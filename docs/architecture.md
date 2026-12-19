@@ -18,6 +18,10 @@ dipublish ke **Iceberg v2** (ADR-002).
 
 ## Diagram
 
+Diagram topologi deployment lengkap (node, service, port, volume, healthcheck,
+edge SSO, dan pemisahan job/storage) ada di [`docs/topology.md`](topology.md).
+Ringkasan alur data:
+
 ```mermaid
 flowchart LR
   subgraph S["Sumber"]
@@ -26,15 +30,15 @@ flowchart LR
     M["MCD64A1"]
   end
 
-  subgraph ST["stream"]
+  subgraph ST["stream / host worker"]
     P["Producer"]
     R["Redpanda"]
+    PF["Prefect worker (host / container)"]
   end
 
-  subgraph B["batch"]
+  subgraph B["batch / storage"]
     C["Consumer"]
     G["Garage lakehouse"]
-    PF["Prefect worker"]
     D["dbt + DuckDB"]
     GD["Gold Parquet"]
     ICE["Iceberg v2 (canonical)"]
@@ -42,9 +46,10 @@ flowchart LR
 
   subgraph CO["core"]
     PG["Postgres (mart Gold)"]
-    PS["Prefect server"]
+    PS["Prefect server + services"]
     API["FastAPI read-only"]
-    OBS["Prometheus + Grafana + Loki + Alloy"]
+    EDGE["Caddy + Authelia (SSO)"]
+    OBS["Prometheus + Alertmanager + Grafana + Loki + Alloy"]
   end
 
   F --> P --> R --> C --> G
@@ -53,8 +58,10 @@ flowchart LR
   G --> D --> GD
   GD -->|publish| ICE
   ICE -->|sync_marts| PG
+  PF --> MLF["MLflow"]
   PG --> API
-  PG --> MB
+  EDGE --> API
+  API --> OBS
   C --> OBS
   PF --> OBS
 ```
@@ -137,7 +144,7 @@ ada di `docs/serving.md`.
 - Tiga alert Prometheus: producer mati, lag/freshness tinggi, error rate API.
 - Alertmanager aktif; Telegram aktif memakai `scripts/render_alertmanager.py`.
 - Authelia/Caddy menjadi gerbang SSO; API juga memeriksa `Remote-User`/`Remote-Groups` saat `AUTH_REQUIRED=true`.
-- Akses `/admin` dan `/predictions` dicatat ke `data/audit/access.jsonl`.
+- Akses `/admin`, `/ops`, dan `/predictions` dicatat ke `data/audit/access.jsonl`; seluruh router data JSON mewajibkan `require_user` saat `AUTH_REQUIRED=true`.
 
 ## Keputusan yang masih terbuka
 
@@ -146,4 +153,4 @@ ada di `docs/serving.md`.
 - Serving: FastAPI membaca Postgres dari Iceberg; dashboard HTML sudah ada;
 - Dashboard: dashboard React sudah ada.
 - ML: training, Feast, MLflow, inference same-day, dan model D-D+2 (`cell-risk-3d`) sudah berjalan; panel memakai horizon 2.
-- Batas resource per service: usulan ada di ADR-03, belum dipasang di Compose.
+- Batas resource per service: `mem_limit`/`cpus` sudah dipasang di Compose dan healthcheck seluruh long-running service diverifikasi (lihat `docs/runbooks/deploy.md`, `evidence/F-01-deployment.md`).

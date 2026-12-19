@@ -7,11 +7,12 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
+from serving.auth import require_user
 from serving.db import GoldStore
 from serving.deps import get_store
 from serving.queries import province_date_filters
 
-router = APIRouter(prefix="/hotspots", tags=["hotspots"])
+router = APIRouter(prefix="/hotspots", tags=["hotspots"], dependencies=[Depends(require_user)])
 
 DAILY_COLUMNS = """
     province,

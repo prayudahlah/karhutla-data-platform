@@ -12,6 +12,8 @@ services:
     image: caddy:2-alpine
     container_name: karhutla-caddy
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     depends_on:
       authelia:
         condition: service_healthy
@@ -48,6 +50,8 @@ services:
     image: authelia/authelia:4
     container_name: karhutla-authelia
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     environment:
       AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?AUTHELIA_SESSION_SECRET wajib diisi di .env (minimal 32 karakter)}
       TZ: ${TZ:-Asia/Jakarta}
@@ -74,6 +78,8 @@ services:
     image: grafana/grafana:latest
     container_name: karhutla-grafana
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
     environment:
       GF_SERVER_ROOT_URL: ${SCHEME:-http}://grafana.${BASE_DOMAIN:-localhost}/
       GF_AUTH_PROXY_ENABLED: "true"
