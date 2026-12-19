@@ -83,3 +83,18 @@ Get-ChildItem data/silver/_quarantine -Recurse -File -ErrorAction SilentlyContin
 Tidak ada baris quarantine pada run terakhir. DQ Open-Meteo dan FIRMS lulus;
 yang masih perlu diperhatikan adalah label scar Oktober–November yang belum
 final, bukan kegagalan DQ sumber.
+
+## Update 19 Des 2026 ? Verifikasi DQ terkini (Paket E)
+
+- Laporan DQ Open-Meteo terbaru di Garage (run normalisasi
+  `f09-silver-openmeteo-20261219b` untuk weather & air_quality) berstatus
+  **passed**, 0 rejected; daftar 12 laporan terbaru & detailnya ada di
+  `evidence/artifacts/f08-dq-20261219.json`.
+- FIRMS (data normalized saat ini): **1.067.504** baris ditulis,
+  **1.064.494** `event_id` unik, **3.010** duplikat dibuang, Silver published
+  **1.064.494** baris; DQ status passed, 0 quarantine (folder
+  `data/silver/_quarantine` kosong).
+- MCD64A1 Oktober?November 2026 tetap **0 granule** (blocker F-06 dicatat;
+  bukan kegagalan DQ).
+- dbt build/check & integration test terjaga di CI/Paket E; detail angka kanonik
+  tetap di `evidence/numbers.json`.

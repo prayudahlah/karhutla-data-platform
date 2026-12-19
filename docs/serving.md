@@ -97,7 +97,7 @@ Semua endpoint daftar menerima `province`, `start`, `end`, `limit`, dan
 | Cuaca | `province_daily` | `temp_max`, `rh_min`, `precip_sum`, `wind_speed_max`, `vpd_max` |
 | Kualitas udara | `province_daily` | `pm25_mean`, `pm25_max` |
 | Freshness | `province_daily` | `max(freshness_at)` |
-| Prediksi | `risk_prediction_daily` | 1.192 baris same-day + 3.524 baris D-D+2 (30 Sep 2026); endpoint dan panel aktif |
+| Prediksi | `risk_prediction_daily` | Total 8.430 baris per 2026-12-19: 4.716 snapshot 30 Sep 2026 + 3.714 snapshot 2026-11-29 (190 same-day + 3.524 D-D+2); endpoint dan panel aktif |
 
 ### Dashboard HTML
 
@@ -265,3 +265,15 @@ Batasan memorinya 1500 MB, dan pada mesin ini terpakai sekitar 900 MB saat
 inisialisasi.
 
 `task down-demo` menghentikan layanan demo tanpa menghapus volume.
+
+## Contoh request-response nyata (19 Des 2026)
+
+Contoh lengkap (dipotong maks 3 baris) untuk 11 request sukses + request tanggal
+invalid (status **400**) ada di `evidence/artifacts/f10-api-examples-20261219.json`.
+
+```powershell
+curl http://127.0.0.1:8010/health
+curl "http://127.0.0.1:8010/hotspots/summary?start=2026-09-01&end=2026-09-02"
+curl "http://127.0.0.1:8010/predictions/daily?date=2026-11-29&horizon_days=2&limit=3"
+curl "http://127.0.0.1:8010/predictions/daily?date=invalid"   # 400
+```

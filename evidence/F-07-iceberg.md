@@ -120,3 +120,19 @@ task gold-maintenance
 Untuk F-07, bukti snapshot/upsert/schema evolution/backup/expire sudah berdiri
 di atas data asli 95.360 baris, bukan fixture. Yang belum ditutup adalah
 Garage, penjadwalan expire/backup, dan migrasi konsumen.
+
+## Update 19 Des 2026 ? Snapshot aktif 2026-11-29 (Paket E)
+
+- `python -m batch.gold.publish --check` exit 0; `current.json` menunjuk
+  `published_at=2026-12-18T21:35:39.181473+00:00` dengan **4 snapshot** (termasuk
+  `risk_prediction_daily`), row count aktif: `cell_daily=317.160`,
+  `province_daily=3.420`, `burn_scar_monthly=68`, `risk_prediction_daily=8.430`.
+- Bukti artefak terbaru: `evidence/artifacts/f07-iceberg-current-20261219.json`
+  (check output + pointer current + publish_state); bukti historis snapshot/upsert/
+  schema evolution/expire/backup-restore 21 Nov tetap di atas.
+- Integration test `tests/integration/test_iceberg_garage.py` PASS pada 19 Des
+  2026 (lihat F-18) ? menjawab batasan lama "belum dijalankan karena Garage belum
+  dikonfigurasi"; warehouse mirror Garage tersedia (`s3://lakehouse/gold/iceberg`).
+- Catatan: bukti expiry snapshot lama dan backup/restore Iceberg tetap valid
+  secara historis; belum ada snapshot yang lebih tua dari 30 hari untuk di-expire
+  pada snapshot aktif saat ini.

@@ -1,0 +1,157 @@
+{
+  "captured_at": "2026-12-19T03:29:52.302186+00:00",
+  "command": "pytest tests/unit -q --disable-warnings --cov=src --cov-report=term-missing --cov-report=xml:... --cov-report=json:...",
+  "git_commit": "cbe21a50b6aaeef1bdb470e4b21b088c4b5ba4c1",
+  "total": {
+    "percent_covered": 76.19,
+    "covered_lines": 5867,
+    "num_statements": 7700,
+    "missing_lines": 1833,
+    "threshold": 40,
+    "meets_threshold": true
+  },
+  "lowest_coverage_files": [
+    {
+      "file": "src\\ml\\train_cell_risk.py",
+      "statements": 169,
+      "covered": 45,
+      "missing": 124,
+      "percent": 26.63
+    },
+    {
+      "file": "src\\ml\\feast_store.py",
+      "statements": 88,
+      "covered": 24,
+      "missing": 64,
+      "percent": 27.27
+    },
+    {
+      "file": "src\\ml\\compare.py",
+      "statements": 52,
+      "covered": 15,
+      "missing": 37,
+      "percent": 28.85
+    },
+    {
+      "file": "src\\ingest\\burned_area\\download.py",
+      "statements": 58,
+      "covered": 17,
+      "missing": 41,
+      "percent": 29.31
+    },
+    {
+      "file": "src\\batch\\silver\\mcd64a1_pixel.py",
+      "statements": 347,
+      "covered": 108,
+      "missing": 239,
+      "percent": 31.12
+    },
+    {
+      "file": "src\\serving\\sync_marts.py",
+      "statements": 63,
+      "covered": 25,
+      "missing": 38,
+      "percent": 39.68
+    },
+    {
+      "file": "src\\batch\\silver\\openmeteo.py",
+      "statements": 478,
+      "covered": 323,
+      "missing": 155,
+      "percent": 67.57
+    },
+    {
+      "file": "src\\batch\\gold\\garage_sync.py",
+      "statements": 233,
+      "covered": 159,
+      "missing": 74,
+      "percent": 68.24
+    },
+    {
+      "file": "src\\batch\\gold\\publish.py",
+      "statements": 342,
+      "covered": 238,
+      "missing": 104,
+      "percent": 69.59
+    },
+    {
+      "file": "src\\ingest\\burned_area\\ingest.py",
+      "statements": 119,
+      "covered": 83,
+      "missing": 36,
+      "percent": 69.75
+    },
+    {
+      "file": "src\\ingest\\firms_backfill\\client.py",
+      "statements": 75,
+      "covered": 53,
+      "missing": 22,
+      "percent": 70.67
+    },
+    {
+      "file": "src\\ml\\feature_publish.py",
+      "statements": 156,
+      "covered": 111,
+      "missing": 45,
+      "percent": 71.15
+    },
+    {
+      "file": "src\\ml\\train.py",
+      "statements": 507,
+      "covered": 362,
+      "missing": 145,
+      "percent": 71.4
+    },
+    {
+      "file": "src\\batch\\gold\\catalog.py",
+      "statements": 105,
+      "covered": 76,
+      "missing": 29,
+      "percent": 72.38
+    },
+    {
+      "file": "src\\common\\storage.py",
+      "statements": 120,
+      "covered": 87,
+      "missing": 33,
+      "percent": 72.5
+    },
+    {
+      "file": "src\\ml\\predict.py",
+      "statements": 376,
+      "covered": 273,
+      "missing": 103,
+      "percent": 72.61
+    },
+    {
+      "file": "src\\common\\run.py",
+      "statements": 15,
+      "covered": 11,
+      "missing": 4,
+      "percent": 73.33
+    },
+    {
+      "file": "src\\ingest\\openmeteo\\backfill.py",
+      "statements": 123,
+      "covered": 91,
+      "missing": 32,
+      "percent": 73.98
+    },
+    {
+      "file": "src\\batch\\silver\\sync.py",
+      "statements": 91,
+      "covered": 70,
+      "missing": 21,
+      "percent": 76.92
+    },
+    {
+      "file": "src\\batch\\silver\\prepare.py",
+      "statements": 75,
+      "covered": 59,
+      "missing": 16,
+      "percent": 78.67
+    }
+  ],
+  "unit_test_files": 66,
+  "unit_test_functions": 590
+}

@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-12-19T03:28:41.940948+00:00",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 2765,
+      "has_jagahutan": true
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 2880,
+      "has_jagahutan": true
+    },
+    {
+      "path": "/peta",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 2499,
+      "has_jagahutan": true
+    },
+    {
+      "path": "/catalog",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 27645,
+      "has_jagahutan": true
+    },
+    {
+      "path": "/lineage",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 8513,
+      "has_jagahutan": true
+    }
+  ],
+  "reconciliation_hotspots": [
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-02",
+      "provinces": 38,
+      "api_hotspot_count": 42703,
+      "sql_hotspot_count": 42703,
+      "api_frp_sum": 496474.24,
+      "sql_frp_sum": 496474.24,
+      "hotspot_match": true,
+      "frp_diff": 0.0,
+      "frp_match_within_1": true
+    },
+    {
+      "start": "2026-11-28",
+      "end": "2026-11-29",
+      "provinces": 38,
+      "api_hotspot_count": 3018,
+      "sql_hotspot_count": 3018,
+      "api_frp_sum": 27889.24,
+      "sql_frp_sum": 27889.24,
+      "hotspot_match": true,
+      "frp_diff": 0.0,
+      "frp_match_within_1": true
+    }
+  ],
+  "reconciliation_predictions": [
+    {
+      "horizon_days": 0,
+      "api_total": 190,
+      "sql_count": 190,
+      "api_score_sum": 10.436687,
+      "sql_score_sum": 10.436687,
+      "count_match": true,
+      "score_diff": 0.0,
+      "score_match_within_0_01": true
+    },
+    {
+      "horizon_days": 2,
+      "api_total": 3524,
+      "sql_count": 3524,
+      "api_score_sum": 31.852775,
+      "sql_score_sum": 31.852775,
+      "count_match": true,
+      "score_diff": -0.0,
+      "score_match_within_0_01": true
+    }
+  ],
+  "note": "Walkthrough HTML/portal + rekonsiliasi API vs SQL DuckDB Parquet Gold untuk 2 rentang dan 2 horizon."
+}

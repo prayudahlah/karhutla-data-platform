@@ -1,0 +1,164 @@
+{
+  "captured_at": "2026-12-19T03:28:41.940948+00:00",
+  "requirement": "F-12 prediksi terkini + input_record_id/model_version/predicted_at/status",
+  "health": {
+    "path": "/health",
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "row_counts": {
+        "province_daily": 3420,
+        "burn_scar_monthly": 68,
+        "cell_daily": 317160
+      },
+      "latest_date": "2026-11-29",
+      "latest_ingest": "2026-11-29T10:40:43",
+      "province_count": 38,
+      "iceberg": {
+        "status": "ok",
+        "published_at": "2026-12-18T21:35:39.181473+00:00",
+        "age_hours": 5.89,
+        "stale": false,
+        "snapshots": {
+          "cell_daily": 1629298236550202848,
+          "province_daily": 2172938292655627722,
+          "burn_scar_monthly": 4263731576903230026,
+          "risk_prediction_daily": 5584993742253130781
+        }
+      },
+      "predictions": {
+        "status": "ok",
+        "rows": 8430,
+        "latest_date": "2026-11-29",
+        "latest_target_date": "2026-12-01",
+        "latest_predicted_at": "2026-12-18T21:35:30.551554+00:00",
+        "age_hours": 5.89,
+        "stale": false,
+        "stale_after_hours": 26
+      }
+    }
+  },
+  "api_latest_date_2026_11_29": {
+    "0": {
+      "status": 200,
+      "count_returned": 190,
+      "total": 190,
+      "date": "2026-11-29",
+      "model_version": "20261122T072446Z/lgbm-temporal-29",
+      "tier_counts": {
+        "rendah": 177,
+        "sedang": 8,
+        "tinggi": 5
+      },
+      "score_sum": 10.436687,
+      "sample_rows": [
+        {
+          "date": "2026-11-29",
+          "target_date": "2026-11-29",
+          "horizon_days": 0,
+          "cell_id": "0030_0108",
+          "input_record_id": "0030_0108|2026-11-29",
+          "province": "Sulawesi Tenggara",
+          "cell_lat": -3.375,
+          "cell_lon": 122.125,
+          "risk_score": 0.8045462607819605,
+          "risk_tier": "tinggi",
+          "model_version": "20261122T072446Z/lgbm-temporal-29",
+          "predicted_at": "2026-12-18T21:35:29.451749",
+          "status": "success"
+        },
+        {
+          "date": "2026-11-29",
+          "target_date": "2026-11-29",
+          "horizon_days": 0,
+          "cell_id": "0008_0183",
+          "input_record_id": "0008_0183|2026-11-29",
+          "province": "Papua Selatan",
+          "cell_lat": -8.875,
+          "cell_lon": 140.875,
+          "risk_score": 0.7929097909062497,
+          "risk_tier": "tinggi",
+          "model_version": "20261122T072446Z/lgbm-temporal-29",
+          "predicted_at": "2026-12-18T21:35:29.451749",
+          "status": "success"
+        }
+      ]
+    },
+    "2": {
+      "status": 200,
+      "count_returned": 3524,
+      "total": 3524,
+      "date": "2026-11-29",
+      "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+      "tier_counts": {
+        "rendah": 3518,
+        "sedang": 6
+      },
+      "score_sum": 31.852775,
+      "sample_rows": [
+        {
+          "date": "2026-11-29",
+          "target_date": "2026-12-01",
+          "horizon_days": 2,
+          "cell_id": "0008_0183",
+          "input_record_id": "0008_0183|2026-11-29",
+          "province": "Papua Selatan",
+          "cell_lat": -8.875,
+          "cell_lon": 140.875,
+          "risk_score": 0.7122089933171832,
+          "risk_tier": "sedang",
+          "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+          "predicted_at": "2026-12-18T21:35:30.551554",
+          "status": "success"
+        },
+        {
+          "date": "2026-11-29",
+          "target_date": "2026-12-01",
+          "horizon_days": 2,
+          "cell_id": "0010_0182",
+          "input_record_id": "0010_0182|2026-11-29",
+          "province": "Papua Selatan",
+          "cell_lat": -8.375,
+          "cell_lon": 140.625,
+          "risk_score": 0.6555245929512703,
+          "risk_tier": "sedang",
+          "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+          "predicted_at": "2026-12-18T21:35:30.551554",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "postgres_group_counts": [
+    {
+      "date": "2026-09-30",
+      "horizon_days": 0,
+      "model_version": "20261122T072446Z/lgbm-temporal-29",
+      "status": "success",
+      "rows": 1192
+    },
+    {
+      "date": "2026-09-30",
+      "horizon_days": 2,
+      "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+      "status": "success",
+      "rows": 3524
+    },
+    {
+      "date": "2026-11-29",
+      "horizon_days": 0,
+      "model_version": "20261122T072446Z/lgbm-temporal-29",
+      "status": "success",
+      "rows": 190
+    },
+    {
+      "date": "2026-11-29",
+      "horizon_days": 2,
+      "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+      "status": "success",
+      "rows": 3524
+    }
+  ],
+  "total_rows": 8430,
+  "note": "Total tabel = 4.716 snapshot 30 Sep 2026 + 3.714 snapshot 2026-11-29 (190 same-day + 3.524 D-D+2) = 8.430; sesuai event lineage ml.inference 2026-11-29."
+}

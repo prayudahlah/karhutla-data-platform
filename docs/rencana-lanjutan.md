@@ -139,3 +139,12 @@ Status: P0 selesai diimplementasikan dan diuji pada branch `dev` (16 Desember 20
 - [x] F-17: state inventory + recovery runbook; backup segar + checksum; restore Postgres/Iceberg/Garage/MLflow terverifikasi; failure/recovery timeline; cleanup; evidence.
 - Catatan residual: backup single-host, VM produksi belum, Prefect/Redpanda state via rebuild/replay, secret dari secret store, test window ML melihat `seen` (bukti pengembangan).
 
+---
+
+## Status Paket E ? Testing, Profiling, Bukti Pendukung (19 Des 2026)
+
+- [x] F-18: coverage 76,19% ?40% (`fail_under=40`), 590 test/66 berkas lulus, artefak coverage, integration 4/4 PASS per berkas (catatan gabungan timeout lokal), docs/TESTING.md, evidence F-18.
+- [x] F-19: benchmark API before/after input sama, batch 5 sampel, stream freshness event+poll p50/p95, resource/disk 20 container, CSV/grafik/config diff/analisis bottleneck; scripts/benchmark_profile.py + docs/benchmark.md + evidence F-19.
+- [x] F-07/F-08/F-10/F-12/F-13: bukti terkini snapshot 2026-11-29, DQ terkini, contoh API+400, prediksi 8.430 (190+3.524 terkini), walkthrough + rekonsiliasi 2 rentang/2 horizon; evidence docs diperbarui.
+- Catatan residual: benchmark bukan SLA & bervariasi di laptop; integration gabungan timeout lokal (per berkas PASS); screenshot prediksi lama historis; retrain scar tetap ditahan F-06.
+

@@ -1,0 +1,6 @@
+endpoint,runs,p50_ms,p95_ms,min_ms,max_ms,errors
+health,30,88.19,110.16,73.04,126.33,0
+hotspots_summary,30,19.87,23.51,17.22,24.95,0
+predictions_daily,30,49.95,84.0,42.79,90.37,0
+cells_hotspots,30,63.79,75.74,56.4,83.31,0
+batch_check,1,6211.91,6211.92,0.0,0.0,0

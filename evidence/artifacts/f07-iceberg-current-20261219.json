@@ -1,0 +1,84 @@
+{
+  "captured_at": "2026-12-19T03:29:05.095767+00:00",
+  "command": "python -m batch.gold.publish --check",
+  "exit_code": 0,
+  "check": [
+    {
+      "table": "gold.cell_daily",
+      "ok": true,
+      "parquet": {
+        "row_count": 317160,
+        "hotspot_sum": 1064494,
+        "label_sum": 6964,
+        "max_date": "2026-11-29"
+      },
+      "iceberg": {
+        "row_count": 317160,
+        "hotspot_sum": 1064494,
+        "label_sum": 6964,
+        "max_date": "2026-11-29"
+      }
+    },
+    {
+      "table": "gold.province_daily",
+      "ok": true,
+      "parquet": {
+        "row_count": 3420,
+        "hotspot_sum": 1064494,
+        "scar_sum": 4891756,
+        "max_date": "2026-11-29"
+      },
+      "iceberg": {
+        "row_count": 3420,
+        "hotspot_sum": 1064494,
+        "scar_sum": 4891756,
+        "max_date": "2026-11-29"
+      }
+    },
+    {
+      "table": "gold.burn_scar_monthly",
+      "ok": true,
+      "parquet": {
+        "row_count": 68,
+        "scar_sum": 59466,
+        "max_month": "2026-09"
+      },
+      "iceberg": {
+        "row_count": 68,
+        "scar_sum": 59466,
+        "max_month": "2026-09"
+      }
+    },
+    {
+      "table": "gold.risk_prediction_daily",
+      "ok": true,
+      "parquet": {
+        "row_count": 8430,
+        "score_sum": 587.230262,
+        "max_date": "2026-11-29",
+        "cell_count": 3524
+      },
+      "iceberg": {
+        "row_count": 8430,
+        "score_sum": 587.230262,
+        "max_date": "2026-11-29",
+        "cell_count": 3524
+      }
+    }
+  ],
+  "current_pointer": {
+    "run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+    "published_at": "2026-12-18T21:35:39.181473+00:00",
+    "snapshots": {
+      "cell_daily": 1629298236550202848,
+      "province_daily": 2172938292655627722,
+      "burn_scar_monthly": 4263731576903230026,
+      "risk_prediction_daily": 5584993742253130781
+    }
+  },
+  "publish_state": {
+    "run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+    "published_at": "2026-12-18T21:35:39.181473+00:00"
+  },
+  "note": "Snapshot aktif 2026-11-29; 4 tabel termasuk risk_prediction_daily 8.430 baris. Bukti historis 21 Nov tetap di evidence/F-07-iceberg.md."
+}

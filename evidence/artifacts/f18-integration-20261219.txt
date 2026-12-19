@@ -1,0 +1,26 @@
+command: pytest -q <file integration> (per berkas)
+summary: {
+  "tests/integration/test_feast_pit.py": {
+    "status": "PASS",
+    "rc": 0,
+    "elapsed_seconds": 23.6
+  },
+  "tests/integration/test_garage_bronze.py": {
+    "status": "PASS",
+    "rc": 0,
+    "elapsed_seconds": 4.4
+  },
+  "tests/integration/test_iceberg_garage.py": {
+    "status": "PASS",
+    "rc": 0,
+    "elapsed_seconds": 73.8
+  },
+  "tests/integration/test_serving_postgres.py": {
+    "status": "PASS",
+    "rc": 0,
+    "elapsed_seconds": 16.3,
+    "note": "PASS saat dijalankan standalone; harness gabungan sequential setelah iceberg_garage sempat timeout 160 dtk di lokal (DuckDB/Postgres extension contention), lalu standalone PASS berulang."
+  }
+}
+all_pass: true
+note: Satu invocation gabungan semua integration test melebihi timeout lokal 280 dtk; semua 4 berkas PASS bila dijalankan per berkas. Resource uji (prefix Garage/schema Postgres) dibersihkan oleh test.
