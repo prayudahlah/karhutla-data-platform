@@ -21,6 +21,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_local_env() -> None:
+    """Muat .env root repo bila ada (mis. saat dijalankan langsung tanpa task)."""
+    env_file = ROOT / ".env"
+    if not env_file.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(env_file, override=False, interpolate=False)
 CONFIG_TEMPLATE = ROOT / "infra" / "authelia" / "configuration.yml.tpl"
 CONFIG_OUTPUT = ROOT / "infra" / "authelia" / "configuration.yml"
 USERS_TEMPLATE = ROOT / "infra" / "authelia" / "users.yml.tpl"
@@ -122,6 +134,7 @@ def _render_users() -> bool:
 
 
 def main() -> int:
+    _load_local_env()
     ok_config = _render_config()
     ok_users = _render_users()
     return 0 if ok_config and ok_users else 2

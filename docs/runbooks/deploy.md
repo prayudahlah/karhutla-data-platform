@@ -34,7 +34,9 @@ git status --short
 ```
 
 2. Siapkan `.env` (salin dari mesin/secret store, jangan pernah commit atau
-   cetak isinya), lalu render konfigurasi:
+   cetak isinya), lalu render konfigurasi (script memuat `.env` root otomatis;
+   `task sso-config` / `task render-alertmanager` juga bisa dipakai bila Task
+   terpasang):
 
 ```powershell
 python scripts/render_authelia.py
