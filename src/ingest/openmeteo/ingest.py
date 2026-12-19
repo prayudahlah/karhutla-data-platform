@@ -291,6 +291,7 @@ def ingest_cities(
         key,
         manifest,
         metadata={"run-id": run_id, "source": "open-meteo", "kind": "manifest"},
+        overwrite=True,
     )
     logger.info(
         "Manifest written: s3://%s/%s (status=%s)",

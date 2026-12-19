@@ -1,0 +1,84 @@
+{
+  "requirement": "F-02 dua kali ingest snapshot Open-Meteo yang sama tidak menghasilkan output ganda (idempotent raw)",
+  "test_date_utc": "2026-12-18",
+  "run_id": "20261219T000000Z-f02idem",
+  "env_prefix": "bronze/_pkgb_test/open_meteo/",
+  "note": "Dua run CLI dengan run_id dan tanggal ingest yang sama. Key objek deterministik per ingest_date+kota (tanpa run_id); manifest per run_id ditimpa. Prefix uji terisolasi; data utama tidak diubah.",
+  "runs": [
+    {
+      "run": 1,
+      "log": "logs/f02-idem-run1.log",
+      "exit_code": 0,
+      "summary": {
+        "cities_requested": 2,
+        "cities_succeeded": 2,
+        "cities_failed": 0,
+        "objects_written": 4,
+        "records_written": 288
+      }
+    },
+    {
+      "run": 2,
+      "log": "logs/f02-idem-run2.log",
+      "exit_code": 0,
+      "summary": {
+        "cities_requested": 2,
+        "cities_succeeded": 2,
+        "cities_failed": 0,
+        "objects_written": 4,
+        "records_written": 288
+      }
+    }
+  ],
+  "object_count_after_run1": 5,
+  "object_count_after_run2": 5,
+  "no_duplicate_objects": true,
+  "objects": [
+    {
+      "key": "bronze/_pkgb_test/open_meteo/dataset=air_quality/ingest_date=2026-12-19/01_banda_aceh_aceh.json",
+      "bytes": 10449,
+      "etag": "97502a46c609668679f7e127eb9dd8cc",
+      "last_modified": "2026-12-18 23:26:15.819000+00:00"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo/dataset=air_quality/ingest_date=2026-12-19/02_medan_sumatera_utara.json",
+      "bytes": 10560,
+      "etag": "6f73025edf2c0c8b1ae59afb5c3dca6d",
+      "last_modified": "2026-12-18 23:26:16.395000+00:00"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo/dataset=weather/ingest_date=2026-12-19/01_banda_aceh_aceh.json",
+      "bytes": 11389,
+      "etag": "20e1e4f4a5c976fd5385f19719b79710",
+      "last_modified": "2026-12-18 23:26:14.923000+00:00"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo/dataset=weather/ingest_date=2026-12-19/02_medan_sumatera_utara.json",
+      "bytes": 11407,
+      "etag": "8bf0268024ce03e404e242c888cdd28f",
+      "last_modified": "2026-12-18 23:26:16.100000+00:00"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo/manifests/ingest_date=2026-12-19/run_id=20261219T000000Z-f02idem.json",
+      "bytes": 3371,
+      "etag": "d329d30cb4f617d09510ff6af948f414",
+      "last_modified": "2026-12-18 23:26:16.549000+00:00"
+    }
+  ],
+  "manifest_key": "bronze/_pkgb_test/open_meteo/manifests/ingest_date=2026-12-19/run_id=20261219T000000Z-f02idem.json",
+  "manifest_summary": {
+    "run_id": "20261219T000000Z-f02idem",
+    "batch_id": "20261219T000000Z-f02idem",
+    "source": "open-meteo",
+    "status": "success",
+    "summary": {
+      "cities_requested": 2,
+      "cities_succeeded": 2,
+      "cities_failed": 0,
+      "objects_written": 4,
+      "records_written": 288
+    },
+    "failures": []
+  },
+  "captured_at": "2026-12-18T23:26:17.879763+00:00"
+}

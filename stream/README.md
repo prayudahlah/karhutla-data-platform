@@ -18,10 +18,11 @@ FIRMS API --> firms_stream.py --> Redpanda --> consumer.py --> data/batch/bronze
 | `src/firms_stream.py` | producer: fetch, dedup, spool, publish, alert |
 | `src/consumer.py` | consumer: baca topik, validasi, tulis Bronze, commit offset |
 | `src/event_schema.py` | kontrak event v1 + validasi (dipakai producer & consumer) |
-| `src/sink.py` | tujuan tulis Bronze (`LocalBronzeSink`) |
+| `src/sink.py` | tujuan tulis Bronze (`GarageBronzeSink` dan `LocalBronzeSink`) |
 | `src/dlq.py` | kirim pesan rusak ke `firms.hotspot.dlq` |
-| `src/watermark.py` | freshness per sumber |
+| `src/watermark.py` | watermark/freshness per sumber |
 | `src/replay_spool.py` | kirim ulang file spool yang belum terkirim |
+| `src/replay_dlq.py` | replay pesan DLQ yang sudah valid ke topik raw |
 | `notebooks/firms_stream_test.ipynb` | notebook uji semua aspek stream |
 | `data/spool/` | WAL producer, gitignored |
 | `data/state/` | state dedup producer, gitignored |
@@ -162,6 +163,19 @@ python stream/src/replay_spool.py --dry-run          # lihat dulu
 
 - State dedup (`firms_seen.json`) disimpan setelah spool ada di disk, jadi data tidak hilang
   kalau broker sedang mati.
+- Event late (> `ALLOWED_LATENESS_HOURS`, default 6 jam di belakang watermark sumber)
+  ditolak dengan log warning dan metrik `firms_late_dropped_total{source=...}`; offset
+  tetap di-commit. Event out-of-order yang masih dalam batas lateness diproses normal.
+  Detail: `docs/streaming-policy.md` dan `evidence/F-05-late-dlq.md`.
+- Pesan gagal validasi masuk DLQ; setelah payload diperbaiki, replay dengan:
+
+```bash
+python stream/src/replay_dlq.py --dry-run
+python stream/src/replay_dlq.py --limit 100
+```
+
+Script melewati record invalid (tetap di DLQ) dan mem-publish record valid ke topik raw
+memakai key `event_id`.
 
 ## Environment
 
@@ -199,5 +213,8 @@ Kalau laptopmu punya nama Tailscale `stream`, alias itu jatuh ke MagicDNS
 - Jangan commit `.env` atau folder `data/`.
 - `--day-range 1` sering kosong untuk VIIRS pada pagi UTC; `docs/data-sources.md`
   menyebut lookback 2 hari, jadi `--day-range 2` lebih aman kalau butuh data terus-menerus.
-- Belum ada: penulisan Bronze ke object storage (Garage/S3), metrik Prometheus,
-  TLS/auth broker, dan compaction file kecil.
+- Bronze sudah ditulis ke Garage/S3 (`BRONZE_SINK=garage`) atau disk lokal
+  (`BRONZE_SINK=local`); metrik Prometheus consumer tersedia di `:9102/metrics` dan
+  producer di `:9101/metrics`, sudah di-scrape Prometheus/Grafana (lihat
+  `evidence/F-04-streaming.md`, `evidence/F-14-observability.md`).
+- Belum ada: TLS/auth broker dan compaction file kecil.

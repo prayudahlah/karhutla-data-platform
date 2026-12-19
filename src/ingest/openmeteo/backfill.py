@@ -315,5 +315,10 @@ def backfill_months(
         "failures": failures,
     }
     key = manifest_key(prefix, ingest_date, run_id)
-    store.put_json(key, manifest, metadata={"run-id": run_id, "kind": "manifest"})
+    store.put_json(
+        key,
+        manifest,
+        metadata={"run-id": run_id, "kind": "manifest"},
+        overwrite=True,
+    )
     return {"manifest_key": key, **manifest["summary"], "status": manifest["status"]}

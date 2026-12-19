@@ -274,6 +274,14 @@ tasks:
     cmds:
       - 'python -m batch.silver.sync push {{.CLI_ARGS}}'
 
+  silver-incremental:
+    desc: Rebuild Silver parsial per partisi tanggal (FIRMS/Open-Meteo), mis. task silver-incremental -- --dates 2026-11-29
+    env:
+      SILVER_NORMALIZED_ROOT: data/silver/_normalized
+      SILVER_PUBLISH_ROOT: data/silver/published
+    cmds:
+      - 'python -m batch.silver.incremental {{.CLI_ARGS}}'
+
   silver-check:
     desc: Lint, test, dan dbt build fondasi Silver
     cmds:

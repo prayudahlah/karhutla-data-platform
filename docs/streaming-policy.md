@@ -32,15 +32,48 @@ lapisan Silver (`dbt/models/silver/firms_hotspot.sql`).
 
 - Producer menghitung `event_id = sha1(lat|lon|acq_date|acq_time|satellite)` dan
   menyaring duplikat polling lewat state `firms_seen.json`.
-- Silver melakukan dedup final berdasarkan `event_id` dengan tie-break
-  `ingested_at` terbaru lalu `source_file` terbesar. Satu `event_id` = satu
-  baris di `firms_hotspot`.
+- Silver melakukan dedup final berdasarkan `event_id` dengan prioritas sumber:
+  `*_SP` (standard processing) rank 0, non-NRT lain rank 1, `*_NRT` rank 2; lalu
+  `ingested_at` terbaru (`desc nulls last`) dan `source_file` terbesar (`desc`).
+  Satu `event_id` = satu baris di `firms_hotspot`. Policy detail ada di
+  `docs/transform-policy.md`.
+- Bukti data nyata (19 Des 2026): normalized FIRMS 1.067.504 baris -> 1.064.494
+  `event_id` unik (3.010 duplikat dibuang) = 1.064.494 baris Silver published
+  (`evidence/artifacts/f05-dedup-realdata-20261219.json`).
 
 ## DLQ dan replay
 
-- Pesan yang gagal JSON/schema dikirim ke topik `firms.hotspot.dlq`; offset
-  tetap di-commit.
+- Pesan yang gagal JSON/schema dikirim ke topik `firms.hotspot.dlq` dengan header
+  `error`, `source`, `failed_at`, `src_partition`, `src_offset`; offset tetap
+  di-commit dan `firms_dlq_messages_total` bertambah.
 - Replay spool producer: `task replay` (`stream/src/replay_spool.py`).
-- Replay DLQ dapat dibaca lewat `task dlq-peek` / Redpanda Console.
+- Replay DLQ: perbaiki payload sesuai `event_schema`, lalu jalankan
+  `python stream/src/replay_dlq.py --dry-run` lalu tanpa `--dry-run`
+  (opsi `--dlq-topic`, `--raw-topic`, `--limit`, `--idle-seconds`). Script memakai
+  group sementara, tidak commit offset DLQ, melewati record invalid (tetap di DLQ),
+  dan mem-publish record valid ke topik raw dengan key `event_id`.
 - Consumer commit manual: offset hanya di-commit setelah objek Bronze tertulis;
-  restart memproses ulang pesan yang belum di-commit (at-least-once).
+  restart memproses ulang pesan yang belum di-commit (at-least-once). Offset untuk
+  event late dan pesan DLQ juga dicatat dan di-commit melalui
+  `BatchBuffer.mark_offset(partition, offset)`.
+
+## Bukti verifikasi Paket B (19 Des 2026)
+
+- F-04 (`evidence/F-04-streaming.md`): consumer otomatis memproses event asli di
+  topik uji terisolasi; saat consumer dihentikan 3 event pending menumpuk
+  (`TOTAL-LAG 3`, offset 1/4), setelah restart lag menjadi 0 dan ketiganya tertulis
+  ke Bronze. Konfigurasi topik produksi: `firms.hotspot.raw` 3 partisi retensi
+  7 hari, `firms.hotspot.dlq` 1 partisi retensi 14 hari. CSV/grafik Prometheus ada
+  di `evidence/artifacts/f04-prometheus-lag-throughput-20261219.csv` dan
+  `f04-lag-throughput-20261219.svg`.
+- F-05 (`evidence/F-05-late-dlq.md`): memakai salinan event asli `MODIS_NRT`
+  (`acq_ts_utc` 2026-12-18T20:04:00Z) yang dimodifikasi untuk skenario terkontrol di
+  topik terisolasi. Event late 10:00 (watermark 20:08) ditolak dengan
+  `firms_late_dropped_total{source="MODIS_NRT"}=1`; event out-of-order 18:30 tetap
+  diterima dan watermark tidak turun; event malformed tanpa `acq_ts_utc` masuk DLQ
+  dengan header `error=field wajib kosong: acq_ts_utc`; event diperbaiki lalu
+  direplay dan masuk Bronze. Script `stream/src/replay_dlq.py` diuji: dari 2 record
+  DLQ (1 invalid, 1 valid), 1 valid berhasil direplay ke raw dan masuk Bronze.
+- Bug yang ditemukan saat uji: `msg.offset` tanpa tanda kurung pada cabang commit
+  offset late/DLQ menyebabkan `TypeError`; diperbaiki dengan `mark_offset` dan test
+  regresi `tests/unit/test_stream_consumer_policy.py`.

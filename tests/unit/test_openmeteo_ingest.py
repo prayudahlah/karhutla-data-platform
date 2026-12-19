@@ -174,6 +174,34 @@ def test_ingest_cities_writes_both_datasets_and_manifest() -> None:
     assert envelope["city"]["name"] == "Kota Pekanbaru"
 
 
+def test_reingest_same_run_id_is_idempotent_and_overwrites_manifest() -> None:
+    store = FakeStore()
+    settings = _settings()
+
+    ingest_cities(
+        [_city()],
+        client=FakeOpenMeteoClient(),
+        store=store,  # type: ignore[arg-type]
+        run_id=RUN_ID,
+        settings=settings,
+    )
+    first_keys = sorted(store.objects)
+    first_count = len(first_keys)
+
+    manifest, key = ingest_cities(
+        [_city()],
+        client=FakeOpenMeteoClient(),
+        store=store,  # type: ignore[arg-type]
+        run_id=RUN_ID,
+        settings=settings,
+    )
+
+    assert manifest["status"] == "success"
+    assert sorted(store.objects) == first_keys
+    assert len(store.objects) == first_count
+    assert store.read_json(key)["run_id"] == RUN_ID
+
+
 def test_verify_run_reads_back_all_objects() -> None:
     store = FakeStore()
     settings = _settings()

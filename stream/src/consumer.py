@@ -170,13 +170,17 @@ class BatchBuffer:
         # True juga kalau hanya ada offset DLQ yang perlu di-commit.
         return self.count > 0 or bool(self.high)
 
+    def mark_offset(self, partition, offset):
+        """Catat offset tertinggi per partisi yang perlu di-commit."""
+        self.high[partition] = max(self.high.get(partition, offset), offset)
+
     def add(self, msg, event, raw):
         partition = msg.partition()
         offset = msg.offset()
         date, hour = ingest_parts(event)
         key = (event["source"], partition, date, hour)
         self.groups.setdefault(key, []).append((offset, raw))
-        self.high[partition] = max(self.high.get(partition, offset), offset)
+        self.mark_offset(partition, offset)
 
         acq = str(event.get("acq_ts_utc") or "")
         if acq > self.acq_max.get(event["source"], ""):
@@ -365,13 +369,10 @@ def main():
                 in_dlq += 1
                 note_dlq()
                 # Pesan rusak tidak boleh menahan commit: catat offsetnya.
-                buffer.high[msg.partition()] = max(
-                    buffer.high.get(msg.partition(), msg.offset()), msg.offset
-                )
+                buffer.mark_offset(msg.partition(), msg.offset())
             elif outcome == "late":
-                buffer.high[msg.partition()] = max(
-                    buffer.high.get(msg.partition(), msg.offset()), msg.offset
-                )
+                # Event terlambat juga di-commit agar tidak diproses berulang.
+                buffer.mark_offset(msg.partition(), msg.offset())
             else:
                 metrics.CONSUMED.inc()
 

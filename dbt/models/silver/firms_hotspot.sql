@@ -11,7 +11,10 @@ with ranked as (
         cast(acq_date as date) as date,
         row_number() over (
             partition by event_id
-            order by ingested_at desc nulls last, source_file desc
+            order by
+                {{ firms_source_priority('source') }} asc,
+                ingested_at desc nulls last,
+                source_file desc
         ) as row_number
     from {{ ref('stg_firms_hotspot') }}
 )

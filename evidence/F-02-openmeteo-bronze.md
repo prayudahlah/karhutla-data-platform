@@ -156,3 +156,69 @@ python -m flows.openmeteo_ingestion --limit 2
 python -m flows.openmeteo_ingestion
 python -m flows.openmeteo_ingestion --verify-only <run_id>
 ```
+
+## Update 19 Des 2026 — Paket B (F-02 selesai)
+
+Verifikasi tambahan untuk pass criteria F-02: penjadwalan otomatis, idempotensi raw,
+dan kegagalan yang bisa dicoba ulang. Artefak JSON ada di `evidence/artifacts/`.
+
+### 1. Run terjadwal otomatis (Prefect scheduler)
+
+Diambil dari Prefect API (`POST /api/flow_runs/filter`), ketiganya `auto_scheduled=true`
+dan `Completed` (bukan trigger manual):
+
+| Deployment | expected_start_time (UTC) | start_time (UTC) | end_time (UTC) | State |
+|---|---|---|---|---:|---|
+| `open-meteo-bronze-daily` | 2026-12-18T19:00:00Z (02:00 WIB) | 2026-12-18T21:06:10Z | 2026-12-18T21:06:45Z | Completed |
+| `gold-daily` | 2026-12-18T20:00:00Z (03:00 WIB) | 2026-12-18T21:06:28Z | 2026-12-18T21:07:49Z | Completed |
+| `ml-inference-daily` | 2026-12-18T21:00:00Z (04:00 WIB) | 2026-12-18T21:06:29Z | 2026-12-18T21:07:49Z | Completed |
+
+Catatan jujur: start ketiga run tertunda beberapa menit karena host worker Windows
+baru online setelah P0; scheduler tetap menandainya `auto_scheduled=true` dan ketiganya
+selesai `Completed` pada 2026-12-18 21:06–21:07 UTC. Lihat nilai persis di
+`evidence/artifacts/f02-scheduled-runs-20261219.json`.
+
+### 2. Idempotensi raw Open-Meteo (dua kali ingest snapshot sama)
+
+Perintah (prefix terisolasi `bronze/_pkgb_test/open_meteo`, `--limit 2`,
+`run_id=20261219T000000Z-f02idem`, dijalankan dua kali):
+
+```powershell
+$env:BRONZE_PREFIX='bronze/_pkgb_test/open_meteo'
+python -m flows.openmeteo_ingestion --limit 2 --run-id 20261219T000000Z-f02idem
+python -m flows.openmeteo_ingestion --limit 2 --run-id 20261219T000000Z-f02idem
+```
+
+- Run 1 dan Run 2 sama-sama `exit 0`, `Completed`; masing-masing
+  `cities_requested=2`, `cities_succeeded=2`, `objects_written=4`,
+  `records_written=288`.
+- Jumlah objek di prefix tetap **5** setelah kedua run: 4 objek data + 1 manifest
+  (`bronze/_pkgb_test/open_meteo/manifests/ingest_date=2026-12-19/run_id=20261219T000000Z-f02idem.json`);
+  tidak ada objek ganda.
+- Temuan saat uji: run kedua awalnya gagal `ObjectAlreadyExistsError` karena manifest
+  ditulis tanpa `overwrite=True`. Diperbaiki di `src/ingest/openmeteo/ingest.py`,
+  `src/ingest/openmeteo/backfill.py`, dan `src/ingest/firms_backfill/ingest.py` agar
+  manifest untuk `run_id` yang sama ditimpa. Ditambah unit test
+  `test_reingest_same_run_id_is_idempotent_and_overwrites_manifest` di
+  `tests/unit/test_openmeteo_ingest.py`.
+- Bukti: `evidence/artifacts/f02-raw-idempotency-20261219.json` dan log
+  `logs/f02-idem-run1.log`, `logs/f02-idem-run2.log` (log lokal, gitignored).
+
+### 3. Kegagalan di tengah job → status gagal → retry sukses
+
+Perintah sama diulang dengan `run_id=20261219T000100Z-f02retry`:
+
+- Attempt 1: `GARAGE_ENDPOINT=http://127.0.0.1:1`, `GARAGE_MAX_ATTEMPTS=1`,
+  `GARAGE_CONNECT_TIMEOUT_SECONDS=2` → exit != 0, state Prefect `Failed`
+  (`botocore.exceptions.ConnectTimeoutError` saat menghubungi Garage).
+- Attempt 2: dependency dipulihkan (`GARAGE_ENDPOINT=http://127.0.0.1:3900`), perintah
+  dan `run_id` sama → exit 0, state `Completed`, manifest `status=success`,
+  `cities_requested=1`, `cities_succeeded=1`, `objects_written=2`,
+  `records_written=144`; total objek setelah retry 3 (2 data + 1 manifest).
+- Bukti: `evidence/artifacts/f02-failure-retry-20261219.json`.
+
+### 4. Validasi terkait
+
+`pytest tests/unit/test_openmeteo_ingest.py` lulus; `ruff check` bersih pada file yang
+diubah. Prefix uji `bronze/_pkgb_test/...` di Garage dipakai hanya untuk bukti dan tidak
+mengubah data produksi.

@@ -1,0 +1,40 @@
+{
+  "requirement": "F-03 transformasi Silver incremental per partisi tanggal",
+  "test_date_utc": "2026-12-18",
+  "method": "Jalankan batch.silver.incremental ke root published sementara dengan data normalized asli; partisi tanggal lain berisi sentinel. Bandingkan hasil dengan output dbt published referensi (multiset EXCEPT ALL) dan uji --changed-only.",
+  "datasets": [
+    {
+      "dataset": "firms_hotspot",
+      "date": "2026-11-29",
+      "rows_incremental": 844,
+      "rows_reference": 844,
+      "rows_only_incremental": 0,
+      "rows_only_reference": 0,
+      "equal_multiset": true
+    },
+    {
+      "dataset": "open_meteo_weather",
+      "date": "2026-10-31",
+      "rows_incremental": 646,
+      "rows_reference": 646,
+      "rows_only_incremental": 0,
+      "rows_only_reference": 0,
+      "equal_multiset": true
+    },
+    {
+      "dataset": "open_meteo_air_quality",
+      "date": "2026-11-30",
+      "rows_incremental": 646,
+      "rows_reference": 646,
+      "rows_only_incremental": 0,
+      "rows_only_reference": 0,
+      "equal_multiset": true
+    }
+  ],
+  "sentinel_unchanged": true,
+  "changed_only_rerun": {
+    "rebuilt_count": 0,
+    "skipped_count": 3
+  },
+  "recorded_at": "2026-12-18T23:32:46.986480+00:00"
+}

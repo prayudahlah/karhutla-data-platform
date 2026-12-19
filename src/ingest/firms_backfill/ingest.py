@@ -194,5 +194,10 @@ def backfill_month(
         ],
     }
     mkey = manifest_key(prefix, ingest_date, run_id)
-    store.put_json(mkey, manifest, metadata={"run-id": run_id, "kind": "manifest"})
+    store.put_json(
+        mkey,
+        manifest,
+        metadata={"run-id": run_id, "kind": "manifest"},
+        overwrite=True,
+    )
     return {"manifest_key": mkey, **manifest["summary"], "status": manifest["status"]}
