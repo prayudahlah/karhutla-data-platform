@@ -53,7 +53,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [prediction, setPrediction] = useState(null);
-  const [predictionHorizon, setPredictionHorizon] = useState(0);
+  const [predictionHorizon, setPredictionHorizon] = useState(2);
   const [predictionNonce, setPredictionNonce] = useState(0);
   const [predictionLoading, setPredictionLoading] = useState(true);
   const [predictionError, setPredictionError] = useState("");

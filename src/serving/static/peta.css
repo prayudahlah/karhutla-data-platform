@@ -1607,3 +1607,183 @@ main {
 .peta-prediction-detail .mono {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
+
+/* --------------------------------------------------- UX prediksi lanjutan */
+.peta-horizon-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.peta-horizon-2 button {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  padding: 8px 5px;
+}
+
+.peta-pred-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.peta-pred-tier {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 3px 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.peta-pred-tier:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.peta-pred-tier:not(.is-active) {
+  opacity: 0.42;
+}
+
+.peta-pred-tier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+
+.peta-link-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
+}
+
+.peta-pred-help {
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.peta-pred-help summary {
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #b9d2c3;
+}
+
+.peta-pred-help ul {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  font-size: 0.61rem;
+  line-height: 1.45;
+  color: #9eb7a8;
+}
+
+.peta-pred-help li {
+  margin-bottom: 5px;
+}
+
+.peta-pred-help li:last-child {
+  margin-bottom: 0;
+}
+
+.peta-pred-help b {
+  color: #dcebe2;
+}
+
+.peta-pred-top {
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.peta-pred-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #b9d2c3;
+}
+
+.peta-pred-subhead small {
+  font-size: 0.54rem;
+  font-weight: 400;
+  color: #7fa08f;
+}
+
+.peta-pred-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.peta-pred-top-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #e2f0e8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peta-pred-top-item:hover,
+.peta-pred-top-item.is-selected {
+  background: rgba(255, 138, 61, 0.12);
+  border-color: rgba(255, 138, 61, 0.34);
+}
+
+.peta-pred-top-rank {
+  width: 16px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  color: #7fa08f;
+  flex: 0 0 auto;
+}
+
+.peta-pred-top-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.peta-pred-top-name b {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #eaf3ec;
+}
+
+.peta-pred-top-name small {
+  display: block;
+  overflow: hidden;
+  font-size: 0.56rem;
+  color: #8fb5a0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peta-pred-top-score {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.64rem;
+  color: #ffd2ad;
+  white-space: nowrap;
+}
+
+.peta-pred-top-score small {
+  display: block;
+  margin-top: 1px;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 0.52rem;
+  color: #8fb5a0;
+  text-align: right;
+}

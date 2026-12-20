@@ -32,15 +32,16 @@ export function shiftDays(value, days) {
 
 export function readInitialState() {
   const query = new URLSearchParams(window.location.search);
+  const mode = query.get("mode") === "prediksi" ? "prediksi" : "analitik";
   const horizonRaw = query.get("horizon");
+  const horizon = horizonRaw === "0" ? 0 : 2;
   return {
     start: query.get("start") || "",
     end: query.get("end") || "",
     province: query.get("province") || "",
-    mode: query.get("mode") === "prediksi" ? "prediksi" : "analitik",
+    mode,
     predDate: query.get("pred_date") || "",
-    horizon:
-      horizonRaw === "1" || horizonRaw === "2" ? Number(horizonRaw) : 0,
+    horizon,
   };
 }
 

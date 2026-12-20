@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { fmtDate, nf1 } from "../api";
-import { RISK_TIER_META } from "../prediction";
+import { RISK_TIER_META, horizonMeta } from "../prediction";
 
 const nf2 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 
@@ -32,7 +32,22 @@ export default function PredictionDetailCard({ cell, meta, onClose }) {
   const score = Number(cell.risk_score);
   const scorePct = Number.isFinite(score) ? score * 100 : null;
   const tier = RISK_TIER_META[cell.risk_tier] || null;
-  const horizon = cell.horizon_days ?? meta?.horizon_days;
+  const horizon = cell.horizon_days ?? meta?.horizon_days ?? 0;
+  const horizonInfo = horizonMeta(horizon);
+  const dateLabel = cell.date
+    ? fmtDate(cell.date)
+    : meta?.date
+      ? fmtDate(meta.date)
+      : "—";
+  const targetLabel = cell.target_date
+    ? fmtDate(cell.target_date)
+    : meta?.target_date
+      ? fmtDate(meta.target_date)
+      : "—";
+  const windowLabel =
+    Number(horizon) === 2 && dateLabel !== "—" && targetLabel !== "—"
+      ? `${dateLabel} – ${targetLabel}`
+      : dateLabel;
   const lat = Number(cell.cell_lat);
   const lon = Number(cell.cell_lon);
 
@@ -47,8 +62,8 @@ export default function PredictionDetailCard({ cell, meta, onClose }) {
           <div className="peta-detail-kicker">Detail sel prediksi</div>
           <h2>{cell.province || "Tanpa provinsi"}</h2>
           <p>
-            Sel <span className="mono">{valueOrDash(cell.cell_id)}</span>
-            {horizon !== undefined && horizon !== null ? ` · H+${horizon}` : ""}
+            Sel <span className="mono">{valueOrDash(cell.cell_id)}</span> ·{" "}
+            {horizonInfo.shortLabel}
           </p>
         </div>
         <button
@@ -80,15 +95,19 @@ export default function PredictionDetailCard({ cell, meta, onClose }) {
           </div>
           <p className="peta-detail-advice">
             Skor 0–100% adalah penilaian relatif model pada sel grid 0,25°, bukan
-            kepastian kejadian.
+            kepastian kejadian.{" "}
+            {Number(horizon) === 2
+              ? "Risiko 3 hari D–D+2 mencakup hari D, bukan early warning murni."
+              : "Same-day (D) memprediksi risiko pada hari D."}
           </p>
           <div className="peta-detail-grid">
+            <Row label="Jenis prediksi" value={horizonInfo.label} />
             <Row label="Tingkat risiko" value={tier?.label || cell.risk_tier} />
             <Row label="Status" value={cell.status} />
-            <Row label="Tanggal prediksi" value={cell.date ? fmtDate(cell.date) : "—"} />
+            <Row label="Tanggal prediksi" value={dateLabel} />
             <Row
-              label="Tanggal target"
-              value={cell.target_date ? fmtDate(cell.target_date) : meta?.target_date ? fmtDate(meta.target_date) : "—"}
+              label={Number(horizon) === 2 ? "Jendela D–D+2" : "Tanggal target"}
+              value={Number(horizon) === 2 ? windowLabel : targetLabel}
             />
             <Row label="Model version" value={cell.model_version || meta?.model_version} />
             <Row label="Input record ID" value={cell.input_record_id} />

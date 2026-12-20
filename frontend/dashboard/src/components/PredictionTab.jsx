@@ -3,9 +3,16 @@ import { dateLong, decimal, nf } from "../lib";
 import { tipData } from "../chartTooltip";
 
 const HORIZONS = [
-  { value: 0, label: "H+0", hint: "H+0 = hari yang sama dengan tanggal prediksi" },
-  { value: 1, label: "H+1", hint: "H+1 = 1 hari setelah tanggal prediksi" },
-  { value: 2, label: "H+2", hint: "H+2 = 2 hari setelah tanggal prediksi" },
+  {
+    value: 0,
+    label: "Same-day (D)",
+    hint: "Model lgbm-temporal-29: risiko hotspot pada hari D",
+  },
+  {
+    value: 2,
+    label: "Risiko 3 hari",
+    hint: "D?D+2: risiko hotspot kuat/sedang pada D, D+1, atau D+2 ? termasuk hari D, bukan early warning murni",
+  },
 ];
 
 const TIERS = [
@@ -113,6 +120,8 @@ export default function PredictionTab({
   }, [prediction, horizon]);
 
   const hasData = Boolean(prediction && model.total > 0);
+  const horizonShort = model.shownHorizon === 2 ? "D?D+2" : "D";
+  const activeHorizon = HORIZONS.find((item) => item.value === horizon) || HORIZONS[0];
 
   return (
     <div className="pred-tab">
@@ -120,8 +129,8 @@ export default function PredictionTab({
         <div>
           <h2 className="tab-title">Prediksi risiko ML</h2>
           <p className="tab-sub">
-            Hasil model memetakan sel grid yang perlu diprioritaskan. Pilih horizon untuk melihat
-            prediksi hari yang sama atau beberapa hari ke depan.
+            Hasil model memetakan sel grid yang perlu diprioritaskan. Pilih Same-day (D)
+            atau Risiko 3 hari (D?D+2); D?D+2 mencakup hari D sampai D+2.
           </p>
         </div>
         <div className="pred-horizon-wrap">
@@ -142,7 +151,7 @@ export default function PredictionTab({
               </button>
             ))}
           </div>
-          <span className="pred-horizon-note">H+0 hari yang sama · H+1 besok · H+2 lusa</span>
+          <span className="pred-horizon-note">Same-day (D) = hari D ? Risiko 3 hari = D?D+2 (termasuk D)</span>
         </div>
       </div>
 
@@ -172,12 +181,12 @@ export default function PredictionTab({
       {!loading && !error && !hasData && (
         <article className="dash-panel pred-empty">
           <div className="dash-head">
-            <h2 className="dash-title">Belum ada hasil prediksi untuk H+{horizon}</h2>
+            <h2 className="dash-title">Belum ada hasil prediksi untuk {activeHorizon.label}</h2>
             <span className="dash-badge">Menunggu data</span>
           </div>
           <p className="pred-copy">
             Tabel prediksi ML <span className="mono">risk_prediction_daily</span> belum berisi
-            baris untuk horizon ini. Begitu pipeline inferensi selesai menulis hasilnya ke Gold,
+            baris untuk jenis prediksi ini. Begitu pipeline inferensi selesai menulis hasilnya ke Gold,
             tampilan ini otomatis terisi tanpa perlu mengubah dashboard.
           </p>
           <ul className="pred-empty-list">
@@ -192,9 +201,9 @@ export default function PredictionTab({
           <div className="pred-meta">
             {prediction.date && <span className="dash-badge">Prediksi {dateLong(prediction.date)}</span>}
             {model.targetDate && model.targetDate !== prediction.date && (
-              <span className="dash-badge">Target {dateLong(model.targetDate)}</span>
+              <span className="dash-badge">Jendela {horizonShort} s.d. {dateLong(model.targetDate)}</span>
             )}
-            <span className="dash-badge">Horizon H+{model.shownHorizon}</span>
+            <span className="dash-badge">Jenis {activeHorizon.label}</span>
             {model.modelVersion && (
               <span className="dash-badge">Model {model.modelVersion}</span>
             )}
@@ -258,7 +267,7 @@ export default function PredictionTab({
             <article className="dash-panel span-5">
               <div className="dash-head">
                 <h2 className="dash-title">Sebaran tingkat risiko</h2>
-                <span className="dash-badge">H+{model.shownHorizon}</span>
+                <span className="dash-badge">{horizonShort}</span>
               </div>
 
               <div className="pred-tier pred-tier-roomy">
@@ -271,7 +280,7 @@ export default function PredictionTab({
                       key={tier.key}
                       tabIndex={0}
                       {...tipData({
-                        kicker: `Sebaran tingkat risiko · H+${model.shownHorizon}`,
+                        kicker: `Sebaran tingkat risiko · ${horizonShort}`,
                         title: tier.label,
                         value: `${nf.format(value)} sel (${decimal.format(share)}%)`,
                         sub: tier.hint,
@@ -329,7 +338,7 @@ export default function PredictionTab({
                           key={row.province}
                           tabIndex={0}
                           {...tipData({
-                            kicker: `Provinsi berisiko · H+${model.shownHorizon}`,
+                            kicker: `Provinsi berisiko · ${horizonShort}`,
                             title: row.province,
                             value: model.hasHigh
                               ? `${nf.format(row.tinggi)} sel tinggi`
@@ -391,7 +400,7 @@ export default function PredictionTab({
                           key={`${row.cell_id}-${row.date || ""}-${row.horizon_days ?? ""}-${index}`}
                           tabIndex={0}
                           {...tipData({
-                            kicker: `Sel risiko tertinggi · H+${model.shownHorizon}`,
+                            kicker: `Sel risiko tertinggi · ${horizonShort}`,
                             title: `${row.cell_id} · ${row.province || "—"}`,
                             value: `Skor risiko ${decimal.format(pct)}%`,
                             sub: `Tingkat ${tier?.label || "—"}${
@@ -418,7 +427,7 @@ export default function PredictionTab({
                   </div>
 
                   <p className="panel-note">
-                    {model.modelVersion ? `Model ${model.modelVersion} · horizon H+${model.shownHorizon}. ` : ""}
+                    {model.modelVersion ? `Model ${model.modelVersion} · horizon ${horizonShort}. ` : ""}
                     {model.errorCount > 0
                       ? `${nf.format(model.errorCount)} sel berstatus error tidak diikutkan. `
                       : ""}

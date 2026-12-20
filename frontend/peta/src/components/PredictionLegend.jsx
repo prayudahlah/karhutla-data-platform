@@ -12,7 +12,10 @@ export default function PredictionLegend() {
             <small>{tier.hint}</small>
           </span>
         ))}
-        <em>Warna = tingkat risiko · ukuran = skor risiko 0–100%</em>
+        <em>
+          Warna = tingkat risiko · ukuran = skor relatif 0–100%. Klik tingkat di
+          panel untuk menyaring peta.
+        </em>
       </div>
     </div>
   );

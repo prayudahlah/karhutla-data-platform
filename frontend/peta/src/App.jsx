@@ -17,6 +17,7 @@ import ProvinceDetailCard from "./components/ProvinceDetailCard";
 import PredictionPanel from "./components/PredictionPanel";
 import PredictionLegend from "./components/PredictionLegend";
 import PredictionDetailCard from "./components/PredictionDetailCard";
+import { RISK_TIERS, RISK_TIER_META, horizonMeta } from "./prediction";
 
 export default function App() {
   const initial = useMemo(readInitialState, []);
@@ -32,13 +33,18 @@ export default function App() {
   });
   const [mode, setMode] = useState(initial.mode || "analitik");
   const [predDate, setPredDate] = useState(initial.predDate || "");
-  const [horizon, setHorizon] = useState(Number(initial.horizon) || 0);
+  const [horizon, setHorizon] = useState(initial.horizon === 0 ? 0 : 2);
   const [predictionRows, setPredictionRows] = useState([]);
   const [predictionMeta, setPredictionMeta] = useState(null);
   const [predictionLoading, setPredictionLoading] = useState(false);
   const [predictionError, setPredictionError] = useState("");
   const [predictionNonce, setPredictionNonce] = useState(0);
   const [selectedPrediction, setSelectedPrediction] = useState(null);
+  const [visibleTiers, setVisibleTiers] = useState({
+    tinggi: true,
+    sedang: true,
+    rendah: true,
+  });
   const [latestEnd, setLatestEnd] = useState("");
   const [base, setBase] = useState("satellite");
   const [metric, setMetric] = useState("hotspot");
@@ -136,6 +142,12 @@ export default function App() {
     const timer = setTimeout(() => setDebounced({ ...applied }), 300);
     return () => clearTimeout(timer);
   }, [applied, rangeInvalid]);
+
+  // Mode Prediksi memakai basemap gelap agar marker risiko lebih kontras.
+  useEffect(() => {
+    if (mode === "prediksi" && base === "satellite") setBase("dark");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   // Tinggi peta penuh; header portal disembunyikan oleh peta.css.
   useEffect(() => {
@@ -396,6 +408,16 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return;
+    ctrl.current?.setVisibleTiers(visibleTiers);
+  }, [visibleTiers, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    ctrl.current?.setSelectedPrediction(selectedPrediction);
+  }, [selectedPrediction, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
     ctrl.current?.setProvince(debounced.province);
   }, [debounced.province, ready]);
 
@@ -471,6 +493,7 @@ export default function App() {
   const activeLayerError =
     metric === "air" ? airError : metric === "weather" ? weatherError : "";
   const effectivePredDate = predDate || predictionMeta?.date || "";
+  const horizonInfo = horizonMeta(horizon);
   const analyticStatus = error
     ? `Gagal memuat data: ${error}`
     : rangeInvalid
@@ -487,7 +510,7 @@ export default function App() {
   const predictionStatus = predictionError
     ? `Gagal memuat data prediksi: ${predictionError}`
     : !predictionLoading && !predictionRows.length
-      ? `Belum ada prediksi untuk H+${horizon}${
+      ? `Belum ada prediksi untuk ${horizonInfo.label}${
           effectivePredDate ? ` pada ${fmtDate(effectivePredDate)}` : ""
         }.`
       : "";
@@ -532,7 +555,49 @@ export default function App() {
     setError("");
     setNotice("");
     setPredictionError("");
+    if (nextMode === "prediksi" && base === "satellite") {
+      setBase("dark");
+    }
   };
+
+  const toggleTier = (tierKey) => {
+    setVisibleTiers((current) => {
+      const next = { ...current, [tierKey]: !current[tierKey] };
+      if (!RISK_TIERS.some((tier) => next[tier.key] !== false)) return current;
+      return next;
+    });
+  };
+
+  const focusPriority = () => {
+    setVisibleTiers({ tinggi: true, sedang: true, rendah: false });
+  };
+
+  const showAllTiers = () => {
+    setVisibleTiers({ tinggi: true, sedang: true, rendah: true });
+  };
+
+  const selectPredictionCell = (cell) => {
+    setSelectedPrediction(cell || null);
+    if (cell) ctrl.current?.focusPredictionCell(cell);
+  };
+
+  const topPredictionCells = useMemo(() => {
+    const visibleKeys = RISK_TIERS.filter(
+      (tier) => visibleTiers[tier.key] !== false,
+    ).map((tier) => tier.key);
+    return predictionRows
+      .filter((row) => !row.status || String(row.status).toLowerCase() === "success")
+      .filter(
+        (row) =>
+          RISK_TIER_META[row.risk_tier] &&
+          visibleKeys.includes(row.risk_tier) &&
+          Number.isFinite(Number(row.risk_score)) &&
+          Number.isFinite(Number(row.cell_lat)) &&
+          Number.isFinite(Number(row.cell_lon)),
+      )
+      .sort((a, b) => (Number(b.risk_score) || 0) - (Number(a.risk_score) || 0))
+      .slice(0, 5);
+  }, [predictionRows, visibleTiers]);
 
   const selectedHotspot = useMemo(
     () => summary.find((row) => row.province === selectedProvince) || null,
@@ -594,6 +659,8 @@ export default function App() {
           applied={applied}
           onFilters={updateFilters}
           provinces={provinces}
+          base={base}
+          onBase={setBase}
           layers={layers}
           onLayer={previewLayer}
           predDate={predDate}
@@ -607,6 +674,13 @@ export default function App() {
           loading={predictionLoading}
           error={predictionError}
           onRetry={() => setPredictionNonce((value) => value + 1)}
+          visibleTiers={visibleTiers}
+          onToggleTier={toggleTier}
+          onFocusPriority={focusPriority}
+          onShowAllTiers={showAllTiers}
+          topCells={topPredictionCells}
+          onSelectCell={selectPredictionCell}
+          selectedCell={selectedPrediction}
           onCollapse={() => setCollapsed(true)}
           onFit={() => ctrl.current?.fitIndonesia()}
         />
