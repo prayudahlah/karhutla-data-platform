@@ -32,10 +32,9 @@ finalisasi Paket F). Status: **selesai** dengan catatan jujur di bagian 6.
 - `docs/panduan-uas.md`: banner status final 19 Des 2026, tabel status
   F-01–F-20 bagian 10 diperbarui (19 selesai + F-06 sebagian), catatan audit
   historis yang sudah tertangani diberi catatan final.
-- `README.md`, `docs/status-handoff.md`, `docs/sisa-pekerjaan.md`,
-  `docs/audit-terkini.md`, `docs/rencana-lanjutan.md`, `docs/architecture.md`,
-  `docs/roadmap-gold.md`, `docs/roadmap-silver.md`: status/angka/tautan
-  diluruskan; dokumen historis diberi penanda atau diganti ringkasan final.
+- `README.md`, `docs/architecture.md`, `docs/roadmap-gold.md`,
+  `docs/roadmap-silver.md`: status/angka/tautan diluruskan; dokumen historis
+  diberi penanda atau diganti ringkasan final.
 - `evidence/numbers.json`: `risk_prediction_daily` total **8430** + rincian
   historis 4716 / snapshot 2026-11-29 3714 (h0 190, h2 3524) + coverage 76,19.
 

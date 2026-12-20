@@ -17,7 +17,7 @@ Daftar periksa keamanan yang dipetakan ke kontrol dan bukti. Diperbarui
 | 10 | Demo lokal membuka akses tanpa SSO | Default lokal `AUTH_REQUIRED: ${AUTH_REQUIRED:-true}` + loopback-only; bypass `false` hanya jika disadari via `.env`; dilarang di VPS | `docs/access-matrix.md` bagian pembatasan jaringan demo; `docs/security.md`; `scripts/render_authelia.py` | OK |
 | 11 | Kredensial demo lama di riwayat Git | Root cause didokumentasikan; hash dirotasi; file users.yml tidak ter-track; prosedur `git filter-repo` menunggu persetujuan pemilik | `docs/security.md`; config audit `git_history`; `docs/risk-register.md` R-02 | ⚠️ Diterima dengan catatan |
 | 12 | Supply chain / dependency | CI menjalankan lint + unit test + gitleaks; image pihak ketiga sebagian `latest` dicatat di risk register R-10/R-12 | `.github/workflows/ci.yml`; `docs/risk-register.md` | ⚠️ Terbuka |
-| 13 | Backup/restore tidak teruji | Backup harian, restore drill, checksum, retensi; bukti F-17 tersedia; restart persistence F-01 diuji | `docs/runbooks/`, `evidence/`; `docs/audit-terkini.md` | ✅ |
+| 13 | Backup/restore tidak teruji | Backup harian, restore drill, checksum, retensi; bukti F-17 tersedia; restart persistence F-01 diuji | `docs/runbooks/`, `evidence/` | ✅ |
 | 14 | Monitoring kegagalan job/alert | Prefect job metrics, Prometheus alert A/B/C, healthcheck seluruh service, Loki log terpusat | `evidence/F-14-observability.md`, `evidence/F-15-alerts.md`, `evidence/F-01-deployment.md` | ✅ |
 | 15 | Kehilangan data saat redeploy/restart | Volume named persisten; prosedur `down` tanpa `-v`; baseline before/after deploy & restart dicek | `evidence/artifacts/f01-restart-persistence-20261219.json` | ✅ |
 

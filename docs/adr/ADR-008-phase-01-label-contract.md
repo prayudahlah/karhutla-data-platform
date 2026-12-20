@@ -8,8 +8,7 @@ disetujui, tetapi aturan rinci dan beberapa nama field masih berstatus
 **PROPOSED** atau **PENDING EVIDENCE**. Lihat tabel status di bawah.
 
 Dokumen ini adalah decision record Phase 01. Kontrak teknis lengkap ada di
-`docs/ml-label-contract.md`; bukti audit dan status Batch 1 ada di
-`docs/ml-phase-01-batch-1-audit.md`.
+`docs/ml-label-contract.md`.
 
 ## Context
 
@@ -103,5 +102,4 @@ Audit Batch 0 menemukan:
 ## Links
 
 - `docs/ml-label-contract.md`
-- `docs/ml-phase-01-batch-1-audit.md`
 - `docs/data-contracts/README.md`

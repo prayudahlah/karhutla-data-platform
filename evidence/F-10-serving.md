@@ -133,7 +133,7 @@ Check otomatis artefak: `openapi_ok=true`, `all_positive_examples_200=true`,
   `/readyz` publik, `/weather/summary`, `/air-quality/summary`, validasi
   tanggal summary 400, dan penolakan `horizon_days` 1/3/-1 400.
 - `docs/final-report.md`, `docs/architecture.md`, `docs/panduan-uas.md`,
-  `docs/status-handoff.md`, `docs/audit-terkini.md`, `docs/access-matrix.md`,
+  `docs/access-matrix.md`,
   `evidence/README.md`, `evidence/F-20-demo-report.md`, `docs/benchmark.md`,
   `evidence/F-19-benchmark.md`: jumlah endpoint, kontrak kesehatan, dan
   catatan benchmark disinkronkan.

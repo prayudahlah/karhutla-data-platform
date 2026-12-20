@@ -1,8 +1,7 @@
 # Kontrak Label Temporal Phase 01
 
 Status: kontrak kerja Phase 01. Keputusan yang sudah disetujui mengacu ke
-`docs/adr/ADR-008-phase-01-label-contract.md`; bukti audit ada di
-`docs/ml-phase-01-batch-1-audit.md`.
+`docs/adr/ADR-008-phase-01-label-contract.md`.
 
 Legenda status:
 
