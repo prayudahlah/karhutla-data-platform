@@ -50,7 +50,7 @@ finalisasi Paket F). Status: **selesai** dengan catatan jujur di bagian 6.
 3. **Medallion & lineage:** Bronze Garage → Silver Parquet → Gold Iceberg v2
    (317.160/3.420/68/8.430) → Postgres/FastAPI/ML; rantai `run_id` nyata
    `20261218T210607Z-e2f2e8ea` → `f09-silver-openmeteo-20261219b` →
-   `65f8ce7e-fbfc-4884-928d-c462c54c738d` → `2026-11-29`; 18 event, 13 node/13 edge.
+   `65f8ce7e-fbfc-4884-928d-c462c54c738d` → `2026-11-29`; 18 event, 13 node/13 edge (snapshot 19 Des; live 20 Des: 22 event = 18 sukses + 4 gagal setelah perbaikan refresh lineage).
 4. **Quality gate & storage:** DQ report, 0 quarantine, snapshot aktif
    2026-11-29 `publish --check` exit 0, parity/upsert/schema evolution/expire,
    integration Garage PASS.

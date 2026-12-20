@@ -5,7 +5,7 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="/">Ringkasan</a> / Lineage</div>
     <h1 class="serif">Jalur Bronze ke Silver ke Gold.</h1>
-    <p class="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold. Setiap panah menandai ketergantungan antar dataset yang bisa diaudit.</p>
+    <p class="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold: graf ketergantungan dataset dan aktivitas event run (job, input, output, consumer) yang bisa diaudit.</p>
   </div>
 
   {% if graph is none %}
@@ -140,6 +140,75 @@
       </tbody>
     </table>
     </div>
+
+    <div class="event-head">
+      <div>
+        <h2 class="serif">Aktivitas run</h2>
+        <p class="edge-sub">Event lineage nyata: input → job/run → output → consumer, terbaru lebih dulu.</p>
+      </div>
+      <div class="event-stats" aria-label="Ringkasan event lineage">
+        <span class="badge">{{ events|length }} event</span>
+        <span class="badge ok">{{ event_counts.success }} sukses</span>
+        {% if event_counts.failed %}<span class="badge fail">{{ event_counts.failed }} gagal</span>{% endif %}
+      </div>
+    </div>
+    {% if events %}
+    <div class="table-wrap">
+    <table class="data event-table">
+      <thead>
+        <tr>
+          <th scope="col">Waktu (UTC)</th>
+          <th scope="col">Job &amp; status</th>
+          <th scope="col">Run ID</th>
+          <th scope="col">Input → Output</th>
+          <th scope="col">Consumer</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for event in events %}
+        <tr>
+          <td class="event-time" data-label="Waktu">
+            <span class="mono">{{ event.started_at or "-" }}</span>
+            {% if event.finished_at and event.finished_at != event.started_at %}
+              <small>Selesai {{ event.finished_at }}</small>
+            {% endif %}
+          </td>
+          <td data-label="Job & status">
+            <span class="event-job">
+              <span class="mono">{{ event.job or "-" }}</span>
+              <span class="badge {{ 'ok' if event.status == 'success' else 'fail' if event.status == 'failed' else '' }}">{{ event.status or "-" }}</span>
+            </span>
+          </td>
+          <td data-label="Run ID">
+            <span class="mono event-run-id">{{ event.run_id or "-" }}</span>
+          </td>
+          <td data-label="Input → Output">
+            <div class="event-flow">
+              <span class="event-flow-row">
+                <span class="event-flow-label">Input</span>
+                {% for item in event.inputs or [] %}<span class="event-tag">{{ item }}</span>{% else %}<span class="muted">-</span>{% endfor %}
+              </span>
+              <span class="event-flow-row">
+                <span class="event-flow-label">Output</span>
+                {% for item in event.outputs or [] %}<span class="event-tag">{{ item }}</span>{% else %}<span class="muted">-</span>{% endfor %}
+              </span>
+            </div>
+          </td>
+          <td data-label="Consumer">
+            <div class="event-consumers">
+              {% for item in event.consumers or [] %}<span class="event-tag">{{ item }}</span>{% else %}<span class="muted">-</span>{% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+      <div class="notice">
+        <strong>Belum ada event lineage.</strong> Pastikan event ada di <code>lineage/events.jsonl</code>, lalu jalankan <code>task gold-catalog</code> atau job Gold agar <code>lineage.json</code> menyertakan event run.
+      </div>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

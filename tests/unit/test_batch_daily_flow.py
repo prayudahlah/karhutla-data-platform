@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -85,7 +86,40 @@ def test_paths_follow_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     monkeypatch.setenv("GOLD_PUBLISH_ROOT", str(tmp_path / "published"))
     monkeypatch.setenv("ICEBERG_ROOT", str(tmp_path / "iceberg"))
     monkeypatch.setenv("GOLD_CATALOG_ROOT", str(tmp_path / "catalog"))
+    monkeypatch.setenv("LINEAGE_LOG_PATH", str(tmp_path / "events.jsonl"))
 
     assert module._gold_root() == tmp_path / "published"
     assert module._iceberg_root() == tmp_path / "iceberg"
     assert module._catalog_root() == tmp_path / "catalog"
+    assert module._events_path() == tmp_path / "events.jsonl"
+
+
+def test_refresh_catalog_preserves_lineage_events(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    contract_dir = Path(__file__).resolve().parents[2] / "docs" / "data-contracts"
+    events_file = tmp_path / "events.jsonl"
+    event = {
+        "run_id": "run-1",
+        "job": "gold.daily",
+        "inputs": ["firms"],
+        "outputs": ["cell_daily"],
+        "consumers": ["fastapi"],
+        "status": "success",
+        "started_at": "2026-12-19T20:55:13Z",
+        "finished_at": "2026-12-19T20:55:13Z",
+    }
+    events_file.write_text(json.dumps(event) + "\n", encoding="utf-8")
+    catalog_root = tmp_path / "catalog"
+    monkeypatch.setenv("GOLD_CONTRACT_ROOT", str(contract_dir))
+    monkeypatch.setenv("GOLD_CATALOG_ROOT", str(catalog_root))
+    monkeypatch.setenv("LINEAGE_LOG_PATH", str(events_file))
+
+    summary = module.refresh_catalog.fn(run_id="run-1")
+
+    lineage = json.loads((catalog_root / "lineage.json").read_text(encoding="utf-8"))
+    assert summary["run_id"] == "run-1"
+    assert summary["event_count"] == 1
+    assert lineage["event_count"] == 1
+    assert lineage["events"][0]["run_id"] == "run-1"
+    assert lineage["events"][0]["consumers"] == ["fastapi"]

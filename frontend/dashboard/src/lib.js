@@ -36,6 +36,13 @@ export function monthLong(value) {
   });
 }
 
+export function monthSpan(values) {
+  const months = [...new Set((values || []).filter(Boolean))].sort();
+  if (!months.length) return "";
+  if (months.length === 1) return monthLong(months[0]);
+  return `${monthLong(months[0])} \u2013 ${monthLong(months[months.length - 1])}`;
+}
+
 export function sum(rows, key) {
   return (rows || []).reduce((acc, row) => acc + (Number(row[key]) || 0), 0);
 }

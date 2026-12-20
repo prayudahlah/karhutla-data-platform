@@ -38,7 +38,31 @@ def _pretty(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2)
 
 
+def _meta_text(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    if isinstance(value, dict):
+        return " · ".join(
+            f"{key}: {_meta_text(item)}" for key, item in value.items()
+        )
+    if isinstance(value, list):
+        return ", ".join(_meta_text(item) for item in value)
+    return str(value)
+
+
+def _location_summary(value: Any) -> str:
+    if not isinstance(value, dict):
+        return _meta_text(value)
+    parts = [
+        value.get("storage"),
+        value.get("prefix") or value.get("normalized_prefix"),
+    ]
+    return " · ".join(str(part) for part in parts if part) or _meta_text(value)
+
+
 templates.env.filters["pretty"] = _pretty
+templates.env.filters["meta_text"] = _meta_text
+templates.env.filters["location_summary"] = _location_summary
 
 router = APIRouter(tags=["portal"])
 
@@ -229,6 +253,7 @@ def index(request: Request) -> HTMLResponse:
 def catalog_page(request: Request) -> HTMLResponse:
     portal = _portal(request)
     tables = portal.tables
+    raw_datasets = portal.raw_datasets
     column_max = max(
         [len(table.get("schema") or {}) for table in tables], default=0
     )
@@ -242,6 +267,7 @@ def catalog_page(request: Request) -> HTMLResponse:
                 "has_catalog": portal.catalog is not None,
                 "catalog": portal.catalog,
                 "tables": tables,
+                "raw_datasets": raw_datasets,
                 "summary": catalog_summary(tables),
                 "column_max": column_max or 1,
             },
@@ -253,6 +279,7 @@ def catalog_page(request: Request) -> HTMLResponse:
             "active": "katalog",
             "catalog": portal.catalog,
             "tables": tables,
+            "raw_datasets": raw_datasets,
             "table_names": {str(table.get("name")) for table in tables},
             "summary": catalog_summary(tables),
             "column_max": column_max or 1,
@@ -265,6 +292,10 @@ def catalog_page(request: Request) -> HTMLResponse:
 def dataset_page(request: Request, name: str) -> HTMLResponse:
     portal = _portal(request)
     table = portal.table(name)
+    is_raw = False
+    if table is None:
+        table = portal.raw_dataset(name)
+        is_raw = table is not None
     if table is None:
         raise HTTPException(status_code=404, detail=f"Dataset tidak ditemukan: {name}")
     if _wants_react(request):
@@ -275,6 +306,7 @@ def dataset_page(request: Request, name: str) -> HTMLResponse:
             active="katalog",
             data={
                 "table": table,
+                "is_raw": is_raw,
                 "table_names": [str(item.get("name")) for item in portal.tables],
                 "location": location_view(table.get("location")),
                 "freshness": freshness_view(table.get("freshness")),
@@ -288,6 +320,7 @@ def dataset_page(request: Request, name: str) -> HTMLResponse:
             "active": "katalog",
             "catalog": portal.catalog,
             "table": table,
+            "is_raw": is_raw,
             "table_names": {str(item.get("name")) for item in portal.tables},
             "location": location_view(table.get("location")),
             "freshness": freshness_view(table.get("freshness")),
@@ -342,6 +375,39 @@ def ops_status(
     }
 
 
+def _lineage_events(lineage: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Ambil event run dari lineage.json, terbaru lebih dulu."""
+    raw = (lineage or {}).get("events") or []
+    indexed = [
+        (index, event)
+        for index, event in enumerate(raw)
+        if isinstance(event, dict)
+    ]
+    indexed.sort(
+        key=lambda pair: (
+            str(pair[1].get("started_at") or pair[1].get("finished_at") or ""),
+            pair[0],
+        ),
+        reverse=True,
+    )
+    return [event for _, event in indexed]
+
+
+def _lineage_event_counts(events: list[dict[str, Any]]) -> dict[str, int]:
+    success = sum(
+        1 for event in events if str(event.get("status") or "").lower() == "success"
+    )
+    failed = sum(
+        1 for event in events if str(event.get("status") or "").lower() == "failed"
+    )
+    return {
+        "total": len(events),
+        "success": success,
+        "failed": failed,
+        "other": len(events) - success - failed,
+    }
+
+
 @router.get("/lineage", response_class=HTMLResponse)
 def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
     portal = _portal(request)
@@ -349,6 +415,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
     graph = build_graph(
         lineage, {str(table.get("name")) for table in portal.tables}, focus
     )
+    events = _lineage_events(lineage)
+    event_counts = _lineage_event_counts(events)
     if _wants_react(request):
         return _react_portal(
             request,
@@ -358,6 +426,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
             data={
                 "graph": graph,
                 "lineage_run": (lineage or {}).get("run_id"),
+                "events": events,
+                "event_counts": event_counts,
             },
         )
     return _render(
@@ -367,6 +437,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
             "active": "lineage",
             "lineage": lineage,
             "graph": graph,
+            "events": events,
+            "event_counts": event_counts,
             "catalog_root": portal.root,
         },
     )

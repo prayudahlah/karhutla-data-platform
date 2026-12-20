@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getJson, nf, sum } from "./lib";
+import { getJson, monthLong, monthSpan, nf, shiftDays, sum } from "./lib";
 import { useChartTooltip } from "./chartTooltip";
 import Kpis from "./components/Kpis";
 import TrendPanel from "./components/TrendPanel";
@@ -31,6 +31,16 @@ function openPicker(event) {
       /* picker tidak tersedia */
     }
   }
+}
+
+function monthBounds(month) {
+  const [year, mon] = String(month || "").split("-").map(Number);
+  if (!year || !mon) return { start: "", end: "" };
+  const lastDay = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+  return {
+    start: `${month}-01`,
+    end: `${month}-${String(lastDay).padStart(2, "0")}`,
+  };
 }
 
 function readTheme() {
@@ -172,6 +182,48 @@ export default function App() {
       .map(([name, value]) => ({ name, value, share: total ? (value / total) * 100 : 0 }));
   }, [monthly, applied.start, applied.end]);
 
+  const scarMeta = useMemo(() => {
+    const months = [
+      ...new Set(monthly.map((row) => row.burn_month).filter(Boolean)),
+    ].sort();
+    const startMonth = applied.start.slice(0, 7);
+    const endMonth = applied.end.slice(0, 7);
+    const overlap = months.filter(
+      (month) => month >= startMonth && month <= endMonth,
+    );
+    const latest = months[months.length - 1] || "";
+    const bounds = latest ? monthBounds(latest) : { start: "", end: "" };
+    return {
+      months,
+      overlap,
+      latest,
+      latestLabel: latest ? monthLong(latest) : "",
+      availableLabel: monthSpan(months),
+      periodLabel: monthSpan(overlap),
+      latestStart: bounds.start,
+      latestEnd: bounds.end,
+    };
+  }, [monthly, applied.start, applied.end]);
+
+  const showLatestScarMonth = () => {
+    if (!scarMeta.latestStart) return;
+    const next = {
+      ...applied,
+      start: scarMeta.latestStart,
+      end: scarMeta.latestEnd,
+    };
+    setApplied(next);
+    setDraft(next);
+    setError("");
+    const query = new URLSearchParams({ start: next.start, end: next.end });
+    if (next.province) query.set("province", next.province);
+    window.history.replaceState(null, "", `?${query.toString()}`);
+  };
+
+  const scarCoverageNote = `Cakupan MCD64A1: ${
+    scarMeta.availableLabel || "belum ada"
+  } \u00b7 Oktober\u2013November 2026 belum tersedia (F-06).`;
+
   const apply = (event) => {
     event.preventDefault();
     if (!draft.start || !draft.end) return;
@@ -301,16 +353,36 @@ export default function App() {
               />
               <TierBreakdown summary={summary} />
               <RankPanel
-                title="Top 5 provinsi luas terbakar"
+                title="Top 5 provinsi luas terbakar (MCD64A1)"
+                badge={
+                  scarMeta.overlap.length ? scarMeta.periodLabel : "Belum tersedia"
+                }
                 items={scarItems}
                 decimals={1}
                 unit="km²"
                 gold
-                empty="Belum ada data scar pada rentang ini."
+                emptyText={
+                  scarMeta.latest
+                    ? `Data luas terbakar MCD64A1 belum tersedia untuk periode ini. Data terakhir tersedia: ${scarMeta.latestLabel}.`
+                    : "Data luas terbakar MCD64A1 belum tersedia."
+                }
                 note={
-                  `${nf.format(
-                    Math.round(scarItems.reduce((acc, item) => acc + item.value, 0) * 10) / 10,
-                  )} km² · ${scarItems.length} provinsi teratas`
+                  scarItems.length
+                    ? `${nf.format(
+                        Math.round(scarItems.reduce((acc, item) => acc + item.value, 0) * 10) / 10,
+                      )} km² · ${scarItems.length} provinsi teratas · data bulanan (bulan penuh). ${scarCoverageNote}`
+                    : `${scarCoverageNote} Data bulanan ditampilkan per bulan penuh.`
+                }
+                footer={
+                  !scarItems.length && scarMeta.latest ? (
+                    <button
+                      className="scar-action"
+                      type="button"
+                      onClick={showLatestScarMonth}
+                    >
+                      Lihat {scarMeta.latestLabel}
+                    </button>
+                  ) : null
                 }
               />
               <FrpChart daily={daily} />

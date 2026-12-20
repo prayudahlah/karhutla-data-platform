@@ -1,5 +1,27 @@
+function eventList(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function formatEventTime(value) {
+  if (!value) return "-";
+  return String(value).replace("T", " ").replace("Z", " UTC");
+}
+
+function eventStatus(status) {
+  const key = String(status || "").toLowerCase();
+  if (key === "success") return { className: "ok", label: "sukses" };
+  if (key === "failed") return { className: "fail", label: "gagal" };
+  return { className: "", label: status || "-" };
+}
+
 export default function LineagePage({ data }) {
   const graph = data.graph;
+  const events = Array.isArray(data.events) ? data.events : [];
+  const counts = data.event_counts || {
+    total: events.length,
+    success: events.filter((event) => String(event.status || "").toLowerCase() === "success").length,
+    failed: events.filter((event) => String(event.status || "").toLowerCase() === "failed").length,
+  };
 
   if (!graph) {
     return (
@@ -7,7 +29,7 @@ export default function LineagePage({ data }) {
         <div className="page-head">
           <div className="breadcrumb"><a href="/">Ringkasan</a> / Lineage</div>
           <h1 className="serif">Jalur Bronze ke Silver ke Gold.</h1>
-          <p className="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold. Setiap panah menandai ketergantungan antar dataset yang bisa diaudit.</p>
+          <p className="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold: graf ketergantungan dataset dan aktivitas event run (job, input, output, consumer) yang bisa diaudit.</p>
         </div>
         <div className="notice">
           <strong>Lineage belum ada.</strong> Jalankan <code>task gold-catalog</code>, lalu muat ulang halaman ini.
@@ -21,7 +43,7 @@ export default function LineagePage({ data }) {
       <div className="page-head">
         <div className="breadcrumb"><a href="/">Ringkasan</a> / Lineage</div>
         <h1 className="serif">Jalur Bronze ke Silver ke Gold.</h1>
-        <p className="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold. Setiap panah menandai ketergantungan antar dataset yang bisa diaudit.</p>
+        <p className="lead">Dibaca dari <code>lineage.json</code> hasil katalog Gold: graf ketergantungan dataset dan aktivitas event run (job, input, output, consumer) yang bisa diaudit.</p>
       </div>
 
       <section className="graph-card" aria-labelledby="grafik-judul">
@@ -198,6 +220,104 @@ export default function LineagePage({ data }) {
           </tbody>
         </table>
       </div>
+
+      <div className="event-head">
+        <div>
+          <h2 className="serif">Aktivitas run</h2>
+          <p className="edge-sub">
+            Event lineage nyata: input → job/run → output → consumer, terbaru lebih dulu.
+          </p>
+        </div>
+        <div className="event-stats" aria-label="Ringkasan event lineage">
+          <span className="badge">{events.length} event</span>
+          <span className="badge ok">{counts.success} sukses</span>
+          {counts.failed ? <span className="badge fail">{counts.failed} gagal</span> : null}
+        </div>
+      </div>
+
+      {events.length ? (
+        <div className="table-wrap">
+          <table className="data event-table">
+            <thead>
+              <tr>
+                <th scope="col">Waktu (UTC)</th>
+                <th scope="col">Job &amp; status</th>
+                <th scope="col">Run ID</th>
+                <th scope="col">Input → Output</th>
+                <th scope="col">Consumer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((event, index) => {
+                const status = eventStatus(event.status);
+                const inputs = eventList(event.inputs);
+                const outputs = eventList(event.outputs);
+                const consumers = eventList(event.consumers);
+                return (
+                  <tr key={`${index}-${event.run_id || ""}-${event.started_at || ""}`}>
+                    <td className="event-time" data-label="Waktu">
+                      <span className="mono">{formatEventTime(event.started_at)}</span>
+                      {event.finished_at && event.finished_at !== event.started_at ? (
+                        <small>Selesai {formatEventTime(event.finished_at)}</small>
+                      ) : null}
+                    </td>
+                    <td data-label="Job & status">
+                      <span className="event-job">
+                        <span className="mono">{event.job || "-"}</span>
+                        <span className={`badge ${status.className}`}>{status.label}</span>
+                      </span>
+                    </td>
+                    <td data-label="Run ID">
+                      <span className="mono event-run-id">{event.run_id || "-"}</span>
+                    </td>
+                    <td data-label="Input → Output">
+                      <div className="event-flow">
+                        <span className="event-flow-row">
+                          <span className="event-flow-label">Input</span>
+                          {inputs.length ? (
+                            inputs.map((item, itemIndex) => (
+                              <span className="event-tag" key={`in-${itemIndex}`}>{item}</span>
+                            ))
+                          ) : (
+                            <span className="muted">-</span>
+                          )}
+                        </span>
+                        <span className="event-flow-row">
+                          <span className="event-flow-label">Output</span>
+                          {outputs.length ? (
+                            outputs.map((item, itemIndex) => (
+                              <span className="event-tag" key={`out-${itemIndex}`}>{item}</span>
+                            ))
+                          ) : (
+                            <span className="muted">-</span>
+                          )}
+                        </span>
+                      </div>
+                    </td>
+                    <td data-label="Consumer">
+                      <div className="event-consumers">
+                        {consumers.length ? (
+                          consumers.map((item, itemIndex) => (
+                            <span className="event-tag" key={`consumer-${itemIndex}`}>{item}</span>
+                          ))
+                        ) : (
+                          <span className="muted">-</span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="notice">
+          <strong>Belum ada event lineage.</strong> Pastikan event ada di{" "}
+          <code>lineage/events.jsonl</code>, lalu jalankan <code>task gold-catalog</code> atau job
+          Gold agar <code>lineage.json</code> menyertakan event run.
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { compact, decimal, monthLong, nf, sum } from "../lib";
+import { compact, decimal, monthLong, monthSpan, nf, sum } from "../lib";
 import { tipData } from "../chartTooltip";
 
 function Spark({ daily }) {
@@ -71,8 +71,14 @@ export default function Kpis({ summary, daily, monthly, start, end }) {
   const scar = sum(scarRows, "scar_area_km2");
   const scarPixels = sum(scarRows, "scar_pixels");
   const hasScar = scarRows.length > 0;
-  const latestScarMonth = monthly.reduce(
-    (acc, row) => (row.burn_month && row.burn_month > acc ? row.burn_month : acc),
+  const scarMonths = [...new Set(scarRows.map((row) => row.burn_month).filter(Boolean))];
+  const availableScarMonths = [
+    ...new Set(monthly.map((row) => row.burn_month).filter(Boolean)),
+  ];
+  const scarPeriodLabel = monthSpan(scarMonths);
+  const availableScarLabel = monthSpan(availableScarMonths);
+  const latestScarMonth = availableScarMonths.reduce(
+    (acc, month) => (month > acc ? month : acc),
     "",
   );
 
@@ -119,14 +125,14 @@ export default function Kpis({ summary, daily, monthly, start, end }) {
   });
 
   const scarTip = tipData({
-    kicker: "Bekas terbakar",
+    kicker: "Bekas terbakar · MCD64A1 bulanan",
     title: "Luas terbakar MCD64A1",
     value: hasScar ? `${nf.format(Math.round(scar))} km²` : "Belum tersedia",
     sub: hasScar
-      ? `${nf.format(Math.round(scarPixels))} piksel MCD64A1 pada bulan dalam rentang`
-      : `Data terakhir ${
-          latestScarMonth ? monthLong(latestScarMonth) : "belum ada"
-        }; belum mencakup bulan yang dipilih.`,
+      ? `${nf.format(Math.round(scarPixels))} piksel · ${scarPeriodLabel} · data bulanan (bulan penuh)`
+      : `Belum ada data MCD64A1 untuk bulan dalam rentang ini. Tersedia: ${
+          availableScarLabel || "belum ada"
+        }.`,
   });
 
   const activeTip = tipData({
@@ -176,9 +182,20 @@ export default function Kpis({ summary, daily, monthly, start, end }) {
         <b>{compact.format(frp)}</b>
       </div>
 
-      <div className="tab-kpi simple" tabIndex={0} {...scarTip}>
-        <span className="kicker">Luas terbakar</span>
-        <b>{hasScar ? nf.format(Math.round(scar)) : "—"}</b>
+      <div
+        className={`tab-kpi simple scar-kpi${hasScar ? "" : " is-empty"}`}
+        tabIndex={0}
+        {...scarTip}
+      >
+        <span className="kicker">Luas terbakar (MCD64A1)</span>
+        <b className={hasScar ? "" : "kpi-unavailable"}>
+          {hasScar ? nf.format(Math.round(scar)) : "Belum tersedia"}
+        </b>
+        <span className="kpi-sub scar-kpi-sub">
+          {hasScar
+            ? `${scarPeriodLabel} · ${nf.format(Math.round(scarPixels))} piksel`
+            : `Tersedia: ${availableScarLabel || "belum ada"}`}
+        </span>
       </div>
 
       <div className="tab-kpi simple" tabIndex={0} {...activeTip}>

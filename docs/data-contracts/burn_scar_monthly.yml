@@ -11,10 +11,10 @@ location:
   publish:
     materialization: external parquet (dbt-duckdb)
     local_root: data/gold/published/burn_scar_monthly
-    uploader: null
+    uploader: python -m batch.gold.garage_sync iceberg
     table_format: Iceberg v2
     iceberg_prefix: gold/iceberg/burn_scar_monthly
-    iceberg_warehouse: local (Garage path untested)
+    iceberg_warehouse: s3://lakehouse/gold/iceberg (mirror Garage)
     publish_command: python -m batch.gold.publish --table burn_scar_monthly
     role: canonical
     staging: parquet
