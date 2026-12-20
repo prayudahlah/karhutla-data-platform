@@ -9,6 +9,9 @@ export default function RankPanel({
   gold = false,
   note,
   span = "span-4",
+  badge = null,
+  emptyText = "Belum ada data pada rentang ini.",
+  footer = null,
 }) {
   const largest = Math.max(1, ...items.map((item) => item.value));
 
@@ -16,6 +19,7 @@ export default function RankPanel({
     <article className={`dash-panel ${span}`}>
       <div className="dash-head">
         <h2 className="dash-title">{title}</h2>
+        {badge ? <span className="dash-badge">{badge}</span> : null}
       </div>
 
       {items.length ? (
@@ -49,10 +53,11 @@ export default function RankPanel({
           })}
         </div>
       ) : (
-        <p className="dash-empty">Belum ada data pada rentang ini.</p>
+        <p className="dash-empty">{emptyText}</p>
       )}
 
-      <p className="panel-note">{note}</p>
+      {footer}
+      {note ? <p className="panel-note">{note}</p> : null}
     </article>
   );
 }
