@@ -618,7 +618,7 @@ services:
         condition: service_healthy
     environment:
       BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
-      SCHEME: ${SCHEME:-http}
+      SCHEME: ${SCHEME:-https}
       TZ: ${TZ:-Asia/Jakarta}
     ports:
       - "${NODE_BIND_ADDR:-0.0.0.0}:${CADDY_HTTP_PORT:-18088}:80"

@@ -116,9 +116,9 @@ secret Authelia. Nilai SSO penting di dalamnya:
 
 ```env
 BASE_DOMAIN=100.72.241.20.nip.io
-SCHEME=http
-AUTH_URL=http://auth.100.72.241.20.nip.io:18088
-APP_URL=http://app.100.72.241.20.nip.io:18088
+SCHEME=https
+AUTH_URL=https://auth.100.72.241.20.nip.io:18443
+APP_URL=https://app.100.72.241.20.nip.io:18443
 AUTH_REQUIRED=true
 CADDY_HTTP_PORT=18088
 CADDY_HTTPS_PORT=18443
@@ -160,11 +160,28 @@ Buka di browser:
 
 | Layanan | URL SSO |
 |---|---|
-| Portal / dashboard / peta | `http://app.100.72.241.20.nip.io:18088` |
-| Login Authelia | `http://auth.100.72.241.20.nip.io:18088` |
-| Grafana | `http://grafana.100.72.241.20.nip.io:18088` |
-| Prefect UI (remote Ram bat) | `http://prefect.100.72.241.20.nip.io:18088` |
-| MLflow (remote Ram bat) | `http://mlflow.100.72.241.20.nip.io:18088` |
+| Portal / dashboard / peta | `https://app.100.72.241.20.nip.io:18443` |
+| Login Authelia | `https://auth.100.72.241.20.nip.io:18443` |
+| Grafana | `https://grafana.100.72.241.20.nip.io:18443` |
+| Prefect UI (remote Ram bat) | `https://prefect.100.72.241.20.nip.io:18443` |
+| MLflow (remote Ram bat) | `https://mlflow.100.72.241.20.nip.io:18443` |
+
+### Percayai root CA Caddy di browser
+
+Authelia mensyaratkan URL SSO `https://`. Caddy memakai `local_certs`, jadi
+root CA Caddy harus dipercaya di komputer yang membuka browser.
+
+Di Yuda ambil root CA dari container Caddy:
+
+```powershell
+docker cp karhutla-caddy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt
+```
+
+- Windows (Ram bat/Aul): `certutil -user -addstore -f Root caddy-root.crt`,
+  lalu restart browser.
+- Linux (Yuda): `sudo cp caddy-root.crt /usr/local/share/ca-certificates/karhutla-caddy.crt && sudo update-ca-certificates`.
+- Alternatif cepat untuk praktik: di browser pilih **Advanced -> Proceed** ke
+  sertifikat lokal Caddy.
 
 Gunakan akun `viewer` atau `admin` yang password-nya diatur di users.yml hasil
 render dari env (`AUTHELIA_VIEWER_PASSWORD_HASH_B64` /
@@ -183,7 +200,7 @@ curl http://interface:9090/api/v1/targets
 ```
 
 Catatan: dengan `AUTH_REQUIRED=true`, akses data API lewat `http://interface:8000`
-langsung tanpa header SSO akan ditolak; gunakan URL `app.100.72.241.20.nip.io:18088`
+langsung tanpa header SSO akan ditolak; gunakan URL `https://app.100.72.241.20.nip.io:18443`
 yang diproxy Caddy + Authelia. Prometheus (`interface:9090`) dan Alertmanager
 (`interface:9093`) tetap diakses langsung untuk operator.
 
@@ -201,7 +218,7 @@ Test-NetConnection batch -Port 15432
 Test-NetConnection batch -Port 4200
 Test-NetConnection batch -Port 9102
 Test-NetConnection interface -Port 8000
-Test-NetConnection interface -Port 18088
+Test-NetConnection interface -Port 18443
 ```
 
 Cek alur:
