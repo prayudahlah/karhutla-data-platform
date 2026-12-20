@@ -71,20 +71,18 @@ export default function HomePage({ data }) {
             <a className="link-arrow" href="/catalog" style={{ marginTop: 24 }}>Buka data di katalog →</a>
           </div>
           <div className="map-preview">
-            <svg viewBox="0 0 600 420" fill="none" stroke="#2C5240" strokeWidth="1.2" aria-hidden="true">
-              <path d="M-10 300C90 240 140 330 240 270S400 180 610 240" />
-              <path d="M-10 250C100 190 150 280 250 220S400 130 610 190" />
-              <path d="M-10 200C110 140 160 230 260 170S400 80 610 140" />
-              <path d="M-10 350C80 300 150 380 230 320S410 240 610 300" />
-              <path d="M-10 160C120 100 170 190 270 130S400 40 610 100" />
-            </svg>
-            <span className="map-dot a" /><span className="map-dot b" /><span className="map-dot c" /><span className="map-dot d" />
-            <div className="map-legend">
-              <span><i style={{ background: "#FF5A2B" }} />tinggi</span>
-              <span><i className="ring" />sedang</span>
-              <span><i className="small" style={{ background: "#FFB02E" }} />rendah</span>
-            </div>
-            <div className="map-caption mono">Pratinjau tampilan peta; buka menu Peta untuk data aktual</div>
+            <iframe
+              className="map-preview-frame"
+              src="/peta?embed=1"
+              title="Peta sebaran hotspot JAGAHUTAN"
+              loading="lazy"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+            <a className="map-preview-open" href="/peta">
+              Buka peta lengkap →
+            </a>
+            <div className="map-caption mono">Peta aktual dari halaman Peta · data hotspot terbaru</div>
           </div>
         </div>
       </section>
