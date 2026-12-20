@@ -457,7 +457,7 @@ Alertmanager sudah aktif dan dikonfigurasi mengirim notifikasi ke **Telegram** (
 | F-13 | Dashboard | Selesai | Walkthrough 5 halaman 200; rekonsiliasi API vs SQL 2 rentang hotspot/FRP & 2 horizon prediksi cocok sempurna (`F-13`) |
 | F-14 | Metrics & structured logs | Selesai | Prometheus, structured log JSON + `run_id`, tracing error inference/API, Grafana/Loki/Alloy (`F-14`) |
 | F-15 | Tiga alert | Selesai | Alert A job gagal, B lag/polling freshness, C resource >93%; timeline trigger -> Telegram -> resolved; runbook (`F-15`) |
-| F-16 | Keamanan | Selesai | Access matrix, 401/403 tests 35 passed, audit log `run_id`, config/secret audit 0 temuan tracked, risk register + threat checklist; `AUTH_REQUIRED=false` hanya lokal (`F-16`) |
+| F-16 | Keamanan | Selesai | Access matrix, 401/403 tests 35 passed, audit log `run_id`, config/secret audit 0 temuan tracked, risk register + threat checklist; `AUTH_REQUIRED=true` default termasuk lokal, bypass `false` hanya opsional via `.env`; SSO lokal `:18443` (`F-16`) |
 | F-17 | Recovery/backup | Selesai | Backup segar 20261219T022547Z + checksum; restore Postgres/Iceberg RTO 33,64 dtk ok, Garage 2.704 objek verified, MLflow 40 file verified; failure timeline API 12,73 dtk (`F-17`) |
 | F-18 | Tests & reproducibility | Selesai | Coverage 76,19% >= 40%; 590 unit test/66 berkas lulus; integration 4/4 PASS per berkas; `docs/TESTING.md`; CI lint/cov/dbt/gitleaks (`F-18`) |
 | F-19 | Profiling & trade-off | Selesai | Benchmark serving before/after, batch 5 sampel ~10,6 dtk/31-40rb baris/dt, stream freshness event+poll, resource/disk, config diff, bottleneck; CSV/grafik (`F-19`, `docs/benchmark.md`) - bukan SLA |
