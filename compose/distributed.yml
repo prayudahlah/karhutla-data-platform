@@ -285,7 +285,7 @@ services:
     profiles: ["batch"]
     build:
       context: ..
-      dockerfile: docker/Dockerfile.python
+      dockerfile: docker/Dockerfile.consumer
     image: karhutla/firms-consumer:local
     container_name: karhutla-firms-consumer
     restart: unless-stopped
@@ -463,7 +463,7 @@ services:
       - --port
       - "5000"
     ports:
-      - "${NODE_BIND_ADDR:-0.0.0.0}:${MLFLOW_HOST_PORT:-5000}:5000"
+      - "${NODE_BIND_ADDR:-0.0.0.0}:${MLFLOW_HOST_PORT:-15000}:5000"
     volumes:
       - mlflow-data:/mlflow
     healthcheck:
@@ -552,7 +552,7 @@ services:
 
   metadata-sync:
     profiles: ["interface"]
-    image: alpine:3.20
+    image: alpine:3.21
     container_name: karhutla-metadata-sync
     restart: unless-stopped
     mem_limit: 64m

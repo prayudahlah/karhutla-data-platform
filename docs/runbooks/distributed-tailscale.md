@@ -147,7 +147,7 @@ Alamat praktik cepat:
 | Alertmanager | `http://interface:9093` |
 | Grafana | `http://interface:3000` |
 | Prefect UI (remote Ram bat) | `http://batch:4200` |
-| MLflow (remote Ram bat) | `http://batch:5000` |
+| MLflow (remote Ram bat) | `http://batch:15000` |
 | Garage WebUI (remote Ram bat) | `http://batch:3909` |
 
 ## Urutan nyala & cek end-to-end
