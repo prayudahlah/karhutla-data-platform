@@ -1,5 +1,3 @@
-export const DEFAULT_RANGE = { start: "2026-12-06", end: "2026-12-12" };
-
 export const nf = new Intl.NumberFormat("id-ID");
 export const nf1 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 export const compact = new Intl.NumberFormat("id-ID", {

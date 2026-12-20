@@ -74,12 +74,12 @@ function Glyph({ name }) {
   );
 }
 
-function LayerRow({ icon, label, hint, checked, onChange, disabled }) {
+function LayerRow({ icon, label, hint, checked, onChange, disabled, radio = false }) {
   return (
     <button
       className="peta-layer"
       type="button"
-      role="switch"
+      role={radio ? "radio" : "switch"}
       aria-checked={checked}
       disabled={disabled}
       onClick={onChange}
@@ -91,16 +91,16 @@ function LayerRow({ icon, label, hint, checked, onChange, disabled }) {
         {label}
         <em>{hint}</em>
       </span>
-      <span className="peta-switch" aria-hidden="true" />
+      <span className={radio ? "peta-radio-mark" : "peta-switch"} aria-hidden="true" />
     </button>
   );
 }
 
 export default function Panel({
   applied,
-  draft,
-  onDraft,
-  onApply,
+  onFilters,
+  rangeInvalid,
+  onReset,
   provinces,
   layers,
   onLayer,
@@ -115,6 +115,13 @@ export default function Panel({
   loading,
   note,
 }) {
+  const metricNote =
+    metric === "air"
+      ? "Warna poligon provinsi mengikuti rata-rata PM2.5."
+      : metric === "weather"
+        ? "Warna poligon provinsi mengikuti suhu maksimum rata-rata; hujan dan RH ada di tooltip."
+        : "Warna poligon provinsi mengikuti jumlah hotspot; sel grid mengikuti tier bukti scar.";
+
   return (
     <aside className="peta-panel" aria-label="Filter peta">
       <div className="peta-panel-head">
@@ -145,7 +152,7 @@ export default function Panel({
             aria-label="Sembunyikan panel"
             onClick={onCollapse}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
             </svg>
           </button>
@@ -179,20 +186,14 @@ export default function Panel({
         </div>
       </div>
 
-      <form
-        className="peta-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onApply();
-        }}
-      >
+      <form className="peta-form" onSubmit={(event) => event.preventDefault()}>
         <label className="peta-field">
           <span>Provinsi</span>
           <select
             id="peta-province"
-            value={draft.province}
+            value={applied.province}
             onChange={(event) =>
-              onDraft({ ...draft, province: event.target.value })
+              onFilters({ ...applied, province: event.target.value })
             }
           >
             <option value="">Seluruh Indonesia</option>
@@ -209,10 +210,10 @@ export default function Panel({
             <span>Dari</span>
             <input
               type="date"
-              value={draft.start}
+              value={applied.start}
               onClick={openPicker}
               onChange={(event) =>
-                onDraft({ ...draft, start: event.target.value })
+                onFilters({ ...applied, start: event.target.value })
               }
             />
           </label>
@@ -220,38 +221,61 @@ export default function Panel({
             <span>Sampai</span>
             <input
               type="date"
-              value={draft.end}
+              value={applied.end}
               onClick={openPicker}
               onChange={(event) =>
-                onDraft({ ...draft, end: event.target.value })
+                onFilters({ ...applied, end: event.target.value })
               }
             />
           </label>
         </div>
+        {rangeInvalid ? (
+          <p className="peta-field-error" role="alert">
+            Tanggal mulai harus sebelum tanggal selesai.
+          </p>
+        ) : null}
 
         <div className="peta-field">
-          <span>Lapisan</span>
-          <div className="peta-layers">
+          <span>
+            Metrik provinsi <em className="peta-field-hint">(pilih satu)</em>
+          </span>
+          <div className="peta-layers" role="radiogroup" aria-label="Metrik provinsi">
             <LayerRow
+              radio
               icon="cells"
-              label="Titik panas"
-              hint="Sel grid 0,25°"
-              checked={layers.cells}
-              onChange={() => onLayer({ cells: !layers.cells })}
+              label="Hotspot provinsi"
+              hint="Sebaran hotspot per provinsi"
+              checked={metric === "hotspot"}
+              onChange={() => onMetric("hotspot")}
             />
             <LayerRow
+              radio
               icon="air"
               label="Kualitas udara"
-              hint="PM2.5 per provinsi"
+              hint="PM2.5 rata-rata per provinsi"
               checked={metric === "air"}
               onChange={() => onMetric("air")}
             />
             <LayerRow
+              radio
               icon="weather"
               label="Cuaca"
-              hint="Suhu & hujan per provinsi"
+              hint="Suhu maksimum rata-rata per provinsi"
               checked={metric === "weather"}
               onChange={() => onMetric("weather")}
+            />
+          </div>
+        </div>
+
+        <div className="peta-field">
+          <span>Overlay tambahan</span>
+          <div className="peta-layers">
+            <LayerRow
+              icon="cells"
+              label="Sel hotspot"
+              hint="Grid 0,25° (overlay terpisah)"
+              checked={layers.cells}
+              onChange={() => onLayer({ cells: !layers.cells })}
             />
             <LayerRow
               icon="border"
@@ -276,8 +300,11 @@ export default function Panel({
           {note ? <p className="peta-layer-note">{note}</p> : null}
         </div>
 
-        <button className="peta-apply" type="submit" disabled={loading}>
-          {loading ? "Memuat data…" : "Terapkan filter"}
+        <p className="peta-layer-note">
+          Filter tanggal dan provinsi diterapkan otomatis.
+        </p>
+        <button className="peta-reset" type="button" onClick={onReset} disabled={loading}>
+          {loading ? "Memuat data..." : "Reset filter"}
         </button>
       </form>
 
@@ -299,8 +326,7 @@ export default function Panel({
       </div>
 
       <p className="peta-note">
-        Sel grid 0,25°, bukan titik api tunggal. Sebaran warna mengikuti tier
-        bukti scar. Data{" "}
+        {metricNote} Data{" "}
         {applied.start && applied.end ? (
           <strong>
             {applied.start === applied.end

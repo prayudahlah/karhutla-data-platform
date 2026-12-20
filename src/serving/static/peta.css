@@ -895,3 +895,109 @@ main {
     right: 8px;
   }
 }
+
+/* --------------------------------------------------- Filter peta v2 */
+.peta-field-hint {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: #6f9180;
+}
+
+.peta-field-error {
+  margin: 0;
+  color: #ffb28a;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.peta-radio-mark {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  transition: border-color 0.15s ease;
+}
+
+.peta-radio-mark::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.peta-layer[role="radio"][aria-checked="true"] .peta-radio-mark {
+  border-color: var(--amber);
+}
+
+.peta-layer[role="radio"][aria-checked="true"] .peta-radio-mark::after {
+  background: var(--amber);
+}
+
+.peta-reset {
+  min-height: 38px;
+  margin-top: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #cfe0d5;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.peta-reset:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.peta-reset:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.peta-legend-wrap {
+  position: absolute;
+  z-index: 1000;
+  right: 16px;
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.peta-legend-wrap .peta-legend {
+  position: static;
+  pointer-events: auto;
+}
+
+.peta-legend-overlay strong {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b9d2c3;
+}
+
+@media (max-width: 900px) {
+  .peta-legend-wrap {
+    right: 10px;
+    bottom: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .peta-legend-wrap {
+    display: none;
+  }
+}
+
