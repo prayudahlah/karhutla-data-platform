@@ -13,8 +13,6 @@ export default function PredictionPanel({
   applied,
   onFilters,
   provinces,
-  base,
-  onBase,
   predDate,
   effectiveDate,
   onDate,
@@ -158,7 +156,7 @@ export default function PredictionPanel({
             <span>Sel diprediksi</span>
             <b>{loading ? "…" : nf.format(total)}</b>
               <small>
-                {horizon === 2 ? `Jendela D?D+2: ${windowLabel}` : `Tanggal D: ${windowLabel}`}
+                {horizon === 2 ? `Jendela D–D+2: ${windowLabel}` : `Tanggal D: ${windowLabel}`}
               </small>
           </div>
           <div className="peta-pred-tiers">
@@ -235,7 +233,7 @@ export default function PredictionPanel({
               risiko untuk menyaring marker di peta.
             </li>
             <li>
-              Retrain model scar tertunda (F-06); data bersifat indikatif, bukan
+              Retrain model scar masih tertunda; data bersifat indikatif, bukan
               peringatan resmi.
             </li>
           </ul>
@@ -297,7 +295,7 @@ export default function PredictionPanel({
         ) : null}
 
         <div className="peta-field">
-          <span>Overlay &amp; tampilan peta</span>
+          <span>Overlay peta</span>
           <div className="peta-layers">
             <button
               className="peta-layer"
@@ -312,23 +310,6 @@ export default function PredictionPanel({
               </span>
               <span className="peta-switch" aria-hidden="true" />
             </button>
-          </div>
-        </div>
-
-        <div className="peta-basemap">
-          <span>Tampilan peta</span>
-          <div className="peta-seg" role="group" aria-label="Pilih basemap">
-            {["satellite", "dark", "light"].map((name) => (
-              <button
-                key={name}
-                type="button"
-                data-base={name}
-                className={base === name ? "on" : ""}
-                onClick={() => onBase(name)}
-              >
-                {name === "dark" ? "Gelap" : name === "light" ? "Terang" : "Satelit"}
-              </button>
-            ))}
           </div>
         </div>
 

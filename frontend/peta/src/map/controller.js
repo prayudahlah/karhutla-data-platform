@@ -106,10 +106,11 @@ function evidenceTier(cell) {
 }
 
 export class PetaMap {
-  constructor(el, { onSelectProvince, onSelectPrediction } = {}) {
+  constructor(el, { onSelectProvince, onSelectPrediction, embed = false } = {}) {
     this.el = el;
     this.onSelectProvince = onSelectProvince || (() => {});
     this.onSelectPrediction = onSelectPrediction || (() => {});
+    this.embed = Boolean(embed);
     this.base = "satellite";
     this.mode = "analitik";
     this.metric = "hotspot";
@@ -139,6 +140,16 @@ export class PetaMap {
       zoomDelta: 0.5,
       zoomControl: false,
       preferCanvas: true,
+      ...(this.embed
+        ? {
+            dragging: false,
+            touchZoom: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+          }
+        : {}),
       maxBounds: [
         [-17, 88],
         [13, 148],
@@ -146,7 +157,9 @@ export class PetaMap {
       maxBoundsViscosity: 0.6,
     });
 
-    L.control.zoom({ position: "topright" }).addTo(this.map);
+    if (!this.embed) {
+      L.control.zoom({ position: "topright" }).addTo(this.map);
+    }
 
     if (!this.map.getPane("petaChoropleth")) {
       this.map.createPane("petaChoropleth").style.zIndex = "410";
@@ -437,7 +450,7 @@ export class PetaMap {
     const score = Number(row.risk_score);
     return (
       `<b>${esc(row.province || "Tanpa provinsi")}</b>` +
-      `<div class="tip-date"><div class="tip-date">Sel ${esc(row.cell_id || "-")} ? ${esc(horizonMeta(row.horizon_days ?? 0).shortLabel)}</div>` +
+      `<div class="tip-date">Sel ${esc(row.cell_id || "-")} · ${esc(horizonMeta(row.horizon_days ?? 0).shortLabel)}</div>` +
       `<div class="tip-row"><span>Skor risiko</span><i>${nf1.format((Number.isFinite(score) ? score : 0) * 100)}%</i></div>` +
       `<div class="tip-row"><span>Tingkat</span><i>${esc(tier?.label || row.risk_tier || "-")}</i></div>` +
       `<div class="tip-date">Klik untuk detail sel</div>`
@@ -667,10 +680,12 @@ export class PetaMap {
   }
 
   fitIndonesia() {
-    const left = window.innerWidth > 900 ? 372 : 12;
+    const left = this.embed ? 12 : window.innerWidth > 900 ? 372 : 12;
+    const top = this.embed ? 12 : 84;
+    const right = this.embed ? 12 : 24;
     this.map.fitBounds(BOUNDS, {
-      paddingTopLeft: [left, 84],
-      paddingBottomRight: [24, 24],
+      paddingTopLeft: [left, top],
+      paddingBottomRight: [right, right],
     });
   }
 
@@ -682,10 +697,12 @@ export class PetaMap {
     if (!feature) return this.fitIndonesia();
     const bounds = L.geoJSON(feature).getBounds();
     if (!bounds.isValid()) return;
-    const left = window.innerWidth > 900 ? 372 : 12;
+    const left = this.embed ? 12 : window.innerWidth > 900 ? 372 : 12;
+    const top = this.embed ? 12 : 84;
+    const right = this.embed ? 12 : 24;
     this.map.fitBounds(bounds, {
-      paddingTopLeft: [left, 84],
-      paddingBottomRight: [24, 24],
+      paddingTopLeft: [left, top],
+      paddingBottomRight: [right, right],
       maxZoom: 6,
     });
   }
