@@ -1,0 +1,212 @@
+{
+  "experiment": {
+    "name": "karhutla-hotspot-risk",
+    "id": "1"
+  },
+  "tracking_uri": "http://127.0.0.1:15000",
+  "sync_script_git_commit": "6aff910cf8ebdc9e4a63b4c45d7262b53a53d82c",
+  "runs": [
+    {
+      "local_run_id": "13d6b2aba967415c83e4ed5dd395582c",
+      "server_run_id": "079fa8dce45440efa55f3730bbd0f9ab",
+      "run_name": "lr-t3-c10",
+      "params": {
+        "c": "10.0",
+        "class_weight": "None",
+        "features": "t3",
+        "feature_count": "29",
+        "grid_deg": "0.25",
+        "label_horizon_days": "7",
+        "label_rule": "kuat+sedang",
+        "model": "lr",
+        "threshold": "0.45127235022902185"
+      },
+      "metrics": {
+        "precision_at_100_test": 0.632,
+        "test_brier": 0.08650588278246224,
+        "test_f1": 0.5707376058041113,
+        "test_fn": 163.0,
+        "test_fp": 547.0,
+        "test_log_loss": 0.27924948402103417,
+        "test_positives": 635.0,
+        "test_precision": 0.4631992149165849,
+        "test_pr_auc": 0.6311334188090056,
+        "test_recall": 0.7433070866141732,
+        "test_roc_auc": 0.9041495911146954,
+        "test_rows": 5302.0,
+        "test_threshold": 0.45127235022902185,
+        "test_tn": 4120.0,
+        "test_tp": 472.0,
+        "valid_brier": 0.0849788135964526,
+        "valid_f1": 0.6179883945841392,
+        "valid_fn": 356.0,
+        "valid_fp": 434.0,
+        "valid_log_loss": 0.274819682422809,
+        "valid_positives": 995.0,
+        "valid_precision": 0.5955265610438024,
+        "valid_pr_auc": 0.682015767796589,
+        "valid_recall": 0.6422110552763819,
+        "valid_roc_auc": 0.8977606789804371,
+        "valid_rows": 6332.0,
+        "valid_threshold": 0.45127235022902185,
+        "valid_tn": 4903.0,
+        "valid_tp": 639.0
+      },
+      "version_tags": {
+        "source_local_run_id": "13d6b2aba967415c83e4ed5dd395582c",
+        "code_version": "79e891d1d0499df4c2787da1b1e3d09aef41a87e",
+        "dataset_version": "label_fingerprint=8efc6a5bbe8556be84b5fa91a9a0572e2acec246f6eedaf940f48cf59f7e0652;manifest_hash=b751506d00265156d2389aa0cc8315907c18a348ffec314d5359cd4530afa010;label_rule=kuat+sedang;label_horizon_days=7;grid_deg=0.25",
+        "test_window": "2026-09-19/2026-09-23",
+        "model_version": "lr-t3-c10@lr-2026-09-vif-protected@13d6b2aba967",
+        "sync_script_git_commit": "6aff910cf8ebdc9e4a63b4c45d7262b53a53d82c"
+      },
+      "artifact_files": [
+        "calibration.json",
+        "coefficients.csv",
+        "metrics.json",
+        "pipeline.joblib",
+        "threshold.json"
+      ],
+      "created": false,
+      "registry": {
+        "run_name": "lr-t3-c10",
+        "registered_model_name": "karhutla-hotspot-cell-fire-lr",
+        "version": "1",
+        "run_id": "079fa8dce45440efa55f3730bbd0f9ab",
+        "source": "runs:/079fa8dce45440efa55f3730bbd0f9ab/pipeline.joblib",
+        "status": "READY"
+      }
+    },
+    {
+      "local_run_id": "5594d7c3db2f4606ada52874d76dc08e",
+      "server_run_id": "02f8b87edbe04912827146dd42448b4a",
+      "run_name": "lgbm-t3-vif",
+      "params": {
+        "best_iteration": "300",
+        "features": "t3",
+        "feature_count": "29",
+        "feature_fraction": "0.8",
+        "grid_deg": "0.25",
+        "label_horizon_days": "7",
+        "label_rule": "kuat+sedang",
+        "min_child_samples": "50",
+        "model": "lgbm",
+        "num_leaves": "31",
+        "threshold": "0.43394453572010405",
+        "vif": "True"
+      },
+      "metrics": {
+        "precision_at_100_test": 0.7000000000000001,
+        "test_brier": 0.06716978300962928,
+        "test_f1": 0.6300813008130082,
+        "test_fn": 170.0,
+        "test_fp": 376.0,
+        "test_log_loss": 0.22071100413414582,
+        "test_positives": 635.0,
+        "test_precision": 0.5529131985731273,
+        "test_pr_auc": 0.7156119226904192,
+        "test_recall": 0.7322834645669292,
+        "test_roc_auc": 0.9263119001061229,
+        "test_rows": 5302.0,
+        "test_threshold": 0.43394453572010405,
+        "test_tn": 4291.0,
+        "test_tp": 465.0,
+        "valid_brier": 0.07205992675883838,
+        "valid_f1": 0.6801125703564728,
+        "valid_fn": 270.0,
+        "valid_fp": 412.0,
+        "valid_log_loss": 0.23096959357159474,
+        "valid_positives": 995.0,
+        "valid_precision": 0.6376429199648197,
+        "valid_pr_auc": 0.7675065188402558,
+        "valid_recall": 0.7286432160804021,
+        "valid_roc_auc": 0.9338975183204764,
+        "valid_rows": 6332.0,
+        "valid_threshold": 0.43394453572010405,
+        "valid_tn": 4925.0,
+        "valid_tp": 725.0
+      },
+      "version_tags": {
+        "source_local_run_id": "5594d7c3db2f4606ada52874d76dc08e",
+        "code_version": "79e891d1d0499df4c2787da1b1e3d09aef41a87e",
+        "dataset_version": "label_fingerprint=8efc6a5bbe8556be84b5fa91a9a0572e2acec246f6eedaf940f48cf59f7e0652;manifest_hash=19ce6e973d29e471337e1303d3fc55ae9d99afcb317a9327a4f0d514cf35580c;label_rule=kuat+sedang;label_horizon_days=7;grid_deg=0.25",
+        "test_window": "2026-09-19/2026-09-23",
+        "model_version": "lgbm-t3-vif@lgbm-2026-09-vif-protected@5594d7c3db2f",
+        "sync_script_git_commit": "6aff910cf8ebdc9e4a63b4c45d7262b53a53d82c"
+      },
+      "artifact_files": [
+        "calibration.json",
+        "feature_importance.csv",
+        "metrics.json",
+        "model.joblib",
+        "threshold.json"
+      ],
+      "created": false,
+      "registry": {
+        "run_name": "lgbm-t3-vif",
+        "registered_model_name": "karhutla-hotspot-cell-fire-lgbm",
+        "version": "1",
+        "run_id": "02f8b87edbe04912827146dd42448b4a",
+        "source": "runs:/02f8b87edbe04912827146dd42448b4a/model.joblib",
+        "status": "READY"
+      }
+    }
+  ],
+  "registry": [
+    {
+      "run_name": "lr-t3-c10",
+      "registered_model_name": "karhutla-hotspot-cell-fire-lr",
+      "version": "1",
+      "run_id": "079fa8dce45440efa55f3730bbd0f9ab",
+      "source": "runs:/079fa8dce45440efa55f3730bbd0f9ab/pipeline.joblib",
+      "status": "READY"
+    },
+    {
+      "run_name": "lgbm-t3-vif",
+      "registered_model_name": "karhutla-hotspot-cell-fire-lgbm",
+      "version": "1",
+      "run_id": "02f8b87edbe04912827146dd42448b4a",
+      "source": "runs:/02f8b87edbe04912827146dd42448b4a/model.joblib",
+      "status": "READY"
+    }
+  ],
+  "comparison": {
+    "table": {
+      "test_pr_auc": {
+        "lr-t3-c10": 0.6311334188090056,
+        "lgbm-t3-vif": 0.7156119226904192
+      },
+      "test_roc_auc": {
+        "lr-t3-c10": 0.9041495911146954,
+        "lgbm-t3-vif": 0.9263119001061229
+      },
+      "test_f1": {
+        "lr-t3-c10": 0.5707376058041113,
+        "lgbm-t3-vif": 0.6300813008130082
+      },
+      "test_brier": {
+        "lr-t3-c10": 0.08650588278246224,
+        "lgbm-t3-vif": 0.06716978300962928
+      },
+      "test_rows": {
+        "lr-t3-c10": 5302.0,
+        "lgbm-t3-vif": 5302.0
+      },
+      "test_positives": {
+        "lr-t3-c10": 635.0,
+        "lgbm-t3-vif": 635.0
+      },
+      "valid_pr_auc": {
+        "lr-t3-c10": 0.682015767796589,
+        "lgbm-t3-vif": 0.7675065188402558
+      }
+    },
+    "deltas_second_minus_first": {
+      "test_pr_auc": 0.084479,
+      "test_roc_auc": 0.022162,
+      "test_f1": 0.059344,
+      "test_brier": -0.019336
+    },
+    "same_test_set": true
+  }
+}

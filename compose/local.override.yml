@@ -1,0 +1,88 @@
+# Override lokal untuk menjalankan stack penuh tanpa bentrok port.
+# File ini hanya untuk mesin ini, bukan untuk produksi.
+#
+# Port yang digeser:
+#   api               8000  -> 8010
+#   postgres          5432  -> 15432  (5432 dipakai PostgreSQL Windows)
+#   caddy             80/443 -> 18088/18443 (80/443 dipakai httpd)
+#   redpanda-console  8080  -> 18080  (8080 dipakai proses lain)
+#
+# Service lain memakai port bawaan compose.
+
+services:
+  api:
+    ports: !override
+      - "127.0.0.1:8010:8000"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - ../src:/app/src:ro
+      - ../data/audit:/app/data/audit
+    environment:
+      DATABASE_DSN: "dbname=karhutla user=karhutla password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432"
+      AUDIT_LOG_PATH: /app/data/audit/access.jsonl
+      # Auth aktif secara default juga di lokal. Untuk bypass lokal yang disadari
+      # (mis. demo loopback), set AUTH_REQUIRED=false di .env (jangan di-commit).
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      AUTH_URL: ${AUTH_URL:-https://auth.127.0.0.1.nip.io:18443}
+      GRAFANA_URL: ${GRAFANA_URL:-https://grafana.127.0.0.1.nip.io:18443}
+      PREFECT_URL: ${PREFECT_URL:-http://localhost:4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    ports: !override
+      - "127.0.0.1:15432:5432"
+
+  caddy:
+    ports: !override
+      - "127.0.0.1:18088:80"
+      - "127.0.0.1:18443:443"
+
+  redpanda-console:
+    ports: !override
+      - "127.0.0.1:18080:8080"
+
+  prefect-worker:
+    # Di Windows lokal, worker dijalankan host lewat Task Scheduler
+    # (scripts/run_worker.ps1) karena katalog Iceberg SQLite menyimpan path drive
+    # Windows. Container worker hanya untuk VPS/Linux; aktifkan manual dengan
+    # `--profile container-worker` bila katalog sudah kompatibel container.
+    profiles: ["container-worker"]
+    environment:
+      # Di VM asli ini "core"; di Compose lokal nama servicenya prefect-server.
+      PREFECT_API_URL: http://prefect-server:4200/api
+      # Worker lokal perlu DSN agar flow gold/inference tidak melewati sync Postgres.
+      DATABASE_DSN: "dbname=karhutla user=karhutla password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+
+  consumer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.consumer
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  producer:
+    # Root .env memuat FIRMS_MAP_KEY; stream/.env tidak ada di mesin ini.
+    environment:
+      FIRMS_MAP_KEY: ${FIRMS_MAP_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_TOPIC_HOTSPOT: ${TELEGRAM_TOPIC_HOTSPOT:-}
+      TELEGRAM_TOPIC_PIPELINE: ${TELEGRAM_TOPIC_PIPELINE:-}
+      TELEGRAM_TOPIC_DQ: ${TELEGRAM_TOPIC_DQ:-}
+      TELEGRAM_TOPIC_GENERAL: ${TELEGRAM_TOPIC_GENERAL:-}
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: ${SCHEME:-https}://grafana.${BASE_DOMAIN:-127.0.0.1.nip.io}:18443/
+
+  mlflow:
+    ports: !override
+      - "127.0.0.1:15000:5000"

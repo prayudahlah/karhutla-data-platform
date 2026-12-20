@@ -1,0 +1,414 @@
+{
+  "captured_at": "2026-12-19T02:11:38.566323+00:00",
+  "requirement": "F-09 metadata owner, schema, classification, retention, refresh schedule, location, consumers, lineage",
+  "gold_catalog": {
+    "run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+    "table_count": 4,
+    "tables": [
+      {
+        "name": "cell_daily",
+        "owner": "Kelompok 8 - Batch",
+        "layer": "gold",
+        "status": "implemented",
+        "classification": "public",
+        "retention": "mengikuti Silver; Gold selalu bisa dibangun ulang dari Silver.",
+        "refresh_schedule": "harian setelah dbt Gold selesai (flow gold-daily 03:00 WIB; rebuild manual task gold-build)",
+        "freshness": {
+          "expected": "dibangun ulang setiap hari setelah Silver selesai",
+          "alert_threshold": "build Gold lebih dari 26 jam",
+          "measured_by": "freshness_at di province_daily"
+        },
+        "location": {
+          "storage": "Garage (S3-compatible)",
+          "bucket": "lakehouse",
+          "prefix": "gold/cell_daily",
+          "pattern": "date=YYYY-MM-DD/*.parquet",
+          "publish": {
+            "materialization": "external parquet (dbt-duckdb)",
+            "local_root": "data/gold/published/cell_daily",
+            "uploader": null,
+            "table_format": "Iceberg v2",
+            "iceberg_prefix": "gold/iceberg/cell_daily",
+            "iceberg_warehouse": "local (Garage path untested)",
+            "publish_command": "python -m batch.gold.publish --table cell_daily",
+            "role": "canonical",
+            "staging": "parquet",
+            "serving_reads": "postgres (synced from Iceberg active snapshot)",
+            "ml_reads": "iceberg"
+          },
+          "partition_note": "Partisi memakai tanggal fitur (acq_date hotspot). dbt menulis seluruh tabel setiap build, jadi rerun menimpa partisi dan tidak menumpuk baris ganda."
+        },
+        "consumers": [
+          "ml training (fase berikutnya)",
+          "province_daily",
+          "dashboard analitik"
+        ]
+      },
+      {
+        "name": "province_daily",
+        "owner": "Kelompok 8 - Batch",
+        "layer": "gold",
+        "status": "implemented",
+        "classification": "public",
+        "retention": "mengikuti Silver; bisa dibangun ulang dari cell_daily.",
+        "refresh_schedule": "harian setelah dbt Gold selesai (flow gold-daily 03:00 WIB; rebuild manual task gold-build)",
+        "freshness": {
+          "expected": "mengikuti build Gold harian",
+          "alert_threshold": "tidak ada baris baru lebih dari 26 jam",
+          "measured_by": "freshness_at"
+        },
+        "location": {
+          "storage": "Garage (S3-compatible)",
+          "bucket": "lakehouse",
+          "prefix": "gold/province_daily",
+          "pattern": "date=YYYY-MM-DD/*.parquet",
+          "publish": {
+            "materialization": "external parquet (dbt-duckdb)",
+            "local_root": "data/gold/published/province_daily",
+            "uploader": null,
+            "table_format": "Iceberg v2",
+            "iceberg_prefix": "gold/iceberg/province_daily",
+            "iceberg_warehouse": "local (Garage path untested)",
+            "publish_command": "python -m batch.gold.publish --table province_daily",
+            "role": "canonical",
+            "staging": "parquet",
+            "serving_reads": "postgres (synced from Iceberg active snapshot)",
+            "ml_reads": "iceberg"
+          },
+          "partition_note": "Satu partisi per tanggal, ditimpa penuh setiap build."
+        },
+        "consumers": [
+          "FastAPI read-only",
+          "dashboard React",
+          "laporan harian"
+        ]
+      },
+      {
+        "name": "burn_scar_monthly",
+        "owner": "Kelompok 8 - Batch",
+        "layer": "gold",
+        "status": "implemented",
+        "classification": "public",
+        "retention": "mengikuti Silver; bisa dibangun ulang dari mcd64a1_burn_scar.",
+        "refresh_schedule": "mengikuti refresh Gold harian setelah Silver MCD64A1 tersedia; rebuild manual task gold-build",
+        "freshness": {
+          "expected": "bulanan, mengikuti ingestion MCD64A1 tanggal 5",
+          "alert_threshold": "tidak ada bulan baru setelah granule MCD64A1 tersedia",
+          "measured_by": "last_burn_date pada build terakhir"
+        },
+        "location": {
+          "storage": "Garage (S3-compatible)",
+          "bucket": "lakehouse",
+          "prefix": "gold/burn_scar_monthly",
+          "pattern": "burn_month=YYYY-MM/*.parquet",
+          "publish": {
+            "materialization": "external parquet (dbt-duckdb)",
+            "local_root": "data/gold/published/burn_scar_monthly",
+            "uploader": null,
+            "table_format": "Iceberg v2",
+            "iceberg_prefix": "gold/iceberg/burn_scar_monthly",
+            "iceberg_warehouse": "local (Garage path untested)",
+            "publish_command": "python -m batch.gold.publish --table burn_scar_monthly",
+            "role": "canonical",
+            "staging": "parquet",
+            "serving_reads": "postgres (synced from Iceberg active snapshot)",
+            "ml_reads": "iceberg"
+          },
+          "partition_note": "Satu partisi per bulan terbakar, memakai burn_month dari MCD64A1."
+        },
+        "consumers": [
+          "FastAPI read-only",
+          "dashboard React",
+          "laporan luas terbakar bulanan"
+        ]
+      },
+      {
+        "name": "risk_prediction_daily",
+        "owner": "Kelompok 8 - Batch",
+        "layer": "gold",
+        "status": "implemented",
+        "classification": "public",
+        "retention": "mengikuti cell_daily; dibangun ulang oleh inference ML.",
+        "refresh_schedule": "harian via deployment ml-inference-daily 04:00 WIB setelah gold-daily",
+        "freshness": {
+          "expected": "harian setelah Gold dan model inference selesai",
+          "alert_threshold": "tidak ada prediksi baru setelah Gold terbaru lebih dari 26 jam",
+          "measured_by": "predicted_at"
+        },
+        "location": {
+          "storage": "Garage (S3-compatible)",
+          "bucket": "lakehouse",
+          "prefix": "gold/risk_prediction_daily",
+          "pattern": "date=YYYY-MM-DD/*.parquet",
+          "publish": {
+            "materialization": "external parquet (python inference)",
+            "local_root": "data/gold/published/risk_prediction_daily",
+            "uploader": null,
+            "table_format": "Iceberg v2",
+            "iceberg_prefix": "gold/iceberg/risk_prediction_daily",
+            "iceberg_warehouse": "local (Garage path untested)",
+            "publish_command": "python -m batch.gold.publish --table risk_prediction_daily",
+            "role": "canonical",
+            "staging": "parquet",
+            "serving_reads": "postgres (synced from Iceberg active snapshot)",
+            "ml_reads": "none"
+          },
+          "partition_note": "Satu partisi per tanggal prediksi (D). Manifest inference disimpan di _manifests/ di luar partisi supaya tidak mengganggu pembaca Parquet."
+        },
+        "consumers": [
+          "FastAPI read-only",
+          "dashboard prediksi",
+          "laporan evaluasi model"
+        ]
+      }
+    ]
+  },
+  "raw_datasets": {
+    "firms_hotspot_raw.yaml": {
+      "name": "firms_hotspot_raw",
+      "owner": "Kelompok 8 - Batch",
+      "layer": "bronze",
+      "status": "implemented",
+      "classification": "public",
+      "retention": {
+        "topic": "7 hari di firms.hotspot.raw",
+        "bronze": "tanpa batas, dikompaksi berkala di Silver"
+      },
+      "freshness": {
+        "expected": "poll tiap 10 menit, latensi median 1-4 jam tergantung satelit",
+        "alert_threshold": "tidak ada hotspot baru lebih dari 12 jam",
+        "measured_by": "firms_freshness_seconds (Prometheus)"
+      },
+      "refresh_schedule": "polling setiap 10 menit oleh producer stream (flow FIRMS -> Redpanda -> consumer -> Garage Bronze)",
+      "location": {
+        "storage": "Garage (S3-compatible)",
+        "bucket": "lakehouse",
+        "prefix": "bronze/firms",
+        "pattern": "source=<SOURCE>/ingest_date=<YYYY-MM-DD>/ingest_hour=<HH>/ part-p<partition>-<offset_awal>-<offset_akhir>.jsonl"
+      },
+      "consumers": [
+        "silver_firms_hotspot (DuckDB, dedup per event_id)",
+        "alerting hotspot (Telegram, filter confidence dan FRP)"
+      ],
+      "owner_contact": "lihat README repository"
+    },
+    "mcd64a1_burned_area_raw.yaml": {
+      "name": "mcd64a1_burned_area_raw",
+      "owner": "Kelompok 8 - Batch",
+      "layer": "bronze",
+      "status": "implemented",
+      "classification": "public",
+      "retention": "tanpa batas di Bronze; Silver dapat dibangun ulang",
+      "freshness": {
+        "expected": "bulanan, flow mcd64a1-bronze-monthly (tanggal 5)",
+        "measured_by": "manifest finished_at"
+      },
+      "refresh_schedule": "bulanan via deployment mcd64a1-bronze-monthly (tanggal 5)",
+      "location": {
+        "storage": "Garage (S3-compatible)",
+        "bucket": "lakehouse",
+        "prefix": "bronze/mcd64a1",
+        "pattern": "dataset=burned_area/period=YYYY-MM/tile=<tile>/<granule>.hdf"
+      },
+      "consumers": [
+        "batch.silver.mcd64a1.normalize",
+        "dbt mcd64a1_burn_scar",
+        "gold.burn_scar_monthly",
+        "gold.cell_daily"
+      ],
+      "owner_contact": "lihat README repository"
+    },
+    "openmeteo_air_quality_raw.yaml": {
+      "name": "openmeteo_air_quality_raw",
+      "owner": "Kelompok 8 - Batch",
+      "layer": "bronze",
+      "status": "implemented",
+      "classification": "public",
+      "retention": "tanpa batas di Bronze; Silver dapat dibangun ulang",
+      "freshness": {
+        "expected": "harian, setelah flow open-meteo-bronze-daily",
+        "measured_by": "ingestion_timestamp"
+      },
+      "refresh_schedule": "harian 02:00 WIB via deployment open-meteo-bronze-daily",
+      "location": {
+        "storage": "Garage (S3-compatible)",
+        "bucket": "lakehouse",
+        "prefix": "bronze/open_meteo",
+        "pattern": "dataset=air_quality/ingest_date=YYYY-MM-DD/<nn>_<city>.json"
+      },
+      "consumers": [
+        "batch.silver.openmeteo.normalize",
+        "dbt open_meteo_air_quality",
+        "gold.province_daily",
+        "gold.cell_daily"
+      ],
+      "owner_contact": "lihat README repository"
+    },
+    "openmeteo_weather_raw.yaml": {
+      "name": "openmeteo_weather_raw",
+      "owner": "Kelompok 8 - Batch",
+      "layer": "bronze",
+      "status": "implemented",
+      "classification": "public",
+      "retention": "tanpa batas di Bronze; Silver dapat dibangun ulang",
+      "freshness": {
+        "expected": "harian, setelah flow open-meteo-bronze-daily",
+        "measured_by": "ingestion_timestamp"
+      },
+      "refresh_schedule": "harian 02:00 WIB via deployment open-meteo-bronze-daily",
+      "location": {
+        "storage": "Garage (S3-compatible)",
+        "bucket": "lakehouse",
+        "prefix": "bronze/open_meteo",
+        "pattern": "dataset=weather/ingest_date=YYYY-MM-DD/<nn>_<city>.json"
+      },
+      "consumers": [
+        "batch.silver.openmeteo.normalize",
+        "dbt open_meteo_weather",
+        "gold.province_daily",
+        "ml.training"
+      ],
+      "owner_contact": "lihat README repository"
+    }
+  },
+  "lineage_graph": {
+    "run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+    "node_count": 13,
+    "edge_count": 13,
+    "event_count": 18,
+    "nodes": [
+      {
+        "id": "firms",
+        "layer": "bronze",
+        "type": "source"
+      },
+      {
+        "id": "open_meteo",
+        "layer": "bronze",
+        "type": "source"
+      },
+      {
+        "id": "mcd64a1",
+        "layer": "bronze",
+        "type": "source"
+      },
+      {
+        "id": "firms_hotspot",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "hotspot_scar_label",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "mcd64a1_burn_scar",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "mcd64a1_tiles",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "open_meteo_air_quality",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "open_meteo_weather",
+        "layer": "silver",
+        "type": "dataset"
+      },
+      {
+        "id": "cell_daily",
+        "layer": "gold",
+        "type": "table"
+      },
+      {
+        "id": "province_daily",
+        "layer": "gold",
+        "type": "table"
+      },
+      {
+        "id": "burn_scar_monthly",
+        "layer": "gold",
+        "type": "table"
+      },
+      {
+        "id": "risk_prediction_daily",
+        "layer": "gold",
+        "type": "table"
+      }
+    ],
+    "edges": [
+      {
+        "from": "firms",
+        "to": "firms_hotspot",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "firms",
+        "to": "hotspot_scar_label",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "open_meteo",
+        "to": "open_meteo_weather",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "open_meteo",
+        "to": "open_meteo_air_quality",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "mcd64a1",
+        "to": "mcd64a1_burn_scar",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "mcd64a1",
+        "to": "mcd64a1_tiles",
+        "note": "normalisasi Silver"
+      },
+      {
+        "from": "hotspot_scar_label",
+        "to": "cell_daily",
+        "note": "dbt ref"
+      },
+      {
+        "from": "mcd64a1_burn_scar",
+        "to": "cell_daily",
+        "note": "dbt ref"
+      },
+      {
+        "from": "open_meteo_air_quality",
+        "to": "cell_daily",
+        "note": "dbt ref"
+      },
+      {
+        "from": "open_meteo_weather",
+        "to": "cell_daily",
+        "note": "dbt ref"
+      },
+      {
+        "from": "cell_daily",
+        "to": "province_daily",
+        "note": "dbt ref"
+      },
+      {
+        "from": "mcd64a1_burn_scar",
+        "to": "burn_scar_monthly",
+        "note": "dbt ref"
+      },
+      {
+        "from": "cell_daily",
+        "to": "risk_prediction_daily",
+        "note": "dbt ref"
+      }
+    ]
+  }
+}

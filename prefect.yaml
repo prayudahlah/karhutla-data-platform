@@ -1,2 +1,94 @@
-# TODO: define Prefect deployments.
-deployments: []
+# Deployment Prefect untuk ingestion batch.
+#
+# Daftarkan dengan (butuh server Prefect yang bisa dijangkau):
+#   prefect deploy --all
+#
+# Tanpa server, flow tetap bisa dijalankan manual:
+#   python -m flows.openmeteo_ingestion --limit 2
+#
+# Pull step sengaja tidak ditulis: `prefect deploy --all` menambahkan
+# direktori kerja sesuai tempat perintah dijalankan (host: repo; container: /app).
+
+deployments:
+  - name: open-meteo-bronze-daily
+    description: Ingest Open-Meteo weather + air quality ke Garage Bronze
+    entrypoint: flows/openmeteo_ingestion.py:daily_ingestion
+    schedules:
+      - cron: "0 2 * * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      limit: null
+
+  - name: mcd64a1-bronze-monthly
+    description: Ingest MCD64A1 burned area ke Garage Bronze
+    entrypoint: flows/burned_area_ingestion.py:monthly_ingestion
+    schedules:
+      - cron: "0 6 5 * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters: {}
+
+  # Training temporal sengaja manual: Gold dibangun ulang di luar jadwal ini,
+  # dan test 19-23 September 2026 sudah seen. Jalankan lewat UI Prefect atau
+  # `prefect deployment run`.
+  - name: ml-temporal-training
+    description: Latih LR dan LightGBM temporal dari fitur Gold via Feast, catat ke MLflow
+    entrypoint: flows/ml_training.py:training_pipeline
+    work_pool:
+      name: default
+    parameters:
+      model_configs: null
+      promote: false
+      mlflow_required: true
+
+  # Harian setelah ingestion Open-Meteo (02:00). Flow ini membangun fitur,
+  # menjalankan semua model di run terbaru, publish ke Iceberg, lalu sync.
+  # Refresh Gold tetap manual sampai jadwal Gold (P1-3) dipasang.
+  - name: ml-inference-daily
+    description: Inferensi risiko harian (same-day + D-D+2), publish Iceberg, sync Postgres
+    entrypoint: flows/ml_inference.py:inference_pipeline
+    schedules:
+      - cron: "0 4 * * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      prediction_date: null
+      run_id: null
+      model_dirs: null
+      build_features: true
+      publish: true
+      sync: true
+      sync_garage: true
+
+  # Gold dibangun manual dengan dbt; flow ini menjaga Iceberg + Postgres
+  # tetap sinkron tiap hari setelah build.
+  - name: gold-daily
+    description: Katalog + publish Gold ke Iceberg (parity) + sync Postgres
+    entrypoint: flows/batch_daily.py:gold_daily
+    schedules:
+      - cron: "0 3 * * *"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      publish: true
+      sync: true
+      sync_garage: true
+      run_id: null
+
+  - name: gold-maintenance-weekly
+    description: Expire snapshot lama, backup Iceberg, lalu verify
+    entrypoint: flows/batch_daily.py:gold_maintenance
+    schedules:
+      - cron: "0 5 * * 0"
+        timezone: Asia/Jakarta
+    work_pool:
+      name: default
+    parameters:
+      retention_days: 30
+      min_snapshots: 2
+      backup: true

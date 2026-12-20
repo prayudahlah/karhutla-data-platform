@@ -1,0 +1,34 @@
+{
+  "requirement": "F-05 dedup sebelum-sesudah pada data nyata",
+  "query_time_utc": "2026-12-18T23:47:08.271990+00:00",
+  "normalized": {
+    "rows": 1067504,
+    "distinct_event_id": 1064494,
+    "duplicate_rows_removed": 3010
+  },
+  "silver_published": {
+    "rows": 1064494,
+    "equals_normalized_distinct_event_id": true
+  },
+  "by_source_normalized": [
+    {
+      "source": "VIIRS_NOAA20_NRT",
+      "rows": 487996,
+      "distinct_event_id": 486856,
+      "duplicates": 1140
+    },
+    {
+      "source": "VIIRS_NOAA21_NRT",
+      "rows": 480062,
+      "distinct_event_id": 478510,
+      "duplicates": 1552
+    },
+    {
+      "source": "MODIS_NRT",
+      "rows": 99446,
+      "distinct_event_id": 99128,
+      "duplicates": 318
+    }
+  ],
+  "note": "Dedup producer (firms_seen.json) mencegah duplikat polling berulang; dedup resmi Silver berdasarkan event_id menghasilkan satu baris per event di firms_hotspot."
+}

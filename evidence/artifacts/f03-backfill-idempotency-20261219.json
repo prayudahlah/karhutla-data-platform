@@ -1,0 +1,74 @@
+{
+  "requirement": "F-03 backfill rentang yang sama dua kali mempertahankan hasil semantik sama",
+  "test_date_utc": "2026-12-18",
+  "backfill": "firms_backfill month 2026-11 (tanpa --overwrite), run_id sama dijalankan dua kali",
+  "runs": [
+    {
+      "attempt": 1,
+      "exit_code": 0,
+      "summary": {
+        "windows": 18,
+        "windows_written": 0,
+        "windows_skipped": 18,
+        "windows_failed": 0,
+        "events_written": 0
+      },
+      "status": "success"
+    },
+    {
+      "attempt": 2,
+      "exit_code": 0,
+      "summary": {
+        "windows": 18,
+        "windows_written": 0,
+        "windows_skipped": 18,
+        "windows_failed": 0,
+        "events_written": 0
+      },
+      "status": "success"
+    }
+  ],
+  "manifest_key": "bronze/firms/manifests/ingest_date=2026-12-18/run_id=20261219T000200Z-f03backfill.json",
+  "manifest_summary": {
+    "windows": 18,
+    "windows_written": 0,
+    "windows_skipped": 18,
+    "windows_failed": 0,
+    "events_written": 0
+  },
+  "manifest_status": "success",
+  "manifest_entries_count": 18,
+  "manifest_actions": {
+    "skipped": 18
+  },
+  "period_objects_count": 18,
+  "objects_sample": [
+    {
+      "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/period=2026-11/part-backfill-MODIS_NRT-2026-11-01-2026-11-05.jsonl",
+      "bytes": 1095942,
+      "etag": "c0f0b383396e3c95dd81b8920ad2c7fc"
+    },
+    {
+      "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/period=2026-11/part-backfill-MODIS_NRT-2026-11-06-2026-11-10.jsonl",
+      "bytes": 555240,
+      "etag": "ac85cbccb140aa509f2c0b9040cec80c"
+    },
+    {
+      "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/period=2026-11/part-backfill-MODIS_NRT-2026-11-11-2026-11-15.jsonl",
+      "bytes": 326353,
+      "etag": "3e17d1a78a3146fa7dd2a65d7293284b"
+    },
+    {
+      "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/period=2026-11/part-backfill-MODIS_NRT-2026-11-16-2026-11-20.jsonl",
+      "bytes": 262724,
+      "etag": "456e9fc94db8dfe11ff03a7f5c9a8de0"
+    },
+    {
+      "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/period=2026-11/part-backfill-MODIS_NRT-2026-11-21-2026-11-25.jsonl",
+      "bytes": 256393,
+      "etag": "42c02d479d9d87d5690023d74c01b5f7"
+    }
+  ],
+  "captured_at": "2026-12-18T23:33:28.608637+00:00",
+  "note": "Dua run backfill FIRMS November 2026 dengan run_id sama; seluruh 18 window sudah ada di Bronze sehingga keduanya skip 18/18, 0 written, 0 failed, manifest identik. Tidak ada objek ganda."
+}

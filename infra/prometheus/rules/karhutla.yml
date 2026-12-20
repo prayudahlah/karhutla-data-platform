@@ -1,0 +1,84 @@
+groups:
+  - name: karhutla
+    rules:
+      # Alert A: job Prefect gagal (diekspor lewat textfile collector node_exporter).
+      - alert: KarhutlaPrefectJobFailed
+        expr: prefect_job_status == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: prefect
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Job Prefect gagal: {{ $labels.exported_job }}"
+          description: "Job {{ $labels.exported_job }} berstatus gagal (prefect_job_status == 0 selama 1 menit); periksa run Prefect dan log terstruktur dengan run_id terkait."
+
+      # Alert B: stream lag atau polling producer gagal.
+      # Umur data satelit (firms_freshness_seconds) tidak dipakai karena latensi
+      # NRT FIRMS memang bisa 1-4 jam; yang dipantau adalah polling API sukses.
+      - alert: KarhutlaConsumerLagOrFreshnessHigh
+        expr: firms_consumer_lag > 1000 or (time() - firms_last_poll_timestamp_seconds) > 1800
+        for: 10m
+        labels:
+          severity: warning
+          service: consumer
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Lag consumer atau polling FIRMS gagal"
+          description: "Lag consumer > 1000 atau polling API FIRMS gagal > 30 menit selama 10 menit."
+
+      # Alert C: service/resource bermasalah.
+      - alert: KarhutlaNodeResourceHigh
+        expr: |
+          (
+            (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.93
+          )
+          or
+          (
+            max(
+              (node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+               - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"})
+              /
+              node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            ) > 0.93
+          )
+        for: 15m
+        labels:
+          severity: critical
+          service: node
+          owner: infra
+          channel: telegram
+        annotations:
+          summary: "Resource node tinggi (RAM atau disk > 93%)"
+          description: "RAM terpakai atau disk terpakai melewati 93 persen selama 15 menit."
+
+      - alert: KarhutlaProducerDown
+        expr: up{job="firms-producer"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: producer
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Producer FIRMS tidak aktif"
+          description: "Prometheus tidak bisa scrape producer selama 2 menit."
+
+      - alert: KarhutlaApiErrorRateHigh
+        expr: |
+          (
+            sum(rate(api_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(api_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+          owner: data-platform
+          channel: telegram
+        annotations:
+          summary: "Error rate API di atas 5 persen"
+          description: "Rasio respons 5xx melewati 5 persen selama 5 menit."

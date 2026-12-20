@@ -1,0 +1,214 @@
+{
+  "requirement": "F-09 jalur lineage lengkap bronze -> silver -> gold -> consumer dengan run_id dan cocok job/manifest nyata",
+  "captured_at": "2026-12-19T02:11:38.509813+00:00",
+  "checks": {
+    "bronze_outputs_feed_silver_inputs": true,
+    "silver_outputs_feed_gold_inputs": true,
+    "gold_outputs_feed_ml_inputs": true,
+    "catalog_run_id_matches_gold_event": true,
+    "lineage_run_id_matches_catalog": true
+  },
+  "all_checks_passed": true,
+  "stages": [
+    {
+      "stage": "bronze",
+      "event": {
+        "run_id": "20261218T210607Z-e2f2e8ea",
+        "job": "bronze.open_meteo.ingest",
+        "inputs": [
+          "api.open-meteo.weather",
+          "api.open-meteo.air_quality"
+        ],
+        "outputs": [
+          "bronze.open_meteo.weather",
+          "bronze.open_meteo.air_quality"
+        ],
+        "consumers": [
+          "silver.open_meteo.normalize"
+        ],
+        "status": "success",
+        "started_at": "2026-12-18T21:06:43Z",
+        "finished_at": "2026-12-18T21:06:43Z",
+        "details": {
+          "manifest": "bronze/open_meteo/manifests/ingest_date=2026-12-18/run_id=20261218T210607Z-e2f2e8ea.json",
+          "summary": {
+            "cities_requested": 38,
+            "cities_succeeded": 38,
+            "cities_failed": 0,
+            "objects_written": 76,
+            "records_written": 5472
+          }
+        }
+      },
+      "manifest_actual_input": {
+        "key": "bronze/open_meteo/manifests/ingest_date=2026-11-29/run_id=20261129T103420Z-673a6c68.json",
+        "run_id": "20261129T103420Z-673a6c68",
+        "status": "success",
+        "summary": {
+          "objects_expected": 76,
+          "objects_written": 76,
+          "objects_skipped": 0,
+          "objects_failed": 0,
+          "records_written": 56544
+        },
+        "object_path_run_id": "backfill",
+        "note": "Objek Bronze backfill berada di path run_id=backfill; job Silver f09 membaca 260 objek backfill. Event bronze.open_meteo.ingest harian di lineage menulis dataset bronze.open_meteo.weather/air_quality yang sama."
+      }
+    },
+    {
+      "stage": "silver",
+      "event": {
+        "run_id": "f09-silver-openmeteo-20261219b",
+        "job": "silver.open_meteo.normalize",
+        "inputs": [
+          "bronze.open_meteo.weather",
+          "bronze.open_meteo.air_quality"
+        ],
+        "outputs": [
+          "silver.open_meteo.weather",
+          "silver.open_meteo.air_quality"
+        ],
+        "consumers": [
+          "gold.province_daily",
+          "gold.cell_daily",
+          "ml.training"
+        ],
+        "status": "success",
+        "started_at": "2026-12-19T02:10:42Z",
+        "finished_at": "2026-12-19T02:10:42Z",
+        "details": {
+          "manifest": "silver/manifests/run_id=f09-silver-openmeteo-20261219b.json",
+          "dq_reports": [
+            "silver/_dq/open_meteo/dataset=weather/run_id=f09-silver-openmeteo-20261219b.json",
+            "silver/_dq/open_meteo/dataset=air_quality/run_id=f09-silver-openmeteo-20261219b.json"
+          ]
+        }
+      },
+      "manifest": {
+        "path": "data\\silver\\manifests\\run_id=f09-silver-openmeteo-20261219b.json",
+        "run_id": "f09-silver-openmeteo-20261219b",
+        "status": "success",
+        "datasets": {
+          "weather": {
+            "status": "passed",
+            "objects_total": 114,
+            "objects_used": 114,
+            "input_records": 82992,
+            "normalized_rows": 82992,
+            "rejected_rows": 0,
+            "duplicate_rows": 0,
+            "unique_rows": 82992,
+            "source_runs": [
+              "20261116T052918Z-18d181a2",
+              "20261116T064159Z-397baf4d",
+              "20261129T103420Z-673a6c68"
+            ]
+          },
+          "air_quality": {
+            "status": "passed",
+            "objects_total": 146,
+            "objects_used": 146,
+            "input_records": 106032,
+            "normalized_rows": 106032,
+            "rejected_rows": 0,
+            "duplicate_rows": 0,
+            "unique_rows": 106032,
+            "source_runs": [
+              "20261116T052918Z-18d181a2",
+              "20261116T064159Z-397baf4d",
+              "20261129T103420Z-673a6c68",
+              "20261129T104041Z-b25a3624"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stage": "gold",
+      "event": {
+        "run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+        "job": "gold.daily",
+        "inputs": [
+          "silver.firms.hotspot",
+          "silver.open_meteo.weather",
+          "silver.open_meteo.air_quality",
+          "silver.mcd64a1.burn_scar"
+        ],
+        "outputs": [
+          "gold.cell_daily",
+          "gold.province_daily",
+          "gold.burn_scar_monthly"
+        ],
+        "consumers": [
+          "serving.postgres",
+          "fastapi",
+          "dashboard-react",
+          "ml.training"
+        ],
+        "status": "success",
+        "started_at": "2026-12-18T21:07:46Z",
+        "finished_at": "2026-12-18T21:07:46Z",
+        "details": {
+          "published_rows": 329078,
+          "published": true,
+          "synced": true
+        }
+      },
+      "catalog_run_id": "65f8ce7e-fbfc-4884-928d-c462c54c738d",
+      "table_count": 4,
+      "tables": [
+        "cell_daily",
+        "province_daily",
+        "burn_scar_monthly",
+        "risk_prediction_daily"
+      ]
+    },
+    {
+      "stage": "consumer",
+      "event": {
+        "run_id": "2026-11-29",
+        "job": "ml.inference",
+        "inputs": [
+          "gold.cell_daily",
+          "gold.ml_feature_cell_day"
+        ],
+        "outputs": [
+          "gold.risk_prediction_daily"
+        ],
+        "consumers": [
+          "serving.postgres",
+          "fastapi",
+          "dashboard-react"
+        ],
+        "status": "success",
+        "started_at": "2026-12-18T21:36:14Z",
+        "finished_at": "2026-12-18T21:36:14Z",
+        "details": {
+          "prediction_date": "2026-11-29",
+          "rows": 3714,
+          "model_versions": [
+            "20261122T072446Z/lgbm-temporal-29",
+            "20261130T023327Z/lgbm-cell-risk-3d"
+          ],
+          "status_counts": {
+            "20261122T072446Z/lgbm-temporal-29": {
+              "success": 190
+            },
+            "20261130T023327Z/lgbm-cell-risk-3d": {
+              "success": 3524
+            }
+          }
+        }
+      },
+      "consumers": [
+        "serving.postgres",
+        "fastapi",
+        "dashboard-react",
+        "ml.training",
+        "serving.postgres",
+        "fastapi",
+        "dashboard-react"
+      ]
+    }
+  ]
+}

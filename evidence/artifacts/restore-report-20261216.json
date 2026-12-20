@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-16T10:08:17.085111+00:00",
+  "postgres": {
+    "gold_cell_daily": 317160,
+    "gold_province_daily": 3420,
+    "gold_burn_scar_monthly": 68,
+    "gold_risk_prediction_daily": 4716
+  },
+  "iceberg": {
+    "path": "E:\\karhutla-data-platform\\data\\gold\\_iceberg_restore",
+    "published_at": "2026-11-29T11:57:19.028486+00:00",
+    "check_exit": 0,
+    "check": "[\n  {\n    \"table\": \"gold.cell_daily\",\n    \"ok\": true,\n    \"parquet\": {\n      \"row_count\": 317160,\n      \"hotspot_sum\": 1064494,\n      \"label_sum\": 6964,\n      \"max_date\": \"2026-11-29\"\n    },\n    \"iceberg\": {\n      \"row_count\": 317160,\n      \"hotspot_sum\": 1064494,\n      \"label_sum\": 6964,\n      \"max_date\": \"2026-11-29\"\n    }\n  },\n  {\n    \"table\": \"gold.province_daily\",\n    \"ok\": true,\n    \"parquet\": {\n      \"row_count\": 3420,\n      \"hotspot_sum\": 1064494,\n      \"scar_sum\": 4891756,\n      \"max_date\": \"2026-11-29\"\n    },\n    \"iceberg\": {\n      \"row_count\": 3420,\n      \"hotspot_sum\": 1064494,\n      \"scar_sum\": 4891756,\n      \"max_date\": \"2026-11-29\"\n    }\n  },\n  {\n    \"table\": \"gold.burn_scar_monthly\",\n    \"ok\": true,\n    \"parquet\": {\n      \"row_count\": 68,\n      \"scar_sum\": 59466,\n      \"max_month\": \"2026-09\"\n    },\n    \"iceberg\": {\n      \"row_count\": 68,\n      \"scar_sum\": 59466,\n      \"max_month\": \"2026-09\"\n    }\n  },\n  {\n    \"table\": \"gold.risk_prediction_daily\",\n    \"ok\": true,\n    \"parquet\": {\n      \"row_count\": 4716,\n      \"score_sum\": 536.814473,\n      \"max_date\": \"2026-09-30\",\n      \"cell_count\": 3524\n    },\n    \"iceberg\": {\n      \"row_count\": 4716,\n      \"score_sum\": 536.814473,\n      \"max_date\": \"2026-09-30\",\n      \"cell_count\": 3524\n    }\n  }\n]\n"
+  },
+  "finished_at": "2026-12-16T10:08:37.635190+00:00",
+  "rto_seconds": 20.55,
+  "backup": {
+    "dir": "E:\\karhutla-data-platform\\backups\\20261216T100756Z",
+    "created_at": "2026-12-16T10:07:56.931584+00:00",
+    "git_commit": "d1e7e5bd1bacb4976af15637bfbd523fcca972f8",
+    "age_seconds": 20.15
+  },
+  "ok": true
+}

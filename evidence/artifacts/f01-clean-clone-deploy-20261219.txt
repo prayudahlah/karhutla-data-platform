@@ -1,0 +1,57 @@
+$ docker compose --env-file .env -p karhutla -f compose/base.yml -f compose/vps-stream.yml -f compose/dev.yml -f compose/vps-batch.yml -f compose/vps-core.yml -f compose/vps-portal.yml -f compose/observability.yml -f compose/local.override.yml --profile full --profile sso up -d
+exit_code=0
+elapsed_seconds=6.1
+
+--- stdout ---
+
+--- stderr ---
+ Container karhutla-prefect-server Running
+ Container karhutla-alertmanager Running
+ Container karhutla-prometheus Running
+ Container karhutla-prefect-services Running
+ Container karhutla-docker-socket-proxy Running
+ Container karhutla-grafana Running
+ Container karhutla-postgres Running
+ Container karhutla-redpanda Running
+ Container karhutla-mlflow Running
+ Container karhutla-redpanda-console Running
+ Container karhutla-loki Running
+ Container karhutla-authelia Running
+ Container karhutla-api Running
+ Container karhutla-node-exporter Running
+ Container karhutla-alloy Running
+ Container karhutla-garage Running
+ Container karhutla-prefect-server Waiting
+ Container karhutla-redpanda Waiting
+ Container karhutla-garage Waiting
+ Container karhutla-garage Waiting
+ Container karhutla-postgres Waiting
+ Container karhutla-redpanda Waiting
+ Container karhutla-redpanda Waiting
+ Container karhutla-prefect-server Healthy
+ Container karhutla-garage Healthy
+ Container karhutla-garage-webui Starting
+ Container karhutla-redpanda Healthy
+ Container karhutla-redpanda Healthy
+ Container karhutla-postgres Healthy
+ Container karhutla-grafana Waiting
+ Container karhutla-authelia Waiting
+ Container karhutla-api Waiting
+ Container karhutla-redpanda Healthy
+ Container karhutla-redpanda-init Starting
+ Container karhutla-garage Healthy
+ Container karhutla-firms-consumer Starting
+ Container karhutla-api Healthy
+ Container karhutla-authelia Healthy
+ Container karhutla-grafana Healthy
+ Container karhutla-caddy Starting
+ Container karhutla-redpanda-init Started
+ Container karhutla-redpanda Waiting
+ Container karhutla-redpanda-init Waiting
+ Container karhutla-redpanda Healthy
+ Container karhutla-firms-consumer Started
+ Container karhutla-garage-webui Started
+ Container karhutla-caddy Started
+ Container karhutla-redpanda-init Exited
+ Container karhutla-firms-producer Starting
+ Container karhutla-firms-producer Started

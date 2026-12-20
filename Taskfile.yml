@@ -1,0 +1,501 @@
+version: '3'
+
+dotenv: ['.env']
+
+vars:
+  STREAM_COMPOSE: docker compose -f compose/base.yml -f compose/vps-stream.yml
+  DEV_COMPOSE: docker compose -f compose/base.yml -f compose/vps-stream.yml -f compose/dev.yml
+  BATCH_COMPOSE: docker compose -f compose/base.yml -f compose/vps-batch.yml
+  CORE_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml
+  PORTAL_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml -f compose/vps-portal.yml --profile sso
+  OBS_COMPOSE: docker compose --env-file .env -f compose/base.yml -f compose/vps-core.yml -f compose/vps-portal.yml -f compose/observability.yml --profile sso
+  RPK: docker compose -f compose/base.yml -f compose/vps-stream.yml exec -T redpanda rpk -X brokers=redpanda:9092
+
+tasks:
+  default:
+    silent: true
+    cmds:
+      - task --list
+
+  # ------------------------------------------------------------------ dev
+  dev:
+    desc: Nyalakan node stream (redpanda, console, producer) + port ke localhost
+    cmds:
+      - '{{.DEV_COMPOSE}} up -d --build'
+
+  down:
+    desc: Matikan node stream
+    cmds:
+      - '{{.DEV_COMPOSE}} down'
+
+  ps:
+    desc: Status container node stream
+    cmds:
+      - '{{.DEV_COMPOSE}} ps'
+
+  logs:
+    desc: 'Ikuti log node stream. Pakai: task logs SERVICE=consumer'
+    vars:
+      SERVICE: '{{default "producer" .SERVICE}}'
+    cmds:
+      - '{{.DEV_COMPOSE}} logs -f {{.SERVICE}}'
+
+  # --------------------------------------------------------------- stream
+  up-stream:
+    desc: Nyalakan node stream tanpa port ke host
+    cmds:
+      - '{{.STREAM_COMPOSE}} up -d --build'
+
+  down-stream:
+    desc: Matikan node stream
+    cmds:
+      - '{{.STREAM_COMPOSE}} down'
+
+  ps-stream:
+    desc: Status container node stream
+    cmds:
+      - '{{.STREAM_COMPOSE}} ps'
+
+  logs-stream:
+    desc: 'Ikuti log node stream. Pakai: task logs-stream SERVICE=producer'
+    vars:
+      SERVICE: '{{default "producer" .SERVICE}}'
+    cmds:
+      - '{{.STREAM_COMPOSE}} logs -f {{.SERVICE}}'
+
+  topics:
+    desc: Daftar topik beserta jumlah partisi
+    cmds:
+      - '{{.RPK}} topic list -d'
+
+  topic:
+    desc: Detail partisi dan offset firms.hotspot.raw
+    cmds:
+      - '{{.RPK}} topic describe firms.hotspot.raw -p'
+
+  consume:
+    desc: Lihat 5 pesan terakhir di firms.hotspot.raw
+    cmds:
+      - '{{.RPK}} topic consume firms.hotspot.raw --num 5'
+
+  dlq:
+    desc: Offset topik DLQ
+    cmds:
+      - '{{.RPK}} topic describe firms.hotspot.dlq -p'
+
+  dlq-peek:
+    desc: Lihat satu pesan DLQ (menunggu kalau kosong)
+    cmds:
+      - "{{.RPK}} topic consume firms.hotspot.dlq --offset start --num 1 -f '%v\\n'"
+
+  selftest:
+    desc: Kirim 3 event sintetis ke topik
+    cmds:
+      - '{{.STREAM_COMPOSE}} exec -T producer python stream/src/firms_stream.py --selftest-publish'
+
+  replay:
+    desc: Kirim ulang file spool producer yang belum terkirim
+    cmds:
+      - '{{.STREAM_COMPOSE}} exec -T producer python stream/src/replay_spool.py'
+
+  # ---------------------------------------------------------------- batch
+  up-batch:
+    desc: Nyalakan node batch (garage, garage-webui, consumer)
+    cmds:
+      - '{{.BATCH_COMPOSE}} up -d --build'
+
+  down-batch:
+    desc: Matikan node batch
+    cmds:
+      - '{{.BATCH_COMPOSE}} down'
+
+  ps-batch:
+    desc: Status container node batch
+    cmds:
+      - '{{.BATCH_COMPOSE}} ps'
+
+  logs-batch:
+    desc: 'Ikuti log node batch. Pakai: task logs-batch SERVICE=garage'
+    vars:
+      SERVICE: '{{default "consumer" .SERVICE}}'
+    cmds:
+      - '{{.BATCH_COMPOSE}} logs -f {{.SERVICE}}'
+
+  consume-once:
+    desc: Hentikan consumer, konsumsi sisa pesan, lalu nyalakan lagi
+    cmds:
+      - '{{.BATCH_COMPOSE}} stop consumer'
+      - '{{.BATCH_COMPOSE}} run --rm consumer python stream/src/consumer.py --once'
+      - '{{.BATCH_COMPOSE}} start consumer'
+
+  lag:
+    desc: Lag consumer group bronze-firms per partisi
+    cmds:
+      - '{{.RPK}} group describe bronze-firms'
+
+  bronze-files:
+    desc: Daftar objek Bronze FIRMS di Garage
+    cmds:
+      - '{{.BATCH_COMPOSE}} exec -T consumer python stream/src/ls_bronze.py'
+
+  bronze-lines:
+    desc: Jumlah objek Bronze FIRMS di Garage
+    cmds:
+      - '{{.BATCH_COMPOSE}} exec -T consumer python stream/src/ls_bronze.py --count'
+
+  # ---------------------------------------------------------- burned area
+  burned-fetch:
+    desc: Unduh MCD64A1 ke Bronze, misal task burned-fetch -- 2026-09
+    cmds:
+      - 'python -m flows.burned_area_ingestion --month {{.CLI_ARGS}}'
+
+  burned-verify:
+    desc: Baca ulang manifest Bronze, misal task burned-verify -- <run_id>
+    cmds:
+      - 'python -m flows.burned_area_ingestion --verify-only {{.CLI_ARGS}}'
+
+  # ------------------------------------------------------------- prefect
+  prefect-up:
+    desc: Nyalakan Prefect server (core) dan worker (batch)
+    cmds:
+      - 'docker compose -f compose/base.yml -f compose/vps-core.yml -f compose/vps-batch.yml up -d prefect-server prefect-worker'
+
+  prefect-down:
+    desc: Hentikan Prefect server dan worker
+    cmds:
+      - 'docker compose -f compose/base.yml -f compose/vps-core.yml -f compose/vps-batch.yml stop prefect-server prefect-worker'
+
+  prefect-pool:
+    desc: Buat work pool default, cukup sekali
+    cmds:
+      - 'docker exec -e PREFECT_API_URL=http://127.0.0.1:4200/api karhutla-prefect-server prefect work-pool create default --type process || true'
+
+  deploy:
+    desc: Daftarkan deployment dari prefect.yaml ke server lokal (host worker)
+    env:
+      PREFECT_API_URL: http://127.0.0.1:4200/api
+    cmds:
+      - 'python -m prefect deploy --all'
+
+  # ----------------------------------------------------------- node lain
+  up-core:
+    desc: Nyalakan node core lengkap (Prefect, Postgres, API)
+    cmds:
+      - '{{.CORE_COMPOSE}} --profile full up -d'
+
+  up-ui:
+    desc: Nyalakan API dan portal saja, tanpa Postgres
+    cmds:
+      - '{{.CORE_COMPOSE}} up -d --build api'
+
+  down-ui:
+    desc: Matikan API dan portal
+    cmds:
+      - '{{.CORE_COMPOSE}} stop api'
+
+  sso-config:
+    desc: Render infra/authelia/configuration.yml dan users.yml dari .env
+    cmds:
+      - 'python scripts/render_authelia.py'
+
+  up-sso:
+    desc: Nyalakan Caddy, Authelia, Grafana, dan API untuk uji SSO
+    deps: [sso-config]
+    cmds:
+      - '{{.PORTAL_COMPOSE}} up -d --build'
+
+  render-alertmanager:
+    desc: Render konfigurasi Alertmanager dari environment
+    cmds:
+      - 'python scripts/render_alertmanager.py'
+
+  up-obs:
+    desc: Nyalakan Prometheus, Alertmanager, Grafana, Loki, dan Alloy
+    deps: [render-alertmanager]
+    cmds:
+      - '{{.OBS_COMPOSE}} up -d prometheus alertmanager grafana loki alloy'
+
+  up-demo:
+    desc: SSO plus Grafana dan Prefect kosong untuk demo
+    deps: [sso-config]
+    cmds:
+      - '{{.PORTAL_COMPOSE}} --profile demo up -d --build'
+
+  down-demo:
+    desc: Matikan layanan demo
+    cmds:
+      - '{{.PORTAL_COMPOSE}} --profile demo stop'
+
+  # --------------------------------------------------------------- silver
+  dbt-build:
+    desc: Jalankan dbt build (salin dbt/profiles.yml.example dulu)
+    env:
+      SILVER_NORMALIZED_ROOT: data/silver/_normalized
+      SILVER_PUBLISH_ROOT: data/silver/published
+      GOLD_PUBLISH_ROOT: data/gold/published
+    cmds:
+      - 'python -m batch.silver.prepare --clean'
+      - 'dbt build --project-dir dbt --profiles-dir dbt'
+
+  firms-backfill:
+    desc: Tarik hotspot historis, mis. task firms-backfill -- 2026-09
+    cmds:
+      - 'python -m flows.firms_backfill --month {{.CLI_ARGS}}'
+
+  openmeteo-backfill:
+    desc: Tarik cuaca dan AQ historis, mis. task openmeteo-backfill -- 2026-09
+    cmds:
+      - 'python -m flows.openmeteo_backfill --month {{.CLI_ARGS}}'
+
+  silver-openmeteo:
+    desc: Normalisasi Open-Meteo Bronze ke Silver
+    cmds:
+      - 'python -m batch.silver.openmeteo normalize'
+
+  silver-firms:
+    desc: Normalisasi FIRMS Bronze ke Silver
+    cmds:
+      - 'python -m batch.silver.firms normalize'
+
+  silver-mcd64a1:
+    desc: Normalisasi MCD64A1, mis. task silver-mcd64a1 -- 2026-09
+    cmds:
+      - 'python -m batch.silver.mcd64a1 normalize --month {{.CLI_ARGS}}'
+
+  silver-pull:
+    desc: Turunkan parquet normalized dari Garage, mis. task silver-pull -- --month 2026-09
+    cmds:
+      - 'python -m batch.silver.sync pull {{.CLI_ARGS}}'
+
+  silver-push:
+    desc: Unggah hasil dbt ke Garage
+    env:
+      SILVER_PUBLISH_ROOT: data/silver/published
+    cmds:
+      - 'python -m batch.silver.sync push {{.CLI_ARGS}}'
+
+  silver-incremental:
+    desc: Rebuild Silver parsial per partisi tanggal (FIRMS/Open-Meteo), mis. task silver-incremental -- --dates 2026-11-29
+    env:
+      SILVER_NORMALIZED_ROOT: data/silver/_normalized
+      SILVER_PUBLISH_ROOT: data/silver/published
+    cmds:
+      - 'python -m batch.silver.incremental {{.CLI_ARGS}}'
+
+  silver-check:
+    desc: Lint, test, dan dbt build fondasi Silver
+    cmds:
+      - task: lint
+      - task: test
+      - task: dbt-build
+
+  # ------------------------------------------------------------------- ml
+  ml-audit:
+    desc: Audit dataset Gold sel-hari untuk ML
+    cmds:
+      - 'python -m ml.audit {{.CLI_ARGS}}'
+
+  ml-dataset:
+    desc: Siapkan split temporal dan manifest dataset ML dari Gold
+    cmds:
+      - 'python -m ml.dataset {{.CLI_ARGS}}'
+
+  ml-train:
+    desc: Latih baseline LR atau pembanding LightGBM dari Gold sel-hari, mis. task ml-train -- --model lr --features t3
+    cmds:
+      - 'python -m ml.train {{.CLI_ARGS}}'
+
+  ml-check:
+    desc: Lint dan test modul ML
+    cmds:
+      - task: lint
+      - task: test
+
+  ml-features:
+    desc: Bangun tabel fitur Gold untuk Feast (sel-hari + konteks provinsi)
+    cmds:
+      - 'python -m ml.feature_publish {{.CLI_ARGS}}'
+
+  feast-apply:
+    desc: Daftarkan entity, feature view, dan feature service ke Feast
+    cmds:
+      - 'python -m ml.feast_store apply'
+
+  feast-materialize:
+    desc: Muat fitur terbaru ke online store Feast (SQLite)
+    cmds:
+      - 'python -m ml.feast_store materialize {{.CLI_ARGS}}'
+
+  ml-train-feast:
+    desc: Latih satu model dari fitur Feast, mis. task ml-train-feast -- --model lr
+    cmds:
+      - 'python -m ml.train --feature-source feast {{.CLI_ARGS}}'
+
+  ml-sync-garage:
+    desc: Mirror artefak ML (models, splits, manifests) ke Garage
+    cmds:
+      - 'python -m batch.gold.garage_sync ml'
+
+  ml-pipeline:
+    desc: Jalankan flow Prefect training temporal (LR + LGBM) secara manual
+    env:
+      # Taskfile memuat .env; profil ini memaksa API ephemeral, bukan core.
+      PREFECT_PROFILES_PATH: 'prefect-profiles.toml'
+      PREFECT_API_URL: ''
+      # Dari host, MLflow container terbuka di port 5000.
+      MLFLOW_TRACKING_URI: 'http://127.0.0.1:5000'
+    cmds:
+      - 'python -m flows.ml_training {{.CLI_ARGS}}'
+
+  # ----------------------------------------------------------------- gold
+  gold-build:
+    desc: Bangun tabel Gold lewat dbt tanpa menyentuh Silver
+    env:
+      SILVER_NORMALIZED_ROOT: data/silver/_normalized
+      SILVER_PUBLISH_ROOT: data/silver/published
+      GOLD_PUBLISH_ROOT: data/gold/published
+    cmds:
+      - 'python -m batch.silver.prepare --layer gold --clean'
+      - 'dbt build --project-dir dbt --profiles-dir dbt --select tag:gold'
+      - 'python -m batch.gold.catalog'
+
+  gold-catalog:
+    desc: Hasilkan catalog.json dan lineage.json dari kontrak Gold
+    env:
+      GOLD_CATALOG_ROOT: data/gold/_catalog
+    cmds:
+      - 'python -m batch.gold.catalog'
+
+  gold-publish:
+    desc: Publish Gold Parquet ke Iceberg v2 + parity + pointer
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      ICEBERG_ROOT: data/gold/_iceberg
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.publish --table all --mode full --strict'
+
+  gold-refresh:
+    desc: Build Gold lalu publish Iceberg dengan parity
+    cmds:
+      - task: gold-build
+      - task: gold-publish
+
+  gold-maintenance:
+    desc: Expire snapshot, backup katalog, lalu verify
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      ICEBERG_ROOT: data/gold/_iceberg
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.publish --expire --retention-days 30 --min-snapshots 2'
+      - 'python -m batch.gold.publish --backup data/gold/_iceberg_backup'
+      - 'python -m batch.gold.publish --verify'
+
+  gold-sync-garage:
+    desc: Mirror Gold Iceberg + Parquet + artefak ML ke Garage (tambah -- --clean untuk reset warehouse mirror)
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.garage_sync all {{.CLI_ARGS}}'
+
+  gold-verify-garage:
+    desc: Verifikasi parity Iceberg Garage terhadap Parquet Gold lokal
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      PYTHONUTF8: "1"
+    cmds:
+      - 'python -m batch.gold.garage_sync verify'
+
+  gold-test:
+    desc: Jalankan uji model Gold saja
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+    cmds:
+      - 'dbt test --project-dir dbt --profiles-dir dbt --select tag:gold'
+
+  gold-check:
+    desc: Lint, unit test, lalu refresh Gold + Iceberg
+    cmds:
+      - task: lint
+      - task: test
+      - task: gold-refresh
+
+  # --------------------------------------------------------------- serving
+  serving-dev:
+    desc: Jalankan FastAPI Gold lokal di http://127.0.0.1:8000
+    env:
+      GOLD_PUBLISH_ROOT: data/gold/published
+      ICEBERG_ROOT: data/gold/_iceberg
+    cmds:
+      - 'uvicorn serving.main:app --reload --host 127.0.0.1 --port 8000'
+
+  serving-sync:
+    desc: Salin 3 mart Gold dari Iceberg ke Postgres (butuh DATABASE_DSN)
+    env:
+      ICEBERG_ROOT: data/gold/_iceberg
+    cmds:
+      - 'python -m serving.sync_marts'
+
+  # ------------------------------------------------------------- kualitas
+  test:
+    desc: Jalankan unit test
+    cmds:
+      - 'python -m pytest -q'
+
+  coverage:
+    desc: Test dengan laporan coverage
+    cmds:
+      - 'python -m pytest --cov=src --cov-report=term-missing'
+
+  lint:
+    desc: Cek gaya kode
+    cmds:
+      - 'python -m ruff check .'
+
+  fmt:
+    desc: Rapikan format kode
+    cmds:
+      - 'python -m ruff format .'
+
+  check:
+    desc: Lint lalu test
+    cmds:
+      - task: lint
+      - task: test
+
+  backfill:
+    desc: 'Backfill FIRMS + Open-Meteo. Pakai: task backfill START=2026-11-01 END=2026-11-14'
+    cmds:
+      - 'python -m flows.backfill --start {{.START}} --end {{.END}}'
+
+  seed:
+    desc: Isi data contoh
+    cmds:
+      - 'bash scripts/seed.sh'
+
+  benchmark:
+    desc: Benchmark API dan Gold check
+    cmds:
+      - 'python scripts/benchmark.py'
+
+  backup:
+    desc: Backup Postgres dan Iceberg
+    cmds:
+      - 'python scripts/backup.py'
+
+  docs-check:
+    desc: Pastikan angka dokumen cocok dengan evidence/numbers.json
+    cmds:
+      - 'python scripts/check_docs_numbers.py'
+
+  restore:
+    desc: Restore Postgres/Iceberg dari backup
+    cmds:
+      - 'python scripts/restore.py'
+
+  restore-latest:
+    desc: Restore drill dari backup terbaru dan tulis laporan RTO/RPO
+    cmds:
+      - 'python scripts/restore.py --latest --out backups/restore-report.json'

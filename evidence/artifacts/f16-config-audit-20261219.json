@@ -1,0 +1,400 @@
+{
+  "captured_at": "2026-12-19T01:04:36.968001+00:00",
+  "requirement": "F-16 configuration audit, secret scan, port exposure, Git history",
+  "gitleaks": {
+    "available": false,
+    "note": "gitleaks tidak terpasang di host lokal; CI .github/workflows/ci.yml job secrets memakai gitleaks v8.18.4. Audit lokal memakai fallback scan tracked files + git ls-files."
+  },
+  "tracked_file_count": 556,
+  "sensitive_tracked_paths": [
+    ".env.example",
+    "infra/alertmanager/alertmanager.yml.tpl",
+    "infra/authelia/users.yml.tpl",
+    "stream/.env.example"
+  ],
+  "fallback_secret_pattern_findings": [],
+  "fallback_literal_assignment_findings": [],
+  "secret_files_ignore_check": {
+    "env_ignored": true,
+    "render_users_ignored": true,
+    "env_example_placeholders_only": true
+  },
+  "git_history": {
+    "users_yml_commit_count": 3,
+    "note": "Riwayat lama pernah memuat hash demo; tidak ditulis ulang tanpa persetujuan pemilik. Rotasi + prosedur git filter-repo ada di docs/security.md.",
+    "recent_commits_redacted": [
+      "b41bc1a fix: tutup temuan audit P0/P1/P2 dan tambah prediksi D+2",
+      "41ce1b3 feat(sso): Authelia, Caddy, dan compose ringan untuk demo layanan",
+      "a1e6b83 feat(sso): Authelia, Caddy, dan compose ringan untuk demo layanan"
+    ]
+  },
+  "compose_services": {
+    "alertmanager": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 9093,
+          "published": "9093",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.25,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/alertmanager/alertmanager.yml"
+      ]
+    },
+    "alloy": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 12345,
+          "published": "12345",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/alloy/config.alloy",
+        "/var/log/karhutla-host"
+      ]
+    },
+    "api": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 8000,
+          "published": "8010",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "has_required_secret_env": true,
+      "read_only_volumes": [
+        "/app/data",
+        "/app/src"
+      ]
+    },
+    "authelia": {
+      "profiles": [
+        "sso"
+      ],
+      "ports": [],
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.5,
+      "has_required_secret_env": true,
+      "read_only_volumes": [
+        "/config/configuration.yml",
+        "/config/users.yml"
+      ]
+    },
+    "caddy": {
+      "profiles": [
+        "sso"
+      ],
+      "ports": [
+        {
+          "target": 80,
+          "published": "18088",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 443,
+          "published": "18443",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/caddy/Caddyfile"
+      ]
+    },
+    "consumer": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 9102,
+          "published": "9102",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "docker-socket-proxy": {
+      "profiles": null,
+      "ports": [],
+      "healthcheck": true,
+      "mem_limit": "134217728",
+      "cpus": 0.25,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/var/run/docker.sock"
+      ]
+    },
+    "garage": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 3900,
+          "published": "3900",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 3901,
+          "published": "3901",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 3902,
+          "published": "3902",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 3903,
+          "published": "3903",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1610612736",
+      "cpus": 1,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/garage.toml"
+      ]
+    },
+    "garage-webui": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 3909,
+          "published": "3909",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "268435456",
+      "cpus": 0.25,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/garage.toml"
+      ]
+    },
+    "grafana": {
+      "profiles": [
+        "sso"
+      ],
+      "ports": [],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/grafana/provisioning",
+        "/var/lib/grafana/dashboards"
+      ]
+    },
+    "loki": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 3100,
+          "published": "3100",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": false,
+      "mem_limit": "1073741824",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/loki/loki-config.yml"
+      ]
+    },
+    "mlflow": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 5000,
+          "published": "15000",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "node-exporter": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 9100,
+          "published": "9100",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "134217728",
+      "cpus": 0.1,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/host",
+        "/var/lib/node_exporter/textfile_collector"
+      ]
+    },
+    "postgres": {
+      "profiles": [
+        "full"
+      ],
+      "ports": [
+        {
+          "target": 5432,
+          "published": "15432",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "has_required_secret_env": true,
+      "read_only_volumes": []
+    },
+    "prefect-server": {
+      "profiles": [
+        "full",
+        "demo"
+      ],
+      "ports": [
+        {
+          "target": 4200,
+          "published": "4200",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 1,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "prefect-services": {
+      "profiles": [
+        "full",
+        "demo"
+      ],
+      "ports": [],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "producer": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 9101,
+          "published": "9101",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "prometheus": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 9090,
+          "published": "9090",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1073741824",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": [
+        "/etc/prometheus/prometheus.yml",
+        "/etc/prometheus/rules"
+      ]
+    },
+    "redpanda": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 19092,
+          "published": "19092",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 9644,
+          "published": "9644",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "1610612736",
+      "cpus": 1,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "redpanda-console": {
+      "profiles": null,
+      "ports": [
+        {
+          "target": 8080,
+          "published": "18080",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "healthcheck": true,
+      "mem_limit": "536870912",
+      "cpus": 0.5,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    },
+    "redpanda-init": {
+      "profiles": null,
+      "ports": [],
+      "healthcheck": false,
+      "mem_limit": null,
+      "cpus": null,
+      "has_required_secret_env": false,
+      "read_only_volumes": []
+    }
+  },
+  "docker_socket_mounts": [
+    {
+      "service": "docker-socket-proxy",
+      "read_only": true
+    }
+  ],
+  "local_override_auth_required_false": true,
+  "default_auth_required_true_in_vps_core": true,
+  "fallback_literal_assignment_review": {
+    "candidates_reviewed": 12,
+    "flagged_real": 0,
+    "note": "Semua kandidat adalah placeholder Compose (${...:?}/${...:-}), nama regex/internal React, atau referensi variabel; tidak ada literal secret."
+  }
+}

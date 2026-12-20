@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Peta | JAGAHUTAN{% endblock %}
+
+{% block extra_head %}
+
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+
+<link rel="stylesheet" href="/static/peta.css?v=20261220m">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="peta-shell" id="peta-shell" data-base="satellite">
+
+  <div class="peta-map" id="peta-map" role="application" aria-label="Peta sebaran hotspot"></div>
+
+
+
+  <aside class="peta-panel" id="peta-panel" aria-label="Filter peta">
+
+    <div class="peta-panel-head">
+
+      <div>
+
+        <div class="kicker">Peta sebaran</div>
+
+        <h1 class="serif">Peta pemantauan</h1>
+
+      </div>
+
+      <div class="peta-head-actions">
+
+        <button class="peta-icon-btn" id="peta-fit" type="button"
+
+                title="Tampilkan seluruh Indonesia" aria-label="Tampilkan seluruh Indonesia">⤢</button>
+
+        <button class="peta-icon-btn" id="peta-collapse" type="button"
+
+                title="Sembunyikan panel" aria-label="Sembunyikan panel">&minus;</button>
+
+      </div>
+
+    </div>
+
+    <a class="peta-back" href="/dashboard">&larr; Kembali ke dashboard</a>
+
+
+
+    <div class="peta-stats">
+
+      <div><span>Hotspot</span><b id="peta-total">–</b></div>
+
+      <div><span>FRP</span><b id="peta-frp">–</b></div>
+
+      <div><span>Provinsi</span><b id="peta-prov-count">–</b></div>
+
+    </div>
+
+    <p class="peta-cover" id="peta-cover">Memuat data…</p>
+
+
+
+    <form class="peta-form" id="peta-filter">
+
+      <label class="peta-field">
+
+        <span>Wilayah</span>
+
+        <select id="peta-province">
+
+          <option value="">Semua provinsi</option>
+
+        </select>
+
+      </label>
+
+
+
+      <div class="peta-dates">
+
+        <label class="peta-field">
+
+          <span>Mulai</span>
+
+          <input type="date" id="peta-start" name="start">
+
+        </label>
+
+        <label class="peta-field">
+
+          <span>Selesai</span>
+
+          <input type="date" id="peta-end" name="end">
+
+        </label>
+
+      </div>
+
+
+
+      <div class="peta-field">
+
+        <span>Layer</span>
+
+        <div class="peta-toggles">
+
+          <label><input type="checkbox" id="layer-cells" checked> Sel hotspot</label>
+
+          <label><input type="checkbox" id="layer-provinces" checked> Koroplet provinsi</label>
+
+          <label><input type="checkbox" id="layer-borders" checked> Batas provinsi</label>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="peta-field">
+
+        <span>Basemap</span>
+
+        <div class="peta-seg" role="group" aria-label="Pilih basemap">
+
+          <button type="button" data-base="dark">Gelap</button>
+
+          <button type="button" data-base="satellite" class="on">Satelit</button>
+
+          <button type="button" data-base="light">Terang</button>
+
+        </div>
+
+      </div>
+
+
+
+      <button class="peta-apply" type="submit">Terapkan</button>
+
+    </form>
+
+
+
+    <p class="peta-note">
+
+      Sel grid 0,25°, bukan titik api. Warna mengikuti tier bukti scar.
+
+      Klik provinsi atau sel untuk memfilter; klik area kosong untuk reset.
+
+    </p>
+
+  </aside>
+
+
+
+  <button class="peta-reopen" id="peta-reopen" type="button">Filter</button>
+
+
+
+  <div class="peta-legend" aria-label="Legenda tier">
+
+    <span><i class="t-kuat"></i>Kuat</span>
+
+    <span><i class="t-sedang"></i>Sedang</span>
+
+    <span><i class="t-lemah"></i>Lemah</span>
+
+    <span><i class="t-kandidat"></i>Kandidat</span>
+
+    <em>Radius ∝ jumlah hotspot</em>
+
+  </div>
+
+
+
+  <div class="peta-hint">Klik provinsi/sel untuk memfilter &middot; klik peta kosong untuk reset</div>
+
+  <div class="peta-status" id="peta-status" role="status" aria-live="polite" hidden></div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+
+<script src="/static/vendor/leaflet/leaflet.js" defer></script>
+
+<script src="/static/peta.js?v=20261212i" defer></script>
+
+{% endblock %}
+

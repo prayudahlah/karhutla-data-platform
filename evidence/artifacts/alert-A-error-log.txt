@@ -1,0 +1,45 @@
+﻿.\.venv\Scripts\python.exe : 17:51:36.172 | WARNING | prefect.client - Your Prefect server is running an older version 
+of Prefect than your client which may result in unexpected behavior. Please upgrade your Prefect server from version 
+3.7.3 to version 3.9.3 or higher.
+At line:1 char:72
++ ... nts.jsonl'; .\.venv\Scripts\python.exe -m flows.ml_inference --date 2 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (17:51:36.172 | ....9.3 or higher.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+17:51:37.001 | INFO    | Flow run 'laughing-serval' - Beginning flow run 'laughing-serval' for flow 
+'ml-inference-daily'
+17:51:37.037 | INFO    | Flow run 'laughing-serval' - View at 
+http://127.0.0.1:4200/runs/flow-run/0b63742c-5477-44e9-9968-bedc06437c8e
+17:51:37.045 | INFO    | Flow run 'laughing-serval' - {"timestamp": "2026-12-16T10:51:37Z", "severity": "ERROR", 
+"service": "prefect-ml-inference", "run_id": "-", "message": "ml-inference-daily gagal", "duration_seconds": 0.0, 
+"error": "Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist"}
+17:51:37.693 | ERROR   | Flow run 'laughing-serval' - Encountered exception during execution: 
+InferencePipelineError('Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist')
+Traceback (most recent call last):
+  File "E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py", line 1372, in run_context
+    yield self
+  File "E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py", line 2173, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\flow_engine.py", line 1394, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "E:\karhutla-data-platform\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in 
+call_with_parameters
+    return fn(*args, **kwargs)
+  File "E:\karhutla-data-platform\flows\ml_inference.py", line 223, in inference_pipeline
+    selected_models = discover_model_dirs(
+        settings, run_id=run_id, model_dirs=model_dirs
+    )
+  File "E:\karhutla-data-platform\flows\ml_inference.py", line 86, in discover_model_dirs
+    raise InferencePipelineError(
+        "Artefak model tidak ditemukan: " + ", ".join(missing)
+    )
+InferencePipelineError: Artefak model tidak ditemukan: data\gold\models\does-not-exist
+17:51:37.955 | INFO    | Flow run 'laughing-serval' - Finished in state Failed('Flow run encountered an exception: 
+InferencePipelineError: Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist')
+17:51:38.751 | WARNING | prefect.events.clients - Your Prefect server is running an older version of Prefect than your 
+client which may result in unexpected behavior. Please upgrade your Prefect server from version 3.7.3 to version 3.9.3 
+or higher.
+17:51:38.784 | WARNING | EventsWorker - Still processing items: 1 items remaining...
+Artefak model tidak ditemukan: data\gold\models\does-not-exist

@@ -2,11 +2,21 @@
 .env
 .env.*
 !.env.example
+# env dari mesin lain (berisi kredensial); jangan pernah di-commit
+/env
+/env.*
 
 # data dan model
-data/
-models/
-mlruns/
+/data/
+/models/
+mlruns*/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.ipynb_checkpoints/
+.mypy_cache/
+.pyright/
 *.parquet
 !tests/fixtures/**/*.parquet
 
@@ -15,6 +25,14 @@ logs/
 minio-data/
 postgres-data/
 redpanda-data/
+infra/garage/garage.toml
+
+# dbt
+dbt/.user.yml
+dbt/profiles.yml
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
 
 # python
 __pycache__/
@@ -32,3 +50,25 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# artefak tooling lokal (.openchamber/screenshots)
+.openchamber/
+infra/authelia/configuration.yml
+infra/authelia/users.yml
+infra/alertmanager/alertmanager.yml
+.coverage
+backups/
+
+# Node / React (frontend/peta)
+node_modules/
+
+
+# runtime lineage/metrics event log
+lineage/events.jsonl
+data/metrics/
+
+# file sementara Office dan deliverable lokal
+~$*
+/docs/laporan-final*.docx
+/docs/presentasi/
+/Checklist*.xlsx

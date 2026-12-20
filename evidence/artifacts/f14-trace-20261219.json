@@ -1,0 +1,207 @@
+{
+  "requirement": "F-14 satu error dapat dilacak dari dashboard/log sampai run/input",
+  "recorded_at": "2026-12-18T21:41:37.248726+00:00",
+  "trace_run_id": "trace-f14-alert-a-20261219",
+  "flow_run": {
+    "id": "d412d29d-1010-4b80-b924-63cf6d40aed3",
+    "name": "alert-a-fail-20261219",
+    "state": "Failed",
+    "start_time": "2026-12-18T21:31:15.811296Z",
+    "end_time": "2026-12-18T21:31:18.015438Z",
+    "parameters": {
+      "prediction_date": "2026-11-29",
+      "run_id": "trace-f14-alert-a-20261219",
+      "model_dirs": [
+        "data/gold/models/does-not-exist"
+      ],
+      "build_features": false,
+      "publish": false,
+      "sync": false,
+      "sync_garage": false
+    }
+  },
+  "structured_error_log_from_prefect": {
+    "timestamp": "2026-12-18T21:31:11Z",
+    "severity": "ERROR",
+    "service": "prefect-ml-inference",
+    "run_id": "trace-f14-alert-a-20261219",
+    "message": "ml-inference-daily gagal",
+    "duration_seconds": 0.045,
+    "error": "Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist"
+  },
+  "lineage_failed_event": {
+    "run_id": "trace-f14-alert-a-20261219",
+    "job": "ml.inference",
+    "inputs": [
+      "gold.cell_daily",
+      "gold.ml_feature_cell_day"
+    ],
+    "outputs": [],
+    "consumers": [],
+    "status": "failed",
+    "started_at": "2026-12-18T21:31:13Z",
+    "finished_at": "2026-12-18T21:31:13Z",
+    "details": {
+      "error": "Artefak model tidak ditemukan: data\\gold\\models\\does-not-exist"
+    }
+  },
+  "metrics_signal": {
+    "prefect_job_status": 0,
+    "prefect_job_error_rows": 1,
+    "recovered_by_run": "7cfe98cd-1b89-466d-a442-d1f4c4ebf60a",
+    "recovered_status": 1
+  },
+  "grafana_panel_queries": {
+    "job_status": "prefect_job_status",
+    "job_duration": "prefect_job_duration_seconds",
+    "job_rows": "prefect_job_rows",
+    "inference_errors": "prefect_job_error_rows",
+    "model_version": "prefect_model_info",
+    "api_error_rate": "sum(rate(api_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(api_requests_total[5m])), 0.001)"
+  },
+  "structured_log_samples": "evidence/artifacts/f14-structured-log-sample.jsonl",
+  "prefect_error_log_csv": "evidence/artifacts/f14-flow-error-log.csv",
+  "loki_queries": {
+    "api": "{project=\"karhutla\",container=\"karhutla-api\"}",
+    "producer": "{project=\"karhutla\",container=\"karhutla-firms-producer\"}",
+    "host_worker": "{project=\"karhutla\",container=\"karhutla-prefect-worker-host\"}"
+  },
+  "current_job_metrics": {
+    "prefect_job_status": [
+      {
+        "metric": {
+          "__name__": "prefect_job_status",
+          "exported_job": "gold-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "1"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_status",
+          "exported_job": "ml-inference-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "1"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_status",
+          "exported_job": "open-meteo-bronze-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "1"
+      }
+    ],
+    "prefect_job_duration_seconds": [
+      {
+        "metric": {
+          "__name__": "prefect_job_duration_seconds",
+          "exported_job": "gold-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "82.518324"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_duration_seconds",
+          "exported_job": "ml-inference-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "87.461504"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_duration_seconds",
+          "exported_job": "open-meteo-bronze-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "35.213001"
+      }
+    ],
+    "prefect_job_rows": [
+      {
+        "metric": {
+          "__name__": "prefect_job_rows",
+          "exported_job": "gold-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "329078"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_rows",
+          "exported_job": "ml-inference-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "3714"
+      },
+      {
+        "metric": {
+          "__name__": "prefect_job_rows",
+          "exported_job": "open-meteo-bronze-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "0"
+      }
+    ],
+    "prefect_job_error_rows": [
+      {
+        "metric": {
+          "__name__": "prefect_job_error_rows",
+          "exported_job": "ml-inference-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": "0"
+      }
+    ],
+    "prefect_model_info": [
+      {
+        "metric": {
+          "__name__": "prefect_model_info",
+          "exported_job": "ml-inference-daily",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter",
+          "model_version": "20261122T072446Z/lgbm-temporal-29,20261130T023327Z/lgbm-cell-risk-3d"
+        },
+        "value": "1"
+      }
+    ]
+  },
+  "job_metrics_after_recovery": "prefect_job_status{exported_job=\"ml-inference-daily\"} = 1, error_rows = 0",
+  "api_error_trace": {
+    "run_id_header": "trace-api-f14-20261219",
+    "method": "GET",
+    "path": "/predictions/daily",
+    "http_status": 500,
+    "scenario": "PostgreSQL dihentikan terkontrol sesaat; request API dipilih untuk memicu error nyata; Postgres dinyalakan lagi dan API recovered.",
+    "structured_error_log_loki": {
+      "timestamp": "2026-12-18T21:43:31Z",
+      "severity": "ERROR",
+      "service": "serving-api",
+      "run_id": "trace-api-f14-20261219",
+      "message": "http_request_error",
+      "method": "GET",
+      "path": "/predictions/daily",
+      "duration_ms": 698.38,
+      "error": "IO Error: Unable to connect to Postgres at \"dbname=karhutla user=karhutla password=<redacted> host=postgres port=5432\": could not translate host name \"postgres\" to address: Name or service not known\n"
+    },
+    "loki_query": "{project=\"karhutla\",container=\"karhutla-api\"} |= \"trace-api-f14-20261219\"",
+    "note": "Password DSN diredaksi oleh pipeline Alloy (<redacted>); setelah itu request_log.py juga meredaksi error sebelum log ditulis."
+  },
+  "evidence_files": [
+    "evidence/artifacts/f14-flow-error-log.csv",
+    "evidence/artifacts/f14-structured-log-sample.jsonl",
+    "evidence/artifacts/alert-A-timeline-20261219.json"
+  ]
+}

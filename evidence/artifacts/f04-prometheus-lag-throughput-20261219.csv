@@ -1,0 +1,818 @@
+metric,labels,timestamp,iso_time,value
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797631961,2026-12-18T22:12:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632021,2026-12-18T22:13:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632081,2026-12-18T22:14:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632141,2026-12-18T22:15:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632201,2026-12-18T22:16:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632261,2026-12-18T22:17:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632321,2026-12-18T22:18:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632381,2026-12-18T22:19:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632441,2026-12-18T22:20:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632501,2026-12-18T22:21:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632561,2026-12-18T22:22:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632621,2026-12-18T22:23:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632681,2026-12-18T22:24:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632741,2026-12-18T22:25:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632801,2026-12-18T22:26:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632861,2026-12-18T22:27:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632921,2026-12-18T22:28:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797632981,2026-12-18T22:29:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633041,2026-12-18T22:30:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633101,2026-12-18T22:31:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633161,2026-12-18T22:32:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633221,2026-12-18T22:33:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633281,2026-12-18T22:34:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633341,2026-12-18T22:35:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633401,2026-12-18T22:36:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633461,2026-12-18T22:37:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633521,2026-12-18T22:38:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633581,2026-12-18T22:39:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633641,2026-12-18T22:40:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633701,2026-12-18T22:41:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633761,2026-12-18T22:42:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633821,2026-12-18T22:43:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633881,2026-12-18T22:44:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797633941,2026-12-18T22:45:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634001,2026-12-18T22:46:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634061,2026-12-18T22:47:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634121,2026-12-18T22:48:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634181,2026-12-18T22:49:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634241,2026-12-18T22:50:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634301,2026-12-18T22:51:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634361,2026-12-18T22:52:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634421,2026-12-18T22:53:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634481,2026-12-18T22:54:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634541,2026-12-18T22:55:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634601,2026-12-18T22:56:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634661,2026-12-18T22:57:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634721,2026-12-18T22:58:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634781,2026-12-18T22:59:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634841,2026-12-18T23:00:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634901,2026-12-18T23:01:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797634961,2026-12-18T23:02:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635021,2026-12-18T23:03:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635081,2026-12-18T23:04:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635141,2026-12-18T23:05:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635201,2026-12-18T23:06:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635261,2026-12-18T23:07:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635321,2026-12-18T23:08:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635381,2026-12-18T23:09:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635441,2026-12-18T23:10:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635501,2026-12-18T23:11:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635561,2026-12-18T23:12:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635621,2026-12-18T23:13:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635681,2026-12-18T23:14:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635741,2026-12-18T23:15:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635801,2026-12-18T23:16:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635861,2026-12-18T23:17:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635921,2026-12-18T23:18:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797635981,2026-12-18T23:19:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636041,2026-12-18T23:20:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636101,2026-12-18T23:21:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636161,2026-12-18T23:22:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636221,2026-12-18T23:23:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636281,2026-12-18T23:24:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636341,2026-12-18T23:25:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636401,2026-12-18T23:26:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636461,2026-12-18T23:27:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636521,2026-12-18T23:28:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636581,2026-12-18T23:29:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636641,2026-12-18T23:30:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636701,2026-12-18T23:31:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636761,2026-12-18T23:32:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636821,2026-12-18T23:33:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636881,2026-12-18T23:34:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797636941,2026-12-18T23:35:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637001,2026-12-18T23:36:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637061,2026-12-18T23:37:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637121,2026-12-18T23:38:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637181,2026-12-18T23:39:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637241,2026-12-18T23:40:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637301,2026-12-18T23:41:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637361,2026-12-18T23:42:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637421,2026-12-18T23:43:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637481,2026-12-18T23:44:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637541,2026-12-18T23:45:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637601,2026-12-18T23:46:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637661,2026-12-18T23:47:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""MODIS_NRT""}",1797637721,2026-12-18T23:48:41.416000+00:00,3.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797627701,2026-12-18T21:01:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797627761,2026-12-18T21:02:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797627821,2026-12-18T21:03:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797627881,2026-12-18T21:04:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797627941,2026-12-18T21:05:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628001,2026-12-18T21:06:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628061,2026-12-18T21:07:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628121,2026-12-18T21:08:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628181,2026-12-18T21:09:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628241,2026-12-18T21:10:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628301,2026-12-18T21:11:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628361,2026-12-18T21:12:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628421,2026-12-18T21:13:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628481,2026-12-18T21:14:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628541,2026-12-18T21:15:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628601,2026-12-18T21:16:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628661,2026-12-18T21:17:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628721,2026-12-18T21:18:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628781,2026-12-18T21:19:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628841,2026-12-18T21:20:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628901,2026-12-18T21:21:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797628961,2026-12-18T21:22:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797629021,2026-12-18T21:23:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797629081,2026-12-18T21:24:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797629141,2026-12-18T21:25:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA20_NRT""}",1797629201,2026-12-18T21:26:41.416000+00:00,78.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797627701,2026-12-18T21:01:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797627761,2026-12-18T21:02:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797627821,2026-12-18T21:03:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797627881,2026-12-18T21:04:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797627941,2026-12-18T21:05:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628001,2026-12-18T21:06:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628061,2026-12-18T21:07:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628121,2026-12-18T21:08:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628181,2026-12-18T21:09:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628241,2026-12-18T21:10:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628301,2026-12-18T21:11:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628361,2026-12-18T21:12:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628421,2026-12-18T21:13:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628481,2026-12-18T21:14:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628541,2026-12-18T21:15:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628601,2026-12-18T21:16:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628661,2026-12-18T21:17:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628721,2026-12-18T21:18:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628781,2026-12-18T21:19:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628841,2026-12-18T21:20:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628901,2026-12-18T21:21:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797628961,2026-12-18T21:22:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797629021,2026-12-18T21:23:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797629081,2026-12-18T21:24:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797629141,2026-12-18T21:25:41.416000+00:00,164.0
+firms_events_produced_total,"{""__name__"": ""firms_events_produced_total"", ""instance"": ""producer:9101"", ""job"": ""firms-producer"", ""source"": ""VIIRS_NOAA21_NRT""}",1797629201,2026-12-18T21:26:41.416000+00:00,164.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627701,2026-12-18T21:01:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627761,2026-12-18T21:02:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627821,2026-12-18T21:03:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627881,2026-12-18T21:04:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627941,2026-12-18T21:05:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628001,2026-12-18T21:06:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628061,2026-12-18T21:07:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628121,2026-12-18T21:08:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628181,2026-12-18T21:09:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628241,2026-12-18T21:10:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628301,2026-12-18T21:11:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628361,2026-12-18T21:12:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628421,2026-12-18T21:13:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628481,2026-12-18T21:14:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628541,2026-12-18T21:15:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628601,2026-12-18T21:16:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628661,2026-12-18T21:17:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628721,2026-12-18T21:18:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628781,2026-12-18T21:19:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628841,2026-12-18T21:20:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628901,2026-12-18T21:21:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628961,2026-12-18T21:22:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629021,2026-12-18T21:23:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629081,2026-12-18T21:24:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629141,2026-12-18T21:25:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629201,2026-12-18T21:26:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629261,2026-12-18T21:27:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629321,2026-12-18T21:28:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629381,2026-12-18T21:29:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629441,2026-12-18T21:30:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629501,2026-12-18T21:31:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629561,2026-12-18T21:32:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629621,2026-12-18T21:33:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629681,2026-12-18T21:34:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629741,2026-12-18T21:35:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629801,2026-12-18T21:36:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629861,2026-12-18T21:37:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629921,2026-12-18T21:38:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629981,2026-12-18T21:39:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630041,2026-12-18T21:40:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630101,2026-12-18T21:41:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630161,2026-12-18T21:42:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630221,2026-12-18T21:43:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630281,2026-12-18T21:44:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630341,2026-12-18T21:45:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630401,2026-12-18T21:46:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630461,2026-12-18T21:47:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630521,2026-12-18T21:48:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630581,2026-12-18T21:49:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630641,2026-12-18T21:50:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630701,2026-12-18T21:51:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630761,2026-12-18T21:52:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630821,2026-12-18T21:53:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630881,2026-12-18T21:54:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630941,2026-12-18T21:55:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631001,2026-12-18T21:56:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631061,2026-12-18T21:57:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631121,2026-12-18T21:58:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631181,2026-12-18T21:59:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631241,2026-12-18T22:00:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631301,2026-12-18T22:01:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631361,2026-12-18T22:02:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631421,2026-12-18T22:03:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631481,2026-12-18T22:04:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631541,2026-12-18T22:05:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631601,2026-12-18T22:06:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631661,2026-12-18T22:07:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631721,2026-12-18T22:08:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631781,2026-12-18T22:09:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631841,2026-12-18T22:10:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631901,2026-12-18T22:11:41.416000+00:00,242.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631961,2026-12-18T22:12:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632021,2026-12-18T22:13:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632081,2026-12-18T22:14:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632141,2026-12-18T22:15:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632201,2026-12-18T22:16:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632261,2026-12-18T22:17:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632321,2026-12-18T22:18:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632381,2026-12-18T22:19:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632441,2026-12-18T22:20:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632501,2026-12-18T22:21:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632561,2026-12-18T22:22:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632621,2026-12-18T22:23:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632681,2026-12-18T22:24:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632741,2026-12-18T22:25:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632801,2026-12-18T22:26:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632861,2026-12-18T22:27:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632921,2026-12-18T22:28:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632981,2026-12-18T22:29:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633041,2026-12-18T22:30:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633101,2026-12-18T22:31:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633161,2026-12-18T22:32:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633221,2026-12-18T22:33:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633281,2026-12-18T22:34:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633341,2026-12-18T22:35:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633401,2026-12-18T22:36:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633461,2026-12-18T22:37:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633521,2026-12-18T22:38:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633581,2026-12-18T22:39:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633641,2026-12-18T22:40:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633701,2026-12-18T22:41:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633761,2026-12-18T22:42:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633821,2026-12-18T22:43:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633881,2026-12-18T22:44:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633941,2026-12-18T22:45:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634001,2026-12-18T22:46:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634061,2026-12-18T22:47:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634121,2026-12-18T22:48:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634181,2026-12-18T22:49:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634241,2026-12-18T22:50:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634301,2026-12-18T22:51:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634361,2026-12-18T22:52:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634421,2026-12-18T22:53:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634481,2026-12-18T22:54:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634541,2026-12-18T22:55:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634601,2026-12-18T22:56:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634661,2026-12-18T22:57:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634721,2026-12-18T22:58:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634781,2026-12-18T22:59:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634841,2026-12-18T23:00:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634901,2026-12-18T23:01:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634961,2026-12-18T23:02:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635021,2026-12-18T23:03:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635081,2026-12-18T23:04:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635141,2026-12-18T23:05:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635201,2026-12-18T23:06:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635261,2026-12-18T23:07:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635321,2026-12-18T23:08:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635381,2026-12-18T23:09:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635441,2026-12-18T23:10:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635501,2026-12-18T23:11:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635561,2026-12-18T23:12:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635621,2026-12-18T23:13:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635681,2026-12-18T23:14:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635741,2026-12-18T23:15:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635801,2026-12-18T23:16:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635861,2026-12-18T23:17:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635921,2026-12-18T23:18:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635981,2026-12-18T23:19:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636041,2026-12-18T23:20:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636101,2026-12-18T23:21:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636161,2026-12-18T23:22:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636221,2026-12-18T23:23:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636281,2026-12-18T23:24:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636341,2026-12-18T23:25:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636401,2026-12-18T23:26:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636461,2026-12-18T23:27:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636521,2026-12-18T23:28:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636581,2026-12-18T23:29:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636641,2026-12-18T23:30:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636701,2026-12-18T23:31:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636761,2026-12-18T23:32:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636821,2026-12-18T23:33:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636881,2026-12-18T23:34:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636941,2026-12-18T23:35:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637001,2026-12-18T23:36:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637061,2026-12-18T23:37:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637121,2026-12-18T23:38:41.416000+00:00,245.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637181,2026-12-18T23:39:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637241,2026-12-18T23:40:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637301,2026-12-18T23:41:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637421,2026-12-18T23:43:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637481,2026-12-18T23:44:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637541,2026-12-18T23:45:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637601,2026-12-18T23:46:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637661,2026-12-18T23:47:41.416000+00:00,0.0
+firms_events_consumed_total,"{""__name__"": ""firms_events_consumed_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637721,2026-12-18T23:48:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627701,2026-12-18T21:01:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627761,2026-12-18T21:02:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627821,2026-12-18T21:03:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627881,2026-12-18T21:04:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627941,2026-12-18T21:05:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628001,2026-12-18T21:06:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628061,2026-12-18T21:07:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628121,2026-12-18T21:08:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628181,2026-12-18T21:09:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628241,2026-12-18T21:10:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628301,2026-12-18T21:11:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628361,2026-12-18T21:12:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628421,2026-12-18T21:13:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628481,2026-12-18T21:14:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628541,2026-12-18T21:15:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628601,2026-12-18T21:16:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628661,2026-12-18T21:17:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628721,2026-12-18T21:18:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628781,2026-12-18T21:19:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628841,2026-12-18T21:20:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628901,2026-12-18T21:21:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628961,2026-12-18T21:22:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629021,2026-12-18T21:23:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629081,2026-12-18T21:24:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629141,2026-12-18T21:25:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629201,2026-12-18T21:26:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629261,2026-12-18T21:27:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629321,2026-12-18T21:28:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629381,2026-12-18T21:29:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629441,2026-12-18T21:30:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629501,2026-12-18T21:31:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629561,2026-12-18T21:32:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629621,2026-12-18T21:33:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629681,2026-12-18T21:34:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629741,2026-12-18T21:35:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629801,2026-12-18T21:36:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629861,2026-12-18T21:37:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629921,2026-12-18T21:38:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629981,2026-12-18T21:39:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630041,2026-12-18T21:40:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630101,2026-12-18T21:41:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630161,2026-12-18T21:42:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630221,2026-12-18T21:43:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630281,2026-12-18T21:44:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630341,2026-12-18T21:45:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630401,2026-12-18T21:46:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630461,2026-12-18T21:47:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630521,2026-12-18T21:48:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630581,2026-12-18T21:49:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630641,2026-12-18T21:50:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630701,2026-12-18T21:51:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630761,2026-12-18T21:52:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630821,2026-12-18T21:53:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630881,2026-12-18T21:54:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630941,2026-12-18T21:55:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631001,2026-12-18T21:56:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631061,2026-12-18T21:57:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631121,2026-12-18T21:58:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631181,2026-12-18T21:59:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631241,2026-12-18T22:00:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631301,2026-12-18T22:01:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631361,2026-12-18T22:02:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631421,2026-12-18T22:03:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631481,2026-12-18T22:04:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631541,2026-12-18T22:05:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631601,2026-12-18T22:06:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631661,2026-12-18T22:07:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631721,2026-12-18T22:08:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631781,2026-12-18T22:09:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631841,2026-12-18T22:10:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631901,2026-12-18T22:11:41.416000+00:00,6.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631961,2026-12-18T22:12:41.416000+00:00,7.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632021,2026-12-18T22:13:41.416000+00:00,7.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632081,2026-12-18T22:14:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632141,2026-12-18T22:15:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632201,2026-12-18T22:16:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632261,2026-12-18T22:17:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632321,2026-12-18T22:18:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632381,2026-12-18T22:19:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632441,2026-12-18T22:20:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632501,2026-12-18T22:21:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632561,2026-12-18T22:22:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632621,2026-12-18T22:23:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632681,2026-12-18T22:24:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632741,2026-12-18T22:25:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632801,2026-12-18T22:26:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632861,2026-12-18T22:27:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632921,2026-12-18T22:28:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632981,2026-12-18T22:29:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633041,2026-12-18T22:30:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633101,2026-12-18T22:31:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633161,2026-12-18T22:32:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633221,2026-12-18T22:33:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633281,2026-12-18T22:34:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633341,2026-12-18T22:35:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633401,2026-12-18T22:36:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633461,2026-12-18T22:37:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633521,2026-12-18T22:38:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633581,2026-12-18T22:39:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633641,2026-12-18T22:40:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633701,2026-12-18T22:41:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633761,2026-12-18T22:42:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633821,2026-12-18T22:43:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633881,2026-12-18T22:44:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633941,2026-12-18T22:45:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634001,2026-12-18T22:46:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634061,2026-12-18T22:47:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634121,2026-12-18T22:48:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634181,2026-12-18T22:49:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634241,2026-12-18T22:50:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634301,2026-12-18T22:51:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634361,2026-12-18T22:52:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634421,2026-12-18T22:53:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634481,2026-12-18T22:54:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634541,2026-12-18T22:55:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634601,2026-12-18T22:56:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634661,2026-12-18T22:57:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634721,2026-12-18T22:58:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634781,2026-12-18T22:59:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634841,2026-12-18T23:00:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634901,2026-12-18T23:01:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634961,2026-12-18T23:02:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635021,2026-12-18T23:03:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635081,2026-12-18T23:04:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635141,2026-12-18T23:05:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635201,2026-12-18T23:06:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635261,2026-12-18T23:07:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635321,2026-12-18T23:08:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635381,2026-12-18T23:09:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635441,2026-12-18T23:10:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635501,2026-12-18T23:11:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635561,2026-12-18T23:12:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635621,2026-12-18T23:13:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635681,2026-12-18T23:14:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635741,2026-12-18T23:15:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635801,2026-12-18T23:16:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635861,2026-12-18T23:17:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635921,2026-12-18T23:18:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635981,2026-12-18T23:19:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636041,2026-12-18T23:20:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636101,2026-12-18T23:21:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636161,2026-12-18T23:22:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636221,2026-12-18T23:23:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636281,2026-12-18T23:24:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636341,2026-12-18T23:25:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636401,2026-12-18T23:26:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636461,2026-12-18T23:27:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636521,2026-12-18T23:28:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636581,2026-12-18T23:29:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636641,2026-12-18T23:30:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636701,2026-12-18T23:31:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636761,2026-12-18T23:32:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636821,2026-12-18T23:33:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636881,2026-12-18T23:34:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636941,2026-12-18T23:35:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637001,2026-12-18T23:36:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637061,2026-12-18T23:37:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637121,2026-12-18T23:38:41.416000+00:00,8.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637181,2026-12-18T23:39:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637241,2026-12-18T23:40:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637301,2026-12-18T23:41:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637421,2026-12-18T23:43:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637481,2026-12-18T23:44:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637541,2026-12-18T23:45:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637601,2026-12-18T23:46:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637661,2026-12-18T23:47:41.416000+00:00,0.0
+firms_bronze_batches_total,"{""__name__"": ""firms_bronze_batches_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637721,2026-12-18T23:48:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627701,2026-12-18T21:01:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627761,2026-12-18T21:02:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627821,2026-12-18T21:03:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627881,2026-12-18T21:04:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627941,2026-12-18T21:05:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628001,2026-12-18T21:06:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628061,2026-12-18T21:07:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628121,2026-12-18T21:08:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628181,2026-12-18T21:09:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628241,2026-12-18T21:10:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628301,2026-12-18T21:11:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628361,2026-12-18T21:12:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628421,2026-12-18T21:13:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628481,2026-12-18T21:14:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628541,2026-12-18T21:15:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628601,2026-12-18T21:16:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628661,2026-12-18T21:17:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628721,2026-12-18T21:18:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628781,2026-12-18T21:19:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628841,2026-12-18T21:20:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628901,2026-12-18T21:21:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628961,2026-12-18T21:22:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629021,2026-12-18T21:23:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629081,2026-12-18T21:24:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629141,2026-12-18T21:25:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629201,2026-12-18T21:26:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629261,2026-12-18T21:27:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629321,2026-12-18T21:28:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629381,2026-12-18T21:29:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629441,2026-12-18T21:30:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629501,2026-12-18T21:31:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629561,2026-12-18T21:32:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629621,2026-12-18T21:33:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629681,2026-12-18T21:34:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629741,2026-12-18T21:35:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629801,2026-12-18T21:36:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629861,2026-12-18T21:37:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629921,2026-12-18T21:38:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629981,2026-12-18T21:39:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630041,2026-12-18T21:40:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630101,2026-12-18T21:41:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630161,2026-12-18T21:42:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630221,2026-12-18T21:43:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630281,2026-12-18T21:44:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630341,2026-12-18T21:45:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630401,2026-12-18T21:46:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630461,2026-12-18T21:47:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630521,2026-12-18T21:48:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630581,2026-12-18T21:49:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630641,2026-12-18T21:50:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630701,2026-12-18T21:51:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630761,2026-12-18T21:52:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630821,2026-12-18T21:53:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630881,2026-12-18T21:54:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630941,2026-12-18T21:55:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631001,2026-12-18T21:56:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631061,2026-12-18T21:57:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631121,2026-12-18T21:58:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631181,2026-12-18T21:59:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631241,2026-12-18T22:00:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631301,2026-12-18T22:01:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631361,2026-12-18T22:02:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631421,2026-12-18T22:03:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631481,2026-12-18T22:04:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631541,2026-12-18T22:05:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631601,2026-12-18T22:06:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631661,2026-12-18T22:07:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631721,2026-12-18T22:08:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631781,2026-12-18T22:09:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631841,2026-12-18T22:10:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631901,2026-12-18T22:11:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631961,2026-12-18T22:12:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632021,2026-12-18T22:13:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632081,2026-12-18T22:14:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632141,2026-12-18T22:15:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632201,2026-12-18T22:16:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632261,2026-12-18T22:17:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632321,2026-12-18T22:18:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632381,2026-12-18T22:19:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632441,2026-12-18T22:20:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632501,2026-12-18T22:21:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632561,2026-12-18T22:22:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632621,2026-12-18T22:23:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632681,2026-12-18T22:24:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632741,2026-12-18T22:25:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632801,2026-12-18T22:26:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632861,2026-12-18T22:27:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632921,2026-12-18T22:28:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632981,2026-12-18T22:29:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633041,2026-12-18T22:30:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633101,2026-12-18T22:31:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633161,2026-12-18T22:32:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633221,2026-12-18T22:33:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633281,2026-12-18T22:34:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633341,2026-12-18T22:35:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633401,2026-12-18T22:36:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633461,2026-12-18T22:37:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633521,2026-12-18T22:38:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633581,2026-12-18T22:39:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633641,2026-12-18T22:40:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633701,2026-12-18T22:41:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633761,2026-12-18T22:42:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633821,2026-12-18T22:43:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633881,2026-12-18T22:44:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633941,2026-12-18T22:45:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634001,2026-12-18T22:46:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634061,2026-12-18T22:47:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634121,2026-12-18T22:48:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634181,2026-12-18T22:49:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634241,2026-12-18T22:50:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634301,2026-12-18T22:51:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634361,2026-12-18T22:52:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634421,2026-12-18T22:53:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634481,2026-12-18T22:54:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634541,2026-12-18T22:55:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634601,2026-12-18T22:56:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634661,2026-12-18T22:57:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634721,2026-12-18T22:58:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634781,2026-12-18T22:59:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634841,2026-12-18T23:00:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634901,2026-12-18T23:01:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634961,2026-12-18T23:02:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635021,2026-12-18T23:03:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635081,2026-12-18T23:04:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635141,2026-12-18T23:05:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635201,2026-12-18T23:06:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635261,2026-12-18T23:07:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635321,2026-12-18T23:08:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635381,2026-12-18T23:09:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635441,2026-12-18T23:10:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635501,2026-12-18T23:11:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635561,2026-12-18T23:12:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635621,2026-12-18T23:13:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635681,2026-12-18T23:14:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635741,2026-12-18T23:15:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635801,2026-12-18T23:16:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635861,2026-12-18T23:17:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635921,2026-12-18T23:18:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635981,2026-12-18T23:19:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636041,2026-12-18T23:20:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636101,2026-12-18T23:21:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636161,2026-12-18T23:22:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636221,2026-12-18T23:23:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636281,2026-12-18T23:24:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636341,2026-12-18T23:25:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636401,2026-12-18T23:26:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636461,2026-12-18T23:27:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636521,2026-12-18T23:28:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636581,2026-12-18T23:29:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636641,2026-12-18T23:30:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636701,2026-12-18T23:31:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636761,2026-12-18T23:32:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636821,2026-12-18T23:33:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636881,2026-12-18T23:34:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636941,2026-12-18T23:35:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637001,2026-12-18T23:36:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637061,2026-12-18T23:37:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637121,2026-12-18T23:38:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637181,2026-12-18T23:39:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637241,2026-12-18T23:40:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637301,2026-12-18T23:41:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637421,2026-12-18T23:43:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637481,2026-12-18T23:44:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637541,2026-12-18T23:45:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637601,2026-12-18T23:46:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637661,2026-12-18T23:47:41.416000+00:00,0.0
+firms_consumer_lag,"{""__name__"": ""firms_consumer_lag"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637721,2026-12-18T23:48:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627701,2026-12-18T21:01:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627761,2026-12-18T21:02:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627821,2026-12-18T21:03:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627881,2026-12-18T21:04:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797627941,2026-12-18T21:05:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628001,2026-12-18T21:06:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628061,2026-12-18T21:07:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628121,2026-12-18T21:08:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628181,2026-12-18T21:09:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628241,2026-12-18T21:10:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628301,2026-12-18T21:11:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628361,2026-12-18T21:12:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628421,2026-12-18T21:13:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628481,2026-12-18T21:14:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628541,2026-12-18T21:15:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628601,2026-12-18T21:16:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628661,2026-12-18T21:17:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628721,2026-12-18T21:18:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628781,2026-12-18T21:19:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628841,2026-12-18T21:20:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628901,2026-12-18T21:21:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797628961,2026-12-18T21:22:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629021,2026-12-18T21:23:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629081,2026-12-18T21:24:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629141,2026-12-18T21:25:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629201,2026-12-18T21:26:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629261,2026-12-18T21:27:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629321,2026-12-18T21:28:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629381,2026-12-18T21:29:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629441,2026-12-18T21:30:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629501,2026-12-18T21:31:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629561,2026-12-18T21:32:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629621,2026-12-18T21:33:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629681,2026-12-18T21:34:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629741,2026-12-18T21:35:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629801,2026-12-18T21:36:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629861,2026-12-18T21:37:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629921,2026-12-18T21:38:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797629981,2026-12-18T21:39:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630041,2026-12-18T21:40:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630101,2026-12-18T21:41:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630161,2026-12-18T21:42:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630221,2026-12-18T21:43:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630281,2026-12-18T21:44:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630341,2026-12-18T21:45:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630401,2026-12-18T21:46:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630461,2026-12-18T21:47:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630521,2026-12-18T21:48:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630581,2026-12-18T21:49:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630641,2026-12-18T21:50:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630701,2026-12-18T21:51:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630761,2026-12-18T21:52:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630821,2026-12-18T21:53:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630881,2026-12-18T21:54:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797630941,2026-12-18T21:55:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631001,2026-12-18T21:56:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631061,2026-12-18T21:57:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631121,2026-12-18T21:58:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631181,2026-12-18T21:59:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631241,2026-12-18T22:00:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631301,2026-12-18T22:01:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631361,2026-12-18T22:02:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631421,2026-12-18T22:03:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631481,2026-12-18T22:04:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631541,2026-12-18T22:05:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631601,2026-12-18T22:06:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631661,2026-12-18T22:07:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631721,2026-12-18T22:08:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631781,2026-12-18T22:09:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631841,2026-12-18T22:10:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631901,2026-12-18T22:11:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797631961,2026-12-18T22:12:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632021,2026-12-18T22:13:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632081,2026-12-18T22:14:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632141,2026-12-18T22:15:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632201,2026-12-18T22:16:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632261,2026-12-18T22:17:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632321,2026-12-18T22:18:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632381,2026-12-18T22:19:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632441,2026-12-18T22:20:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632501,2026-12-18T22:21:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632561,2026-12-18T22:22:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632621,2026-12-18T22:23:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632681,2026-12-18T22:24:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632741,2026-12-18T22:25:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632801,2026-12-18T22:26:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632861,2026-12-18T22:27:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632921,2026-12-18T22:28:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797632981,2026-12-18T22:29:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633041,2026-12-18T22:30:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633101,2026-12-18T22:31:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633161,2026-12-18T22:32:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633221,2026-12-18T22:33:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633281,2026-12-18T22:34:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633341,2026-12-18T22:35:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633401,2026-12-18T22:36:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633461,2026-12-18T22:37:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633521,2026-12-18T22:38:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633581,2026-12-18T22:39:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633641,2026-12-18T22:40:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633701,2026-12-18T22:41:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633761,2026-12-18T22:42:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633821,2026-12-18T22:43:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633881,2026-12-18T22:44:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797633941,2026-12-18T22:45:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634001,2026-12-18T22:46:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634061,2026-12-18T22:47:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634121,2026-12-18T22:48:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634181,2026-12-18T22:49:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634241,2026-12-18T22:50:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634301,2026-12-18T22:51:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634361,2026-12-18T22:52:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634421,2026-12-18T22:53:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634481,2026-12-18T22:54:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634541,2026-12-18T22:55:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634601,2026-12-18T22:56:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634661,2026-12-18T22:57:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634721,2026-12-18T22:58:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634781,2026-12-18T22:59:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634841,2026-12-18T23:00:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634901,2026-12-18T23:01:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797634961,2026-12-18T23:02:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635021,2026-12-18T23:03:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635081,2026-12-18T23:04:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635141,2026-12-18T23:05:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635201,2026-12-18T23:06:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635261,2026-12-18T23:07:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635321,2026-12-18T23:08:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635381,2026-12-18T23:09:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635441,2026-12-18T23:10:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635501,2026-12-18T23:11:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635561,2026-12-18T23:12:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635621,2026-12-18T23:13:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635681,2026-12-18T23:14:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635741,2026-12-18T23:15:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635801,2026-12-18T23:16:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635861,2026-12-18T23:17:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635921,2026-12-18T23:18:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797635981,2026-12-18T23:19:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636041,2026-12-18T23:20:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636101,2026-12-18T23:21:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636161,2026-12-18T23:22:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636221,2026-12-18T23:23:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636281,2026-12-18T23:24:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636341,2026-12-18T23:25:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636401,2026-12-18T23:26:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636461,2026-12-18T23:27:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636521,2026-12-18T23:28:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636581,2026-12-18T23:29:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636641,2026-12-18T23:30:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636701,2026-12-18T23:31:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636761,2026-12-18T23:32:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636821,2026-12-18T23:33:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636881,2026-12-18T23:34:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797636941,2026-12-18T23:35:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637001,2026-12-18T23:36:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637061,2026-12-18T23:37:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637121,2026-12-18T23:38:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637181,2026-12-18T23:39:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637241,2026-12-18T23:40:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637301,2026-12-18T23:41:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637421,2026-12-18T23:43:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637481,2026-12-18T23:44:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637541,2026-12-18T23:45:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637601,2026-12-18T23:46:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637661,2026-12-18T23:47:41.416000+00:00,0.0
+firms_dlq_messages_total,"{""__name__"": ""firms_dlq_messages_total"", ""instance"": ""consumer:9102"", ""job"": ""firms-consumer""}",1797637721,2026-12-18T23:48:41.416000+00:00,0.0

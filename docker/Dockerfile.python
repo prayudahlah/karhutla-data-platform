@@ -5,8 +5,17 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+ENV PIP_RETRIES=10 \
+    PIP_TIMEOUT=120
+
+# LightGBM membutuhkan libgomp (OpenMP runtime) di image slim.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
-RUN pip install --no-cache-dir -e ".[dev]"
+COPY docker/constraints.txt /tmp/constraints.txt
+RUN pip install --no-cache-dir -c /tmp/constraints.txt -e ".[dev,ml,feast]"
 
 CMD ["python", "-c", "print('karhutla python skeleton')"]

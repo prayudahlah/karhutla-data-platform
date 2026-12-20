@@ -1,0 +1,83 @@
+{
+  "requirement": "F-01 clean-clone redeploy + semua service ready + persistensi data setelah restart",
+  "executed_at_utc": {
+    "start": "2026-12-19T01:09:56.421190+00:00",
+    "end": "2026-12-19T01:23:42.598051+00:00"
+  },
+  "clean_clone_source": "https://github.com/prayudahlah/karhutla-data-platform.git branch dev",
+  "clean_clone_commit": "f6a1b98394dcbaefa92646cf0c8f4156fd7891f2",
+  "attempts": [
+    {
+      "attempt": 1,
+      "result": "failed",
+      "reason": "infra/garage/garage.toml gitignored belum ada di clone; Docker Desktop membuat direktori di bind mount sehingga Garage error \"Is a directory\"; langkah build image api/consumer/producer dari source clone sudah selesai sebelum up berhenti. Runbook diperbarui untuk mewajibkan provisioning garage.toml/users.yml dari secret store.",
+      "log": "evidence/artifacts/f01-clean-clone-attempt1-garage-config-missing.txt"
+    },
+    {
+      "attempt": 2,
+      "result": "success",
+      "log": "evidence/artifacts/f01-clean-clone-deploy-20261219.txt",
+      "exit_code": 0,
+      "reason": "Setelah garage.toml diprovisikan: recreate garage lalu up -d (tanpa build ulang; image sudah dibangun di attempt 1) menyelesaikan start seluruh service."
+    }
+  ],
+  "steps": [
+    {
+      "step": "clone & prepare",
+      "details": "clone origin/dev ke folder temp; .env tidak ada di clone; salin .env/users.yml/garage.toml/rendered configs dari secret store; render authelia+alertmanager; salin data/ dan stream/data/ (813 MB + 2.5 MB) sebagai restore host data; buat logs/"
+    },
+    {
+      "step": "stop stack utama",
+      "details": "docker compose down tanpa -v; 14 named volume tetap ada; container dihapus"
+    },
+    {
+      "step": "deploy dari clone",
+      "details": "docker compose ... --profile full --profile sso up -d --build; build image api/consumer/producer dari source clone; semua container long-running start"
+    },
+    {
+      "step": "verifikasi",
+      "details": "scripts/verify_deploy.py ok=True; semua healthcheck hijau; probe 8 endpoint HTTP 200 (Loki /ready sempat 503 saat start lalu 200)"
+    }
+  ],
+  "verify": {
+    "cleanclone_ok": true,
+    "restart_ok": true,
+    "post_restore_ok": true
+  },
+  "data_comparison": {
+    "baseline_equals_after_deploy": true,
+    "baseline_equals_after_restart": true,
+    "baseline_equals_post_restore": true
+  },
+  "restarted_containers": [
+    "��k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000p\u0000o\u0000s\u0000t\u0000g\u0000r\u0000e\u0000s\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000g\u0000a\u0000r\u0000a\u0000g\u0000e\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000r\u0000e\u0000d\u0000p\u0000a\u0000n\u0000d\u0000a\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000a\u0000p\u0000i\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000p\u0000r\u0000e\u0000f\u0000e\u0000c\u0000t\u0000-\u0000s\u0000e\u0000r\u0000v\u0000e\u0000r\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000p\u0000r\u0000e\u0000f\u0000e\u0000c\u0000t\u0000-\u0000s\u0000e\u0000r\u0000v\u0000i\u0000c\u0000e\u0000s\u0000",
+    "\u0000",
+    "\u0000k\u0000a\u0000r\u0000h\u0000u\u0000t\u0000l\u0000a\u0000-\u0000m\u0000l\u0000f\u0000l\u0000o\u0000w\u0000",
+    "\u0000",
+    "\u0000"
+  ],
+  "cleanup": "stack clone di-down tanpa -v, clone temp dihapus; stack utama dinyalakan kembali dari E:\\karhutla-data-platform dan diverifikasi ok; host Task Scheduler worker tetap Running",
+  "artifacts": [
+    "f01-clean-clone-deploy-20261219.txt",
+    "f01-cleanclone-baseline-20261219.json",
+    "f01-cleanclone-after-deploy-20261219.json",
+    "f01-cleanclone-verify-deploy-20261219.json",
+    "f01-restart-after-20261219.json",
+    "f01-restart-persistence-20261219.json",
+    "f01-restart-verify-deploy-20261219.json",
+    "f01-post-restore-snapshot-20261219.json",
+    "f01-post-restore-comparison-20261219.json",
+    "f01-post-restore-verify-deploy-20261219.json",
+    "f01-compose-hardening-20261219.json"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "note": "Uji injeksi unit: satu event valid + satu baris JSON rusak pada Bronze FIRMS.",
+  "input": {
+    "objects": [
+      "bronze/firms/dataset=hotspot/source=VIIRS_NOAA20_NRT/ingest_date=2026-11-14/ingest_hour=07/part-p0-000000000001-000000000002.jsonl"
+    ],
+    "lines": 2,
+    "valid_lines": 1,
+    "invalid_lines": 1
+  },
+  "summary": {
+    "bronze_objects": 1,
+    "dates": 1,
+    "rows_written": 1,
+    "rows_quarantined": 1,
+    "duplicate_event_ids": 0,
+    "dq_report_key": "silver/_dq/firms/dataset=hotspot/run_id=dq-injection-demo.json",
+    "dq_status": "passed"
+  },
+  "dq_report": {
+    "source": "firms",
+    "dataset": "hotspot",
+    "run_id": "dq-injection-demo",
+    "status": "passed",
+    "generated_at": "2026-12-16T10:07:49Z",
+    "counts": {
+      "input_rows": 2,
+      "accepted_rows": 1,
+      "rejected_rows": 1,
+      "duplicate_rows": 0
+    },
+    "checks": [
+      {
+        "name": "rows_balanced",
+        "passed": true,
+        "details": {
+          "input_rows": 2,
+          "accepted_rows": 1,
+          "rejected_rows": 1
+        }
+      },
+      {
+        "name": "keys_not_null",
+        "passed": true,
+        "details": {
+          "rows": 1,
+          "null_counts": {
+            "event_id": 0,
+            "acq_ts_utc": 0,
+            "latitude": 0,
+            "longitude": 0
+          }
+        }
+      },
+      {
+        "name": "duplicate_ratio",
+        "passed": true,
+        "details": {
+          "duplicates": 0,
+          "accepted_rows": 1,
+          "ratio": 0.0
+        }
+      },
+      {
+        "name": "in_bbox_ratio",
+        "passed": true,
+        "details": {
+          "inside": 1,
+          "accepted_rows": 1,
+          "ratio": 1.0
+        }
+      }
+    ]
+  },
+  "quarantine_keys": [
+    "silver/_quarantine/firms/dataset=hotspot/date=2026-11-14/part-00000.parquet"
+  ],
+  "normalized_keys": [
+    "silver/_normalized/firms/dataset=hotspot/date=2026-09-08/part-00000.parquet"
+  ]
+}

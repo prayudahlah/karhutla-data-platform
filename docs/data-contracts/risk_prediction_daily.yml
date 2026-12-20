@@ -1,0 +1,70 @@
+name: risk_prediction_daily
+owner: Kelompok 8 - Batch
+layer: gold
+status: implemented
+refresh_schedule: "harian via deployment ml-inference-daily 04:00 WIB setelah gold-daily"
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  prefix: gold/risk_prediction_daily
+  pattern: date=YYYY-MM-DD/*.parquet
+  publish:
+    materialization: external parquet (python inference)
+    local_root: data/gold/published/risk_prediction_daily
+    uploader: python -m batch.gold.garage_sync iceberg
+    table_format: Iceberg v2
+    iceberg_prefix: gold/iceberg/risk_prediction_daily
+    iceberg_warehouse: s3://lakehouse/gold/iceberg (mirror Garage)
+    publish_command: python -m batch.gold.publish --table risk_prediction_daily
+    role: canonical
+    staging: parquet
+    serving_reads: postgres (synced from Iceberg active snapshot)
+    ml_reads: none
+  partition_note: >-
+    Satu partisi per tanggal prediksi (D). Manifest inference disimpan di
+    _manifests/ di luar partisi supaya tidak mengganggu pembaca Parquet.
+source_models:
+  - cell_daily
+grain: Satu baris per tanggal prediksi, target date, dan sel grid.
+business_key:
+  - date
+  - target_date
+  - cell_id
+deduplication:
+  key: [date, target_date, cell_id]
+  status: dijamin oleh inference yang menulis ulang partisi tanggal
+schema:
+  date: {type: date, description: tanggal prediksi D}
+  target_date: {type: date, description: akhir jendela prediksi, D + horizon_days}
+  horizon_days: {type: integer, description: 0 untuk same-day, 2 untuk D-D+2}
+  cell_id: {type: string, description: indeks sel rrrr_cccc}
+  input_record_id: {type: string, description: "id baris input Gold: cell_id|tanggal_prediksi"}
+  province: {type: string}
+  cell_lat: {type: double, description: lintang pusat sel}
+  cell_lon: {type: double, description: bujur pusat sel}
+  risk_score: {type: double, description: probabilitas risiko 0..1}
+  risk_tier: {type: string, description: rendah, sedang, atau tinggi}
+  model_version: {type: string}
+  predicted_at: {type: timestamp, description: waktu inference UTC tanpa timezone}
+  status: {type: string, description: "success atau error (baris tanpa fitur wajib)"}
+
+freshness:
+  expected: harian setelah Gold dan model inference selesai
+  alert_threshold: tidak ada prediksi baru setelah Gold terbaru lebih dari 26 jam
+  measured_by: predicted_at
+
+retention: mengikuti cell_daily; dibangun ulang oleh inference ML.
+classification: public
+quality_rules:
+  - (date, target_date, cell_id) unik
+  - input_record_id tidak null
+  - risk_score berada di rentang 0..1 untuk status success
+  - risk_tier hanya berisi rendah, sedang, tinggi, atau error
+  - horizon_days 0 untuk same-day atau 2 untuk D-D+2
+  - target_date = date + horizon_days
+  - model_version tidak null
+  - status hanya success atau error
+consumers:
+  - FastAPI read-only
+  - dashboard prediksi
+  - laporan evaluasi model

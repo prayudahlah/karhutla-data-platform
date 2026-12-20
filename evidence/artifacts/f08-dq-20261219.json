@@ -1,0 +1,177 @@
+{
+  "captured_at": "2026-12-19T03:29:05.095767+00:00",
+  "open_meteo_latest_dq_reports": [
+    {
+      "key": "silver/_dq/open_meteo/dataset=air_quality/run_id=f09-silver-openmeteo-20261219b.json",
+      "last_modified": "2026-12-19 02:10:41.372000+00:00",
+      "source": "open_meteo",
+      "dataset": "air_quality",
+      "run_id": "f09-silver-openmeteo-20261219b",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/open_meteo/dataset=weather/run_id=f09-silver-openmeteo-20261219b.json",
+      "last_modified": "2026-12-19 02:10:32.302000+00:00",
+      "source": "open_meteo",
+      "dataset": "weather",
+      "run_id": "f09-silver-openmeteo-20261219b",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/open_meteo/dataset=weather/run_id=f09-silver-openmeteo-20261219.json",
+      "last_modified": "2026-12-19 02:09:51.507000+00:00",
+      "source": "open_meteo",
+      "dataset": "weather",
+      "run_id": "f09-silver-openmeteo-20261219",
+      "status": "failed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": [
+        "objects_loaded",
+        "dataset_non_empty",
+        "normalized_outputs"
+      ]
+    },
+    {
+      "key": "silver/_dq/open_meteo/dataset=air_quality/run_id=20261129T104521Z-0bc783ce.json",
+      "last_modified": "2026-11-29 10:45:46.879000+00:00",
+      "source": "open_meteo",
+      "dataset": "air_quality",
+      "run_id": "20261129T104521Z-0bc783ce",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/open_meteo/dataset=weather/run_id=20261129T104521Z-0bc783ce.json",
+      "last_modified": "2026-11-29 10:45:33.608000+00:00",
+      "source": "open_meteo",
+      "dataset": "weather",
+      "run_id": "20261129T104521Z-0bc783ce",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/firms/dataset=hotspot/run_id=20261129T104325Z-2b6e7221.json",
+      "last_modified": "2026-11-29 10:45:05.670000+00:00",
+      "source": "firms",
+      "dataset": "hotspot",
+      "run_id": "20261129T104325Z-2b6e7221",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/mcd64a1/dataset=burn_scar/run_id=20261121T094236Z-8bbb9214.json",
+      "last_modified": "2026-11-21 09:43:13.929000+00:00",
+      "source": "mcd64a1",
+      "dataset": "burn_scar",
+      "run_id": "20261121T094236Z-8bbb9214",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/mcd64a1/dataset=burn_scar/run_id=20261121T092723Z-11dd541b.json",
+      "last_modified": "2026-11-21 09:27:55.099000+00:00",
+      "source": "mcd64a1",
+      "dataset": "burn_scar",
+      "run_id": "20261121T092723Z-11dd541b",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/mcd64a1/dataset=burn_scar/run_id=20261116T073720Z-2b1f8ff8.json",
+      "last_modified": "2026-11-16 07:37:32.619000+00:00",
+      "source": "mcd64a1",
+      "dataset": "burn_scar",
+      "run_id": "20261116T073720Z-2b1f8ff8",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/mcd64a1/dataset=burn_scar/run_id=20261116T053347Z-35b059c3.json",
+      "last_modified": "2026-11-16 05:33:58.817000+00:00",
+      "source": "mcd64a1",
+      "dataset": "burn_scar",
+      "run_id": "20261116T053347Z-35b059c3",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/firms/dataset=hotspot/run_id=20261116T053311Z-666386cc.json",
+      "last_modified": "2026-11-16 05:33:38.983000+00:00",
+      "source": "firms",
+      "dataset": "hotspot",
+      "run_id": "20261116T053311Z-666386cc",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    },
+    {
+      "key": "silver/_dq/open_meteo/dataset=air_quality/run_id=20261116T053300Z-c4938804.json",
+      "last_modified": "2026-11-16 05:33:05.057000+00:00",
+      "source": "open_meteo",
+      "dataset": "air_quality",
+      "run_id": "20261116T053300Z-c4938804",
+      "status": "passed",
+      "input_rows": null,
+      "accepted_rows": null,
+      "rejected_rows": null,
+      "duplicate_rows": null,
+      "failed_checks": []
+    }
+  ],
+  "firms": {
+    "normalized_rows_written": 1067504,
+    "distinct_event_id": 1064494,
+    "duplicates_removed": 3010,
+    "silver_published_rows": 1064494,
+    "dq_status": "passed (latest normalize evidence F-08 historis)"
+  },
+  "quarantine_local_files": [],
+  "quarantine_count": 0,
+  "mcd64a1": {
+    "status": "0 granule Okt-Nov 2026; blocker F-06 dicatat, bukan kegagalan DQ"
+  }
+}

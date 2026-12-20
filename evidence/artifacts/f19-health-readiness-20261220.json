@@ -1,0 +1,113 @@
+{
+  "captured_at": "2026-12-20T13:32:15Z",
+  "method": {
+    "base_url": "http://127.0.0.1:8010",
+    "hardware": "AMD Ryzen 7 7435HS, 16 GB RAM, Windows 11, Docker Desktop 29.2.1 (stack lokal 20 container)",
+    "sampling": "httpx sinkron; warm-up 2 request; 20 sampel livez/readyz/health_cached/meta_latest dan 15 sampel endpoint data lainnya; input tanggal 2026-09-30 / rentang 2026-09-01..2026-09-30",
+    "note": "Pengukuran observasi laptop, bukan SLA. /health setelah warm-up memakai cache TTL 10 detik; health_cold diukur pada request pertama setelah restart API sebelum koneksi DuckDB-Postgres panas."
+  },
+  "results": {
+    "health_cold": {
+      "status": 200,
+      "ms": 3614.8
+    },
+    "livez": {
+      "runs": 20,
+      "status": [
+        200
+      ],
+      "p50_ms": 7.53,
+      "p95_ms": 9.38,
+      "min_ms": 5.63,
+      "max_ms": 10.67
+    },
+    "readyz": {
+      "runs": 20,
+      "status": [
+        200
+      ],
+      "p50_ms": 16.18,
+      "p95_ms": 20.31,
+      "min_ms": 14.51,
+      "max_ms": 21.95
+    },
+    "health_cached": {
+      "runs": 20,
+      "status": [
+        200
+      ],
+      "p50_ms": 8.48,
+      "p95_ms": 11.92,
+      "min_ms": 6.63,
+      "max_ms": 17.17
+    },
+    "meta_latest": {
+      "runs": 20,
+      "status": [
+        200
+      ],
+      "p50_ms": 19.82,
+      "p95_ms": 38.75,
+      "min_ms": 17.28,
+      "max_ms": 39.65
+    },
+    "hotspots_summary": {
+      "runs": 15,
+      "status": [
+        200
+      ],
+      "p50_ms": 34.37,
+      "p95_ms": 44.09,
+      "min_ms": 28.32,
+      "max_ms": 52.2
+    },
+    "predictions_daily": {
+      "runs": 15,
+      "status": [
+        200
+      ],
+      "p50_ms": 66.74,
+      "p95_ms": 74.81,
+      "min_ms": 46.4,
+      "max_ms": 80.81
+    },
+    "cells_hotspots": {
+      "runs": 15,
+      "status": [
+        200
+      ],
+      "p50_ms": 233.4,
+      "p95_ms": 383.2,
+      "min_ms": 153.31,
+      "max_ms": 568.61
+    },
+    "weather_summary": {
+      "runs": 15,
+      "status": [
+        200
+      ],
+      "p50_ms": 25.93,
+      "p95_ms": 33.82,
+      "min_ms": 19.54,
+      "max_ms": 35.49
+    },
+    "air_quality_summary": {
+      "runs": 15,
+      "status": [
+        200
+      ],
+      "p50_ms": 19.17,
+      "p95_ms": 25.87,
+      "min_ms": 17.03,
+      "max_ms": 35.25
+    }
+  },
+  "observasi": [
+    "livez tidak menyentuh DB dan tetap paling cepat (p95 < 10 ms).",
+    "readyz hanya mengecek tabel Gold dapat dibaca tanpa count(*) (p95 ~20 ms setelah koneksi panas).",
+    "health deep diagnostics kini memakai satu query gabungan + cache TTL 10 detik; p95 turun drastis pada request berulang (cached ~12 ms) dibanding benchmark F-19 historis 329 ms.",
+    "health_cold setelah restart API ~3.6 detik karena inisialisasi koneksi/attachment DuckDB-Postgres + query pertama; ini alasan liveness tidak boleh memakai /health.",
+    "cells_hotspots masih endpoint ters berat (p50 ~233 ms / p95 ~383 ms) karena agregasi group by cell_id; optimasi lanjutan terpisah bila diperlukan."
+  ],
+  "historical_artifact": "evidence/F-19-benchmark.md"
+}

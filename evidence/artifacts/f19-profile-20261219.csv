@@ -1,0 +1,8 @@
+section,name,runs,p50_ms,p95_ms,p99_ms,min_ms,max_ms,errors,note
+serving,health,30,205.75,531.11,666.97,152.25,707.49,0,date=2026-09-30&start=2026-09-01&end=2026-09-30
+serving,hotspots_summary,30,22.81,29.18,31.45,19.05,32.11,0,date=2026-09-30&start=2026-09-01&end=2026-09-30
+serving,predictions_daily,30,53.47,106.12,106.9,43.32,106.91,0,date=2026-09-30&start=2026-09-01&end=2026-09-30
+serving,cells_hotspots,30,224.24,389.91,511.95,179.16,553.7,0,date=2026-09-30&start=2026-09-01&end=2026-09-30
+batch,gold_publish_check,5,10599.99,12237.6,,9657.99,12578.48,0,rows_checked=329078; rows/s_p50=31045.11
+stream,firms_freshness_latency,5158,12672000.0,101124000.0,104850000.0,4002000.0,107364000.0,0,latency_min spool event asli
+stream_poll,poll_recency_prometheus,1059,340930.0,654430.0,,2620.0,742930.0,0,window_hours=6; time() - last_poll_timestamp

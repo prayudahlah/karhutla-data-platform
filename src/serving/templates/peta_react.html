@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Peta | JAGAHUTAN{% endblock %}
+{% block extra_head %}
+<script>
+  (function () {
+    try {
+      if (new URLSearchParams(window.location.search).get("embed")) {
+        document.documentElement.classList.add("peta-embed");
+      }
+    } catch (error) {}
+  })();
+</script>
+<link rel="stylesheet" href="/static/peta-react/peta-react.css?v=20261220o">
+<link rel="stylesheet" href="/static/peta.css?v=20261220o">
+{% endblock %}
+{% block content %}
+<div id="peta-root"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  window.__PETA_AUTH__ = {
+    authUrl: {{ (auth_url or "")|tojson }},
+    user: {{ (user or "")|tojson }},
+    logoutUrl: {{ (logout_url or "")|tojson }}
+  };
+</script>
+<script type="module" src="/static/peta-react/peta-react.js?v=20261220o"></script>
+{% endblock %}

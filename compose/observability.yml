@@ -1,0 +1,209 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: karhutla-prometheus
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 0.5
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    volumes:
+      - ../infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../infra/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9090/-/ready >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: karhutla-alertmanager
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.25
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ../infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9093/-/ready >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  grafana:
+    volumes:
+      - ../infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+    networks:
+      - karhutla
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: karhutla-node-exporter
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.1
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/var/lib/node_exporter/textfile_collector
+    volumes:
+      - /:/host:ro
+      - ../data/metrics:/var/lib/node_exporter/textfile_collector:ro
+    ports:
+      - "127.0.0.1:9100:9100"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:9100/metrics >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: karhutla-loki
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 0.5
+    command:
+      - -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ../infra/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    # Image Loki tidak menyediakan shell/wget/curl; readiness diverifikasi lewat
+    # probe HTTP http://127.0.0.1:3100/ready (lihat docs/runbooks/deploy.md).
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: karhutla-docker-socket-proxy
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      # Hanya endpoint baca yang dibuka untuk Alloy.
+      CONTAINERS: "1"
+      NETWORKS: "1"
+      EVENTS: "1"
+      INFO: "1"
+      VERSION: "1"
+      PING: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: karhutla-alloy
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ../infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ../logs:/var/log/karhutla-host:ro
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      - loki
+      - docker-socket-proxy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "bash -c 'exec 3<>/dev/tcp/127.0.0.1/12345'"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - karhutla
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  prometheus-data:
+    name: karhutla-prometheus-data
+  alertmanager-data:
+    name: karhutla-alertmanager-data
+  loki-data:
+    name: karhutla-loki-data
+  alloy-data:
+    name: karhutla-alloy-data
+
+networks:
+  karhutla:
+    name: karhutla

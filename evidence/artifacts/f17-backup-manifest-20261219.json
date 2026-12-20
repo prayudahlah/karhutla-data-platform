@@ -1,0 +1,62 @@
+{
+  "requirement": "F-17 backup manifest terbaru + checksum before/after",
+  "captured_at": "2026-12-19T02:32:39.577113+00:00",
+  "backup_dir": "backups\\20261219T022547Z",
+  "manifest": {
+    "created_at": "2026-12-19T02:25:47.827940+00:00",
+    "git_commit": "6aff910cf8ebdc9e4a63b4c45d7262b53a53d82c",
+    "postgres": {
+      "path": "backups\\20261219T022547Z\\postgres.dump",
+      "bytes": 8687156
+    },
+    "iceberg": {
+      "path": "backups\\20261219T022547Z\\iceberg"
+    },
+    "garage": {
+      "path": "backups\\20261219T022547Z\\garage",
+      "bucket": "lakehouse",
+      "objects": 2704,
+      "bytes": 823120949
+    },
+    "mlflow": {
+      "path": "backups\\20261219T022547Z\\mlflow",
+      "files": 40,
+      "bytes": 9838766
+    },
+    "retention": {
+      "daily": 7,
+      "weekly": 4,
+      "removed": []
+    }
+  },
+  "checksums": {
+    "postgres_dump_sha256": "d1381103857b29b8b08bcd20a94e4cc4af9f16c7bb6e40eaf093fb1b97fd656d",
+    "postgres_dump_bytes": 8687156,
+    "iceberg_files": 2034,
+    "iceberg_bytes": 120870197,
+    "iceberg_tree_sha256": "03dd892c5368a6bc77f20e547283ff54fcf24bf85164e30d2106a0b3cdb9cdc4",
+    "mlflow_files": 40,
+    "mlflow_bytes": 9838766,
+    "mlflow_db_sha256": "3a6c3712d03cb241314de6620f4000ccd284f8e21e9bef7180e7e1fd1623f933",
+    "garage_manifest_objects": 2704,
+    "garage_manifest_bytes": 823120949,
+    "garage_sha256_sample_count": 3,
+    "garage_items_first3_sha256": [
+      {
+        "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/ingest_date=2026-11-29/ingest_hour=05/part-p0-000000000651-000000000763.jsonl",
+        "bytes": 56609,
+        "sha256": "9c0df2eaad26380c92eb625ab076a1fef175ee3f05fe72035791696fab7ce982"
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/ingest_date=2026-11-29/ingest_hour=05/part-p1-000000000616-000000000714.jsonl",
+        "bytes": 49599,
+        "sha256": "44928d03233bd4c9348019aaf5775ff5b1d9ad2c6ec860fad519c4a29652dcba"
+      },
+      {
+        "key": "bronze/firms/dataset=hotspot/source=MODIS_NRT/ingest_date=2026-11-29/ingest_hour=05/part-p2-000000000608-000000000706.jsonl",
+        "bytes": 49570,
+        "sha256": "7ee6e51f28ac9570d3c4f55880855f516068c36a51453ff8ab3e5d5f9da2a4c1"
+      }
+    ]
+  }
+}

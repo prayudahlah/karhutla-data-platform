@@ -1,0 +1,73 @@
+{
+  "captured_at": "2026-12-20T12:23:37Z",
+  "requirement": "F-09 lineage input-job-run-output-consumer serta konsistensi catalog/lineage live",
+  "catalog_path": "data/gold/_catalog/catalog.json",
+  "lineage_path": "data/gold/_catalog/lineage.json",
+  "events_log_path": "lineage/events.jsonl",
+  "catalog_run_id": "8a7db86b-06d9-40eb-8da7-dcad7732bc9c",
+  "lineage_run_id": "8a7db86b-06d9-40eb-8da7-dcad7732bc9c",
+  "summary": {
+    "table_count": 4,
+    "node_count": 13,
+    "edge_count": 13,
+    "event_count": 22,
+    "status_counts": {
+      "success": 18,
+      "failed": 4
+    },
+    "job_counts": {
+      "ml.inference": 10,
+      "gold.daily": 8,
+      "bronze.open_meteo.ingest": 2,
+      "silver.open_meteo.normalize": 2
+    }
+  },
+  "checks": {
+    "catalog_lineage_run_id_match": true,
+    "lineage_has_events": true,
+    "lineage_event_count_matches_jsonl": true,
+    "lineage_events_match_jsonl": true,
+    "event_fields_present": true,
+    "graph_counts_match": true,
+    "gold_daily_success_for_catalog_run": true,
+    "chain_artifact_all_checks_passed": true
+  },
+  "all_checks_passed": true,
+  "latest_event": {
+    "run_id": "2026-11-29",
+    "job": "ml.inference",
+    "inputs": [
+      "gold.cell_daily",
+      "gold.ml_feature_cell_day"
+    ],
+    "outputs": [
+      "gold.risk_prediction_daily"
+    ],
+    "consumers": [
+      "serving.postgres",
+      "fastapi",
+      "dashboard-react"
+    ],
+    "status": "success",
+    "started_at": "2026-12-19T21:01:28Z",
+    "finished_at": "2026-12-19T21:01:28Z",
+    "details": {
+      "prediction_date": "2026-11-29",
+      "rows": 3714,
+      "model_versions": [
+        "20261122T072446Z/lgbm-temporal-29",
+        "20261130T023327Z/lgbm-cell-risk-3d"
+      ],
+      "status_counts": {
+        "20261122T072446Z/lgbm-temporal-29": {
+          "success": 190
+        },
+        "20261130T023327Z/lgbm-cell-risk-3d": {
+          "success": 3524
+        }
+      }
+    }
+  },
+  "chain_artifact": "evidence/artifacts/f09-lineage-chain-20261219.json",
+  "note": "Snapshot live setelah perbaikan refresh_catalog (flows/batch_daily.py) agar events tidak terhapus saat gold-daily menulis ulang lineage.json. Artefak 19 Des tetap dipertahankan sebagai bukti historis; jumlah event naik dari 18 menjadi 22 (18 success, 4 failed) karena job setelahnya."
+}

@@ -1,0 +1,41 @@
+name: openmeteo_air_quality_raw
+owner: Kelompok 8 - Batch
+layer: bronze
+refresh_schedule: "harian 02:00 WIB via deployment open-meteo-bronze-daily"
+status: implemented
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  prefix: bronze/open_meteo
+  pattern: dataset=air_quality/ingest_date=YYYY-MM-DD/<nn>_<city>.json
+format: JSON envelope (schema_version, batch_id, run_id, city, request_parameters, response, record_count)
+grain: Satu objek JSON per kota per ingest_date untuk dataset air_quality.
+schema:
+  schema_version: {type: integer, const: 1}
+  batch_id: {type: string}
+  run_id: {type: string}
+  source: {type: string, const: open-meteo}
+  dataset: {type: string, const: air_quality}
+  city: {type: object}
+  request_parameters: {type: object}
+  record_count: {type: integer}
+  response: {type: object, description: respons Open-Meteo air quality berisi hourly time-series}
+freshness:
+  expected: harian, setelah flow open-meteo-bronze-daily
+  measured_by: ingestion_timestamp
+retention: tanpa batas di Bronze; Silver dapat dibangun ulang
+classification: public
+quality_rules:
+  - objek valid JSON dan memiliki field wajib
+  - checksum readback cocok dengan sha256 saat upload
+  - dua ingest snapshot sama pada tanggal sama menimpa key deterministik yang sama
+consumers:
+  - batch.silver.openmeteo.normalize
+  - dbt open_meteo_air_quality
+  - gold.province_daily
+  - gold.cell_daily
+owner_contact: lihat README repository
+lineage:
+  upstream: Open-Meteo air-quality forecast API
+  pipeline: flows.openmeteo_ingestion -> bronze/open_meteo/dataset=air_quality -> batch.silver.openmeteo.normalize
+  downstream: dbt open_meteo_air_quality -> gold.cell_daily, gold.province_daily, ml.training

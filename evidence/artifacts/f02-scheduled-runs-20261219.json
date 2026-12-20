@@ -1,0 +1,76 @@
+{
+  "requirement": "F-02 bukti run batch terjadwal otomatis (Prefect scheduler)",
+  "captured_at": "2026-12-18T23:22:33.357664+00:00",
+  "note": "Run diambil dari deployment schedules (open-meteo-bronze-daily 02:00 WIB, gold-daily 03:00 WIB, ml-inference-daily 04:00 WIB). Worker host Windows online setelah P0; ketiganya Completed.",
+  "scheduled_runs": [
+    {
+      "flow_run_id": "01a28851-a447-71ee-bd7b-25a4d6c10974",
+      "name": "hissing-capuchin",
+      "deployment": "ml-inference-daily",
+      "state": "Completed",
+      "state_type": "COMPLETED",
+      "expected_start_time": "2026-12-18T21:00:00Z",
+      "start_time": "2026-12-18T21:06:29.227951Z",
+      "end_time": "2026-12-18T21:07:49.938883Z",
+      "parameters": {
+        "prediction_date": null,
+        "run_id": null,
+        "model_dirs": null,
+        "build_features": true,
+        "publish": true,
+        "sync": true,
+        "sync_garage": true
+      },
+      "auto_scheduled": true,
+      "job_variables": {},
+      "log_tail": [
+        "        \"\"success\"\": 190",
+        "        \"\"success\"\": 3524",
+        "2026-12-18 21:07:47.672875+00:00,20,01a28851-a447-71ee-bd7b-25a4d6c10974,,Finished in state Completed()"
+      ]
+    },
+    {
+      "flow_run_id": "01a28851-b7d2-7ce7-bd41-bd42d1c312e8",
+      "name": "smooth-angelfish",
+      "deployment": "gold-daily",
+      "state": "Completed",
+      "state_type": "COMPLETED",
+      "expected_start_time": "2026-12-18T20:00:00Z",
+      "start_time": "2026-12-18T21:06:28.099089Z",
+      "end_time": "2026-12-18T21:07:49.515432Z",
+      "parameters": {
+        "publish": true,
+        "sync": true,
+        "sync_garage": true,
+        "run_id": null
+      },
+      "auto_scheduled": true,
+      "job_variables": {},
+      "log_tail": [
+        "2026-12-18 21:07:46.806176+00:00,20,01a28851-b7d2-7ce7-bd41-bd42d1c312e8,01a28afa-e66e-7568-84bb-dfaf3a8e620b,Finished in state Completed()",
+        "2026-12-18 21:07:46.821507+00:00,20,01a28851-b7d2-7ce7-bd41-bd42d1c312e8,,\"{\"\"timestamp\"\": \"\"2026-12-18T21:07:46Z\"\", \"\"severity\"\": \"\"INFO\"\", \"\"service\"\": \"\"prefect-gold-daily\"\", \"\"run_id\"\": \"\"65f8ce7e-fbfc-4884-928d-c462c54c738d\"\", \"\"message\"\": \"\"gold-daily selesai\"\", \"\"duration_seconds\"\": 82.518, \"\"row_count\"\": 329078}\"",
+        "2026-12-18 21:07:47.350726+00:00,20,01a28851-b7d2-7ce7-bd41-bd42d1c312e8,,Finished in state Completed()"
+      ]
+    },
+    {
+      "flow_run_id": "01a28851-4bdc-71a1-9331-cdce01bfc623",
+      "name": "striped-aardwolf",
+      "deployment": "open-meteo-bronze-daily",
+      "state": "Completed",
+      "state_type": "COMPLETED",
+      "expected_start_time": "2026-12-18T19:00:00Z",
+      "start_time": "2026-12-18T21:06:10.299805Z",
+      "end_time": "2026-12-18T21:06:45.583894Z",
+      "parameters": {
+        "limit": null
+      },
+      "auto_scheduled": true,
+      "job_variables": {},
+      "log_tail": [
+        "2026-12-18 21:05:39.990158+00:00,20,01a28851-4bdc-71a1-9331-cdce01bfc623,,All deployment steps completed successfully",
+        "2026-12-18 21:06:43.103189+00:00,20,01a28851-4bdc-71a1-9331-cdce01bfc623,,\"{\"\"timestamp\"\": \"\"2026-12-18T21:06:43Z\"\", \"\"severity\"\": \"\"INFO\"\", \"\"service\"\": \"\"prefect-openmeteo\"\", \"\"run_id\"\": \"\"20261218T210607Z-e2f2e8ea\"\", \"\"message\"\": \"\"open-meteo-bronze-daily selesai\"\", \"\"duration_seconds\"\": 35.213}\"",
+        "2026-12-18 21:06:43.401189+00:00,20,01a28851-4bdc-71a1-9331-cdce01bfc623,,Finished in state Completed()"
+      ]
+    }
+  ]
+}

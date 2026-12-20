@@ -1,0 +1,42 @@
+{
+  "alert": "KarhutlaNodeResourceHigh",
+  "requirement": "F-15 Alert C (resource RAM/disk > threshold)",
+  "test_date_utc": "2026-12-18",
+  "definition_tested": "RAM > 93% atau disk > 93% selama 15m",
+  "why_threshold_93": "Baseline laptop pengembangan 85-90% RAM/disk; 93% mencegah false-positive permanen sementara tetap menguji kondisi resource kritis.",
+  "trigger": {
+    "method": "Dua container memori terkontrol sementara (karhutla-alert-c-test 300MB + karhutla-alert-c-test2 150MB), keduanya dihentikan setelah firing.",
+    "container_1_started_approx": "2026-12-18T21:50:43Z",
+    "container_2_started_approx": "2026-12-18T21:56:41Z",
+    "containers_stopped_at": "2026-12-18T22:06:30.0870173Z",
+    "memory_ratio_during_test": "0.9528 - 0.9607",
+    "memory_ratio_after_stop": "0.8947785987502084"
+  },
+  "prometheus": {
+    "pending_active_at": "2026-12-18T21:50:58.839193531Z",
+    "rule_for": "15m",
+    "firing_observed_at": "2026-12-18T22:06:11.7388937Z",
+    "firing_value": "0.9562110062290489",
+    "resolved_observed_at": "2026-12-18T22:06:55Z (tidak ada alert setelah container dihentikan)"
+  },
+  "alertmanager": {
+    "starts_at": "2026-12-18T22:05:58.839Z",
+    "updated_at": "2026-12-18T22:06:06.855Z",
+    "receiver": "telegram",
+    "state_observed": "active",
+    "resolved_observed_at": "2026-12-18T22:06:55Z (tidak ada alert)"
+  },
+  "telegram_delivery": {
+    "alertmanager_notifications_total_telegram": {
+      "before_firing": 8,
+      "after_firing": 9,
+      "after_resolved": 10
+    },
+    "firing_delivery_verified": true,
+    "firing_delivery_observed_at": "2026-12-18T22:06:25.9458080Z",
+    "resolved_delivery_verified": true,
+    "resolved_delivery_observed_at": "2026-12-18T22:13:31.8982387Z",
+    "resolved_note": "Notifikasi resolved Alertmanager dikirim setelah group_interval 5 menit; metrics total Telegram naik 9->10, failed_total=0."
+  },
+  "recorded_at": "2026-12-18T22:13:43.129669+00:00"
+}

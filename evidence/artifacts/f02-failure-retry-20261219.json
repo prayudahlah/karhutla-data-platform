@@ -1,0 +1,50 @@
+{
+  "requirement": "F-02 kegagalan di tengah job menghasilkan status gagal yang dapat dicoba ulang (retry)",
+  "test_date_utc": "2026-12-18",
+  "run_id": "20261219T000100Z-f02retry",
+  "env_prefix": "bronze/_pkgb_test/open_meteo_retry/",
+  "attempts": [
+    {
+      "attempt": 1,
+      "scenario": "Garage endpoint tidak dapat dijangkau (127.0.0.1:1, connect timeout)",
+      "exit_code": 1,
+      "state": "Failed",
+      "log": "logs/f02-retry-attempt1-failed.log",
+      "error": "botocore.exceptions.ConnectTimeoutError: Connect timeout on endpoint URL: \"http://127.0.0.1:1/lakehouse\""
+    },
+    {
+      "attempt": 2,
+      "scenario": "Dependency dipulihkan (Garage 127.0.0.1:3900), perintah sama diulang dengan run_id sama",
+      "exit_code": 0,
+      "state": "Completed",
+      "log": "logs/f02-retry-attempt2-success.log",
+      "summary": {
+        "cities_requested": 1,
+        "cities_succeeded": 1,
+        "cities_failed": 0,
+        "objects_written": 2,
+        "records_written": 144
+      },
+      "manifest_status": "success",
+      "manifest_key": "bronze/_pkgb_test/open_meteo_retry/manifests/ingest_date=2026-12-19/run_id=20261219T000100Z-f02retry.json"
+    }
+  ],
+  "objects_after_retry": [
+    {
+      "key": "bronze/_pkgb_test/open_meteo_retry/dataset=air_quality/ingest_date=2026-12-19/01_banda_aceh_aceh.json",
+      "bytes": 10452,
+      "etag": "7b7a7aeaba363f68f93debf1546f1229"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo_retry/dataset=weather/ingest_date=2026-12-19/01_banda_aceh_aceh.json",
+      "bytes": 11391,
+      "etag": "182741220552132b56318cd26b0b5bb1"
+    },
+    {
+      "key": "bronze/_pkgb_test/open_meteo_retry/manifests/ingest_date=2026-12-19/run_id=20261219T000100Z-f02retry.json",
+      "bytes": 2412,
+      "etag": "7b69beeeac01e6c517dd2a2d20235fa0"
+    }
+  ],
+  "captured_at": "2026-12-18T23:28:11.465304+00:00"
+}

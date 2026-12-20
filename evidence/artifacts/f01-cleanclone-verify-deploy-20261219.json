@@ -1,0 +1,140 @@
+{
+  "captured_at": "2026-12-19T01:17:24Z",
+  "ok": true,
+  "containers": {
+    "karhutla-garage": {
+      "state": "running",
+      "status": "Up 2 minutes (healthy)"
+    },
+    "karhutla-api": {
+      "state": "running",
+      "status": "Up 3 minutes (healthy)"
+    },
+    "karhutla-firms-producer": {
+      "state": "running",
+      "status": "Up About a minute (healthy)"
+    },
+    "karhutla-firms-consumer": {
+      "state": "running",
+      "status": "Up About a minute (healthy)"
+    },
+    "karhutla-caddy": {
+      "state": "running",
+      "status": "Up About a minute (healthy)"
+    },
+    "karhutla-prefect-services": {
+      "state": "running",
+      "status": "Up 3 minutes (healthy)"
+    },
+    "karhutla-garage-webui": {
+      "state": "running",
+      "status": "Up About a minute (healthy)"
+    },
+    "karhutla-redpanda-console": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-redpanda-init": {
+      "state": "exited",
+      "status": "Exited (0) About a minute ago"
+    },
+    "karhutla-alloy": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-postgres": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-docker-socket-proxy": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-prefect-server": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-authelia": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-prometheus": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-grafana": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-alertmanager": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-mlflow": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-redpanda": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-node-exporter": {
+      "state": "running",
+      "status": "Up 4 minutes (healthy)"
+    },
+    "karhutla-loki": {
+      "state": "running",
+      "status": "Up 4 minutes"
+    },
+    "karhutla-prefect-worker": {
+      "state": "exited",
+      "status": "Exited (0) 19 hours ago"
+    }
+  },
+  "missing_services": [],
+  "unhealthy_services": [],
+  "probes": {
+    "api_livez": {
+      "url": "http://127.0.0.1:8010/livez",
+      "status": 200,
+      "body": "{\"status\":\"ok\"}"
+    },
+    "api_health": {
+      "url": "http://127.0.0.1:8010/health",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"row_counts\":{\"province_daily\":3420,\"burn_scar_monthly\":68,\"cell_daily\":317160},\"latest_date\":\"2026-11-29\",\"latest_ingest\":\"2026-11-29T10:40:43\",\"province_count\":38,\"iceberg\":{\"status\":\"ok\",\"published_at\":\"2026-12-18T21:35:39.181473+00:00\",\"age_hours\":3.7,\"stale\":false,\"snapshots\":{\"c"
+    },
+    "prometheus_ready": {
+      "url": "http://127.0.0.1:9090/-/ready",
+      "status": 200,
+      "body": "Prometheus Server is Ready.\n"
+    },
+    "alertmanager_ready": {
+      "url": "http://127.0.0.1:9093/-/ready",
+      "status": 200,
+      "body": "OK"
+    },
+    "loki_ready": {
+      "url": "http://127.0.0.1:3100/ready",
+      "status": 200,
+      "body": "ready\n"
+    },
+    "alloy_ready": {
+      "url": "http://127.0.0.1:12345/-/ready",
+      "status": 200,
+      "body": "Alloy is ready.\n"
+    },
+    "prefect_health": {
+      "url": "http://127.0.0.1:4200/api/health",
+      "status": 200,
+      "body": "true"
+    },
+    "mlflow_health": {
+      "url": "http://127.0.0.1:15000/health",
+      "status": 200,
+      "body": "OK"
+    }
+  },
+  "probe_failures": [],
+  "note": "Semua long-running service healthcheck hijau (Loki tanpa healthcheck container; diverifikasi lewat probe HTTP /ready)."
+}

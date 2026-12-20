@@ -1,0 +1,65 @@
+# Reverse proxy + Authelia untuk node interface (Yuda) pada mode distributed.
+#
+# Domain memakai BASE_DOMAIN yang resolve ke IP Tailscale Yuda, mis.
+# 100.72.241.20.nip.io (subdomain app/auth/grafana/prefect/mlflow ikut resolve
+# ke IP tersebut). SCHEME default http untuk praktik di tailnet tertutup;
+# gunakan https + local_certs bila ingin TLS lokal (klien perlu trust root CA).
+#
+# Upstream:
+# - api & grafana lokal di Docker network Yuda
+# - prefect & mlflow remote di Ram bat (MagicDNS: batch, port host 4200/15000)
+{
+	admin off
+	local_certs
+}
+
+# Strip client-controlled identity before asking Authelia.
+(sso_auth) {
+	request_header -Remote-User
+	request_header -Remote-Groups
+	request_header -Remote-Name
+	request_header -Remote-Email
+	request_header -X-Grafana-Role
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+}
+
+{$SCHEME:https}://auth.{$BASE_DOMAIN:interface} {
+	reverse_proxy authelia:9091
+}
+
+{$SCHEME:https}://app.{$BASE_DOMAIN:interface} {
+	route {
+		import sso_auth
+		reverse_proxy api:8000
+	}
+}
+
+{$SCHEME:https}://grafana.{$BASE_DOMAIN:interface} {
+	route {
+		import sso_auth
+		map {http.request.header.Remote-Groups} {grafana_role} {
+			~(^|,)[[:space:]]*admin[[:space:]]*(,|$) Admin
+			~(^|,)[[:space:]]*operator[[:space:]]*(,|$) Editor
+			default Viewer
+		}
+		request_header X-Grafana-Role {grafana_role}
+		reverse_proxy grafana-sso:3000
+	}
+}
+
+{$SCHEME:https}://prefect.{$BASE_DOMAIN:interface} {
+	route {
+		import sso_auth
+		reverse_proxy {$BATCH_HOST:batch}:{$PREFECT_HOST_PORT:4200}
+	}
+}
+
+{$SCHEME:https}://mlflow.{$BASE_DOMAIN:interface} {
+	route {
+		import sso_auth
+		reverse_proxy {$BATCH_HOST:batch}:{$MLFLOW_HOST_PORT:15000}
+	}
+}

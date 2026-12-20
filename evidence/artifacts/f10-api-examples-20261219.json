@@ -1,0 +1,535 @@
+{
+  "captured_at": "2026-12-19T03:28:41.940948+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "examples": [
+    {
+      "path": "/meta/provinces?limit=5",
+      "status": 200,
+      "body": {
+        "count": 38,
+        "provinces": [
+          "Aceh",
+          "Bali",
+          "Banten",
+          "Bengkulu",
+          "DI Yogyakarta",
+          "DKI Jakarta",
+          "Gorontalo",
+          "Jambi",
+          "Jawa Barat",
+          "Jawa Tengah",
+          "Jawa Timur",
+          "Kalimantan Barat",
+          "Kalimantan Selatan",
+          "Kalimantan Tengah",
+          "Kalimantan Timur",
+          "Kalimantan Utara",
+          "Kepulauan Bangka Belitung",
+          "Kepulauan Riau",
+          "Lampung",
+          "Maluku",
+          "Maluku Utara",
+          "Nusa Tenggara Barat",
+          "Nusa Tenggara Timur",
+          "Papua",
+          "Papua Barat",
+          "Papua Barat Daya",
+          "Papua Pegunungan",
+          "Papua Selatan",
+          "Papua Tengah",
+          "Riau",
+          "Sulawesi Barat",
+          "Sulawesi Selatan",
+          "Sulawesi Tengah",
+          "Sulawesi Tenggara",
+          "Sulawesi Utara",
+          "Sumatera Barat",
+          "Sumatera Selatan",
+          "Sumatera Utara"
+        ]
+      }
+    },
+    {
+      "path": "/hotspots/daily?start=2026-11-29&end=2026-11-29&limit=5",
+      "status": 200,
+      "rows_count": 5,
+      "body": {
+        "count": 5,
+        "rows": [
+          {
+            "province": "Aceh",
+            "date": "2026-11-29",
+            "hotspot_count": 0,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 0,
+            "active_cells": 0,
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null,
+            "freshness_at": null
+          },
+          {
+            "province": "Bali",
+            "date": "2026-11-29",
+            "hotspot_count": 0,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 0,
+            "active_cells": 0,
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null,
+            "freshness_at": null
+          },
+          {
+            "province": "Banten",
+            "date": "2026-11-29",
+            "hotspot_count": 0,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 0,
+            "active_cells": 0,
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null,
+            "freshness_at": null
+          }
+        ]
+      },
+      "body_truncated": true
+    },
+    {
+      "path": "/hotspots/summary?start=2026-09-01&end=2026-09-02",
+      "status": 200,
+      "rows_count": 38,
+      "body": {
+        "count": 38,
+        "rows": [
+          {
+            "province": "Kalimantan Barat",
+            "hotspot_count": 12875,
+            "hotspot_kuat": 204,
+            "hotspot_sedang": 115,
+            "hotspot_lemah": 372,
+            "hotspot_kandidat": 12184,
+            "active_cell_days": 300,
+            "frp_sum": 178284.77,
+            "frp_max": 1621.93,
+            "first_date": "2026-09-01",
+            "last_date": "2026-09-02"
+          },
+          {
+            "province": "Kalimantan Tengah",
+            "hotspot_count": 12718,
+            "hotspot_kuat": 722,
+            "hotspot_sedang": 421,
+            "hotspot_lemah": 459,
+            "hotspot_kandidat": 11116,
+            "active_cell_days": 321,
+            "frp_sum": 148070.98,
+            "frp_max": 781.65,
+            "first_date": "2026-09-01",
+            "last_date": "2026-09-02"
+          },
+          {
+            "province": "Kalimantan Selatan",
+            "hotspot_count": 3352,
+            "hotspot_kuat": 1129,
+            "hotspot_sedang": 458,
+            "hotspot_lemah": 257,
+            "hotspot_kandidat": 1508,
+            "active_cell_days": 106,
+            "frp_sum": 42041.58,
+            "frp_max": 1167.85,
+            "first_date": "2026-09-01",
+            "last_date": "2026-09-02"
+          }
+        ]
+      },
+      "body_truncated": true
+    },
+    {
+      "path": "/frp/daily?start=2026-11-29&end=2026-11-29&limit=5",
+      "status": 200,
+      "rows_count": 5,
+      "body": {
+        "count": 5,
+        "rows": [
+          {
+            "province": "Aceh",
+            "date": "2026-11-29",
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null
+          },
+          {
+            "province": "Bali",
+            "date": "2026-11-29",
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null
+          },
+          {
+            "province": "Banten",
+            "date": "2026-11-29",
+            "frp_sum": 0.0,
+            "frp_mean": null,
+            "frp_max": null
+          }
+        ]
+      },
+      "body_truncated": true
+    },
+    {
+      "path": "/burn-scar/monthly?limit=3",
+      "status": 200,
+      "rows_count": 3,
+      "body": {
+        "count": 3,
+        "rows": [
+          {
+            "burn_month": "2026-09",
+            "province": "Kalimantan Selatan",
+            "scar_pixels": 7079,
+            "scar_area_km2": 1519.1534,
+            "tile_count": 1,
+            "qa_mean": 3.283,
+            "uncertainty_mean": 4.524,
+            "first_burn_date": "2026-09-01",
+            "last_burn_date": "2026-09-30"
+          },
+          {
+            "burn_month": "2026-09",
+            "province": "Kalimantan Tengah",
+            "scar_pixels": 5875,
+            "scar_area_km2": 1260.775,
+            "tile_count": 2,
+            "qa_mean": 3.328,
+            "uncertainty_mean": 4.476,
+            "first_burn_date": "2026-09-01",
+            "last_burn_date": "2026-09-30"
+          },
+          {
+            "burn_month": "2026-09",
+            "province": "Sumatera Selatan",
+            "scar_pixels": 5640,
+            "scar_area_km2": 1210.344,
+            "tile_count": 1,
+            "qa_mean": 3.323,
+            "uncertainty_mean": 3.883,
+            "first_burn_date": "2026-09-01",
+            "last_burn_date": "2026-09-30"
+          }
+        ]
+      },
+      "body_truncated": false
+    },
+    {
+      "path": "/weather/daily?start=2026-11-29&end=2026-11-29&limit=5",
+      "status": 200,
+      "rows_count": 5,
+      "body": {
+        "count": 5,
+        "rows": [
+          {
+            "province": "Aceh",
+            "date": "2026-11-29",
+            "temp_max": null,
+            "rh_min": null,
+            "precip_sum": null,
+            "wind_speed_max": null,
+            "vpd_max": null,
+            "weather_hours": 0,
+            "weather_complete": false
+          },
+          {
+            "province": "Bali",
+            "date": "2026-11-29",
+            "temp_max": null,
+            "rh_min": null,
+            "precip_sum": null,
+            "wind_speed_max": null,
+            "vpd_max": null,
+            "weather_hours": 0,
+            "weather_complete": false
+          },
+          {
+            "province": "Banten",
+            "date": "2026-11-29",
+            "temp_max": null,
+            "rh_min": null,
+            "precip_sum": null,
+            "wind_speed_max": null,
+            "vpd_max": null,
+            "weather_hours": 0,
+            "weather_complete": false
+          }
+        ]
+      },
+      "body_truncated": true
+    },
+    {
+      "path": "/air-quality/daily?start=2026-11-29&end=2026-11-29&limit=5",
+      "status": 200,
+      "rows_count": 5,
+      "body": {
+        "count": 5,
+        "rows": [
+          {
+            "province": "Aceh",
+            "date": "2026-11-29",
+            "pm25_mean": 23.413,
+            "pm25_max": 49.7
+          },
+          {
+            "province": "Bali",
+            "date": "2026-11-29",
+            "pm25_mean": 10.858,
+            "pm25_max": 16.2
+          },
+          {
+            "province": "Banten",
+            "date": "2026-11-29",
+            "pm25_mean": 36.567,
+            "pm25_max": 76.6
+          }
+        ]
+      },
+      "body_truncated": true
+    },
+    {
+      "path": "/predictions/daily?date=2026-11-29&horizon_days=0&limit=3",
+      "status": 200,
+      "rows_count": 3,
+      "body": {
+        "date": "2026-11-29",
+        "target_date": "2026-11-29",
+        "horizon_days": 0,
+        "model_version": "20261122T072446Z/lgbm-temporal-29",
+        "count": 3,
+        "total": 190,
+        "tier_counts": {
+          "rendah": 177,
+          "sedang": 8,
+          "tinggi": 5
+        },
+        "rows": [
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-11-29",
+            "horizon_days": 0,
+            "cell_id": "0030_0108",
+            "input_record_id": "0030_0108|2026-11-29",
+            "province": "Sulawesi Tenggara",
+            "cell_lat": -3.375,
+            "cell_lon": 122.125,
+            "risk_score": 0.8045462607819605,
+            "risk_tier": "tinggi",
+            "model_version": "20261122T072446Z/lgbm-temporal-29",
+            "predicted_at": "2026-12-18T21:35:29.451749",
+            "status": "success"
+          },
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-11-29",
+            "horizon_days": 0,
+            "cell_id": "0008_0183",
+            "input_record_id": "0008_0183|2026-11-29",
+            "province": "Papua Selatan",
+            "cell_lat": -8.875,
+            "cell_lon": 140.875,
+            "risk_score": 0.7929097909062497,
+            "risk_tier": "tinggi",
+            "model_version": "20261122T072446Z/lgbm-temporal-29",
+            "predicted_at": "2026-12-18T21:35:29.451749",
+            "status": "success"
+          },
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-11-29",
+            "horizon_days": 0,
+            "cell_id": "0012_0180",
+            "input_record_id": "0012_0180|2026-11-29",
+            "province": "Papua Selatan",
+            "cell_lat": -7.875,
+            "cell_lon": 140.125,
+            "risk_score": 0.5726194072232516,
+            "risk_tier": "tinggi",
+            "model_version": "20261122T072446Z/lgbm-temporal-29",
+            "predicted_at": "2026-12-18T21:35:29.451749",
+            "status": "success"
+          }
+        ]
+      },
+      "body_truncated": false
+    },
+    {
+      "path": "/predictions/daily?date=2026-11-29&horizon_days=2&limit=3",
+      "status": 200,
+      "rows_count": 3,
+      "body": {
+        "date": "2026-11-29",
+        "target_date": "2026-12-01",
+        "horizon_days": 2,
+        "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+        "count": 3,
+        "total": 3524,
+        "tier_counts": {
+          "rendah": 3518,
+          "sedang": 6
+        },
+        "rows": [
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-12-01",
+            "horizon_days": 2,
+            "cell_id": "0008_0183",
+            "input_record_id": "0008_0183|2026-11-29",
+            "province": "Papua Selatan",
+            "cell_lat": -8.875,
+            "cell_lon": 140.875,
+            "risk_score": 0.7122089933171832,
+            "risk_tier": "sedang",
+            "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+            "predicted_at": "2026-12-18T21:35:30.551554",
+            "status": "success"
+          },
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-12-01",
+            "horizon_days": 2,
+            "cell_id": "0010_0182",
+            "input_record_id": "0010_0182|2026-11-29",
+            "province": "Papua Selatan",
+            "cell_lat": -8.375,
+            "cell_lon": 140.625,
+            "risk_score": 0.6555245929512703,
+            "risk_tier": "sedang",
+            "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+            "predicted_at": "2026-12-18T21:35:30.551554",
+            "status": "success"
+          },
+          {
+            "date": "2026-11-29",
+            "target_date": "2026-12-01",
+            "horizon_days": 2,
+            "cell_id": "0012_0180",
+            "input_record_id": "0012_0180|2026-11-29",
+            "province": "Papua Selatan",
+            "cell_lat": -7.875,
+            "cell_lon": 140.125,
+            "risk_score": 0.6400043457026521,
+            "risk_tier": "sedang",
+            "model_version": "20261130T023327Z/lgbm-cell-risk-3d",
+            "predicted_at": "2026-12-18T21:35:30.551554",
+            "status": "success"
+          }
+        ]
+      },
+      "body_truncated": false
+    },
+    {
+      "path": "/cells/hotspots?date=2026-11-29&limit=3",
+      "status": 200,
+      "rows_count": 3,
+      "body": {
+        "count": 3,
+        "rows": [
+          {
+            "cell_id": "0030_0108",
+            "date": "2026-11-29",
+            "cell_lat": -3.375,
+            "cell_lon": 122.125,
+            "province": "Sulawesi Tenggara",
+            "hotspot_count": 52,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 52,
+            "frp_sum": 762.74,
+            "scar_area_km2_cum": 0.0,
+            "weather_complete": false
+          },
+          {
+            "cell_id": "0008_0183",
+            "date": "2026-11-29",
+            "cell_lat": -8.875,
+            "cell_lon": 140.875,
+            "province": "Papua Selatan",
+            "hotspot_count": 41,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 41,
+            "frp_sum": 291.84,
+            "scar_area_km2_cum": 110.0898,
+            "weather_complete": false
+          },
+          {
+            "cell_id": "0011_0180",
+            "date": "2026-11-29",
+            "cell_lat": -8.125,
+            "cell_lon": 140.125,
+            "province": "Papua Selatan",
+            "hotspot_count": 31,
+            "hotspot_kuat": 0,
+            "hotspot_sedang": 0,
+            "hotspot_lemah": 0,
+            "hotspot_kandidat": 31,
+            "frp_sum": 182.52,
+            "scar_area_km2_cum": 7.2964,
+            "weather_complete": false
+          }
+        ]
+      },
+      "body_truncated": false
+    },
+    {
+      "path": "/health",
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "row_counts": {
+          "province_daily": 3420,
+          "burn_scar_monthly": 68,
+          "cell_daily": 317160
+        },
+        "latest_date": "2026-11-29",
+        "latest_ingest": "2026-11-29T10:40:43",
+        "province_count": 38,
+        "iceberg": {
+          "status": "ok",
+          "published_at": "2026-12-18T21:35:39.181473+00:00",
+          "age_hours": 5.89,
+          "stale": false,
+          "snapshots": {
+            "cell_daily": 1629298236550202848,
+            "province_daily": 2172938292655627722,
+            "burn_scar_monthly": 4263731576903230026,
+            "risk_prediction_daily": 5584993742253130781
+          }
+        },
+        "predictions": {
+          "status": "ok",
+          "rows": 8430,
+          "latest_date": "2026-11-29",
+          "latest_target_date": "2026-12-01",
+          "latest_predicted_at": "2026-12-18T21:35:30.551554+00:00",
+          "age_hours": 5.89,
+          "stale": false,
+          "stale_after_hours": 26
+        }
+      }
+    },
+    {
+      "path": "/predictions/daily?date=invalid",
+      "status": 400,
+      "body": "{\"detail\":\"Parameter tidak valid\",\"errors\":[{\"type\":\"date_from_datetime_parsing\",\"loc\":[\"query\",\"date\"],\"msg\":\"Input should be a valid date or datetime, input is too short\",\"input\":\"invalid\",\"ctx\":{\"error\":\"input is too short\"}}]}"
+    }
+  ],
+  "note": "Contoh response nyata; baris dipotong maks 3 untuk artefak."
+}

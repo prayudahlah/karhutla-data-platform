@@ -1,3 +1,174 @@
 # VM core.
-# TODO: add Postgres, Prefect server, FastAPI, portal, Metabase, Prometheus, Grafana, Loki, Caddy, and Authelia.
-services: {}
+# Prefect server, Postgres (mart Gold), dan FastAPI read-only.
+# Prometheus, Grafana, Loki, Caddy, dan Authelia belum ditambahkan.
+services:
+  prefect-server:
+    profiles: ["full", "demo"]
+    image: prefecthq/prefect:3-latest
+    container_name: karhutla-prefect-server
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    # Root dipakai supaya volume SQLite bisa ditulis tanpa mengatur izin dulu.
+    # Ganti ke user prefect kalau nanti sudah memakai Postgres.
+    user: "0:0"
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+      PREFECT_UI_API_URL: http://127.0.0.1:4200/api
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      # SQLite dipakai bersama server + services; tunggu lock lebih lama daripada default 10 dtk.
+      PREFECT_SERVER_DATABASE_TIMEOUT: "60"
+      TZ: ${TZ:-Asia/Jakarta}
+    ports:
+      - "127.0.0.1:${PREFECT_HOST_PORT:-4200}:4200"
+    volumes:
+      - prefect-data:/var/lib/prefect
+    networks:
+      - karhutla
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=5).status == 200 else 1)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  prefect-services:
+    profiles: ["full", "demo"]
+    image: prefecthq/prefect:3-latest
+    container_name: karhutla-prefect-services
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    user: "0:0"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
+      PREFECT_SERVER_DATABASE_TIMEOUT: "60"
+      TZ: ${TZ:-Asia/Jakarta}
+    command: ["prefect", "server", "services", "start"]
+    volumes:
+      - prefect-data:/var/lib/prefect
+    networks:
+      - karhutla
+    healthcheck:
+      # services tidak punya endpoint HTTP sendiri; verifikasi koneksi ke API server.
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://prefect-server:4200/api/health', timeout=5).status == 200 else 1)"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    profiles: ["full"]
+    image: postgres:16-alpine
+    container_name: karhutla-postgres
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-karhutla}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
+      POSTGRES_DB: ${POSTGRES_DB:-karhutla}
+      TZ: ${TZ:-Asia/Jakarta}
+    ports:
+      # Untuk 3 VM, isi POSTGRES_BIND_ADDR dengan IP privat core agar node batch
+      # bisa menjalankan sync_marts tanpa membuka Postgres ke publik.
+      - "${POSTGRES_BIND_ADDR:-127.0.0.1}:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - karhutla
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: karhutla-api
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      GOLD_PUBLISH_ROOT: /app/data/gold/published
+      ICEBERG_ROOT: /app/data/gold/_iceberg
+      GOLD_CATALOG_ROOT: /app/data/gold/_catalog
+      AUTH_URL: ${AUTH_URL:-}
+      GRAFANA_URL: ${GRAFANA_URL:-}
+      MLFLOW_URL: ${MLFLOW_URL:-}
+      LOKI_URL: ${LOKI_URL:-}
+      PREFECT_URL: ${PREFECT_URL:-}
+      # Auth aktif secara default; hanya matikan untuk pengembangan lokal.
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      AUDIT_LOG_PATH: ${AUDIT_LOG_PATH:-/app/data/audit/access.jsonl}
+      DATABASE_DSN: dbname=${POSTGRES_DB:-karhutla} user=${POSTGRES_USER:-karhutla} password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432
+      TZ: ${TZ:-Asia/Jakarta}
+    ports:
+      # Hanya loopback: akses publik harus lewat Caddy/Authelia.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../data:/app/data:ro
+      # Audit log butuh tulis; mount terpisah menimpa bagian read-only di atas.
+      - ../data/audit:/app/data/audit
+    networks:
+      - karhutla
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/livez', timeout=5).status == 200 else 1)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  prefect-data:
+    name: karhutla-prefect-data
+  postgres-data:
+    name: karhutla-postgres-data
+
+networks:
+  karhutla:
+    name: karhutla

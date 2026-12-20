@@ -1,0 +1,79 @@
+name: mcd64a1_burn_scar
+owner: Kelompok 8 - Yuda
+layer: silver
+status: implemented
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  normalized_prefix: silver/_normalized/mcd64a1/dataset=burn_scar
+  normalized_pattern: date=YYYY-MM-DD/part-00000.parquet
+  tiles_prefix: silver/_normalized/mcd64a1/dataset=tiles
+  coverage_prefix: silver/_normalized/mcd64a1/dataset=coverage
+  publish:
+    materialization: external parquet (dbt-duckdb)
+    local_root: data/silver/published/mcd64a1/burn_scar
+    uploader: python -m batch.silver.sync push
+  prefix: silver/mcd64a1/dataset=burn_scar
+  pattern: burn_date=YYYY-MM-DD/*.parquet
+partition_note: >-
+  Tabel final memakai burn_date=YYYY-MM-DD, bukan date=YYYY-MM-DD, karena
+  burn_date adalah waktu data yang menjadi kunci join hotspot. Ini pengecualian
+  yang disengaja dari aturan partisi Silver lainnya.
+normalized_grain: Satu baris per piksel terbakar per tile, memakai kolom row dan col.
+grain: Satu baris per piksel terbakar per tile setelah filter bbox, memakai pixel_row dan pixel_col.
+schema:
+  tile: {type: string, description: nama tile sinusoidal, mis. h28v09}
+  pixel_row: {type: integer, description: indeks baris piksel di dalam tile}
+  pixel_col: {type: integer, description: indeks kolom piksel di dalam tile}
+  latitude: {type: double, description: titik tengah piksel, derajat}
+  longitude: {type: double, description: titik tengah piksel, derajat}
+  burn_date: {type: date, description: hari piksel terbakar dan dasar partisi final}
+  burn_month: {type: string, description: periode granule asal, YYYY-MM}
+  burn_doy: {type: integer, description: nomor hari dalam setahun, 1-366}
+  qa: {type: integer, nullable: true, description: layer Quality Assurance produk}
+  uncertainty: {type: integer, nullable: true, description: Burn Date Uncertainty}
+  first_day: {type: integer, nullable: true, description: First Day of reliable change}
+  last_day: {type: integer, nullable: true, description: Last Day of reliable change}
+  source_file: {type: string, description: kunci objek HDF di Bronze}
+normalized_schema:
+  row: {type: integer, description: indeks baris sebelum diubah menjadi pixel_row}
+  col: {type: integer, description: indeks kolom sebelum diubah menjadi pixel_col}
+  in_bbox: {type: boolean, description: titik tengah berada di dalam BURNED_AREA_BBOX}
+supporting_tables:
+  tiles:
+    grain: Satu baris per tile dari periode terbaru.
+    final_prefix: silver/mcd64a1/dataset=tiles/tiles.parquet
+    schema:
+      tile: {type: string}
+      period: {type: string, description: YYYY-MM}
+      ulx: {type: double, description: sudut kiri atas, meter sinusoidal}
+      uly: {type: double}
+      px: {type: double, description: lebar piksel, meter}
+      py: {type: double, description: tinggi piksel, meter}
+      nx: {type: integer}
+      ny: {type: integer}
+  coverage:
+    grain: Satu baris per tile per periode, hanya di lapisan normalized.
+    normalized_prefix: silver/_normalized/mcd64a1/dataset=coverage
+    schema:
+      period: {type: string}
+      tile: {type: string}
+      source_file: {type: string}
+      run_id: {type: string}
+      pixels_burned: {type: integer}
+      pixels_outside_month: {type: integer}
+      ingested_at: {type: string}
+freshness:
+  expected: bulanan, mengikuti rilis MCD64A1 (tertinggal sekitar 2 bulan)
+  alert_threshold: belum ditetapkan
+retention: mengikuti kebijakan Silver
+classification: public
+quality_rules:
+  - burn_date berada di dalam periode tile; yang di luar masuk karantina
+  - piksel di luar periode maksimal 5% dari total, kalau lebih laporan DQ ditandai failed
+  - koordinat di dalam BURNED_AREA_BBOX ditandai lewat kolom in_bbox
+  - tile yang belum masuk tercatat di tabel coverage
+  - laporan DQ ditulis ke silver/_dq/mcd64a1/dataset=burn_scar/run_id=<run_id>.json
+consumers:
+  - silver_hotspot_scar_label
+  - gold_risk_grid

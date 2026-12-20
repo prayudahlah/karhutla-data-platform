@@ -1,0 +1,37 @@
+name: mcd64a1_burned_area_raw
+owner: Kelompok 8 - Batch
+layer: bronze
+refresh_schedule: "bulanan via deployment mcd64a1-bronze-monthly (tanggal 5)"
+status: implemented
+location:
+  storage: Garage (S3-compatible)
+  bucket: lakehouse
+  prefix: bronze/mcd64a1
+  pattern: dataset=burned_area/period=YYYY-MM/tile=<tile>/<granule>.hdf
+format: HDF4 granule MCD64A1 + manifest JSON per run
+grain: Satu file HDF per granule/tile per periode bulanan.
+schema:
+  granule: {type: string}
+  tile: {type: string}
+  period: {type: string, format: YYYY-MM}
+  run_id: {type: string}
+  source_file: {type: string}
+freshness:
+  expected: bulanan, flow mcd64a1-bronze-monthly (tanggal 5)
+  measured_by: manifest finished_at
+retention: tanpa batas di Bronze; Silver dapat dibangun ulang
+classification: public
+quality_rules:
+  - manifest mencatat checksum dan jumlah objek
+  - checksum readback diverifikasi setelah upload
+  - granule yang belum tersedia dicatat sebagai kegagalan manifest
+consumers:
+  - batch.silver.mcd64a1.normalize
+  - dbt mcd64a1_burn_scar
+  - gold.burn_scar_monthly
+  - gold.cell_daily
+owner_contact: lihat README repository
+lineage:
+  upstream: NASA CMR / MCD64A1 burned area HDF granules
+  pipeline: flows.burned_area_ingestion -> bronze/mcd64a1 -> batch.silver.mcd64a1.normalize
+  downstream: dbt mcd64a1_burn_scar -> gold.cell_daily, gold.burn_scar_monthly

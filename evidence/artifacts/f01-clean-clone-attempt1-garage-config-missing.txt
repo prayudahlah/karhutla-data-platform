@@ -1,0 +1,347 @@
+.\.venv\Scripts\python.exe :  Image karhutla/firms-producer:local Building
+
+At line:8 char:6
+
++ '@ | .\.venv\Scripts\python.exe - 2>&1 | Tee-Object -FilePath logs\f0 ...
+
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: ( Image karhutla...local Building :String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+ Image karhutla-api Building
+
+ Image karhutla/firms-consumer:local Building
+
+#1 [internal] load local bake definitions
+
+#1 reading from stdin 1.62kB done
+
+#1 DONE 0.0s
+
+
+
+#2 [api internal] load build definition from Dockerfile.api
+
+#2 transferring dockerfile: 457B 0.0s done
+
+#2 DONE 0.0s
+
+
+
+#3 [consumer internal] load build definition from Dockerfile.consumer
+
+#3 transferring dockerfile: 458B 0.0s done
+
+#3 DONE 0.1s
+
+
+
+#4 [producer internal] load build definition from Dockerfile.stream
+
+#4 transferring dockerfile: 327B 0.0s done
+
+#4 DONE 0.1s
+
+
+
+#5 [consumer internal] load metadata for docker.io/library/python:3.12-slim
+
+#5 DONE 0.1s
+
+
+
+#6 [consumer internal] load .dockerignore
+
+#6 transferring context: 520B done
+
+#6 DONE 0.0s
+
+
+
+#7 [api internal] load build context
+
+#7 DONE 0.0s
+
+
+
+#8 [api 1/5] FROM docker.io/library/python:3.12-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+
+#8 resolve docker.io/library/python:3.12-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+
+#8 resolve docker.io/library/python:3.12-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f 0.1s done
+
+#8 DONE 0.1s
+
+
+
+#9 [consumer internal] load build context
+
+#9 transferring context: 31.48kB 0.0s done
+
+#9 DONE 0.0s
+
+
+
+#10 [producer internal] load build context
+
+#10 transferring context: 690B 0.0s done
+
+#10 DONE 0.1s
+
+
+
+#11 [producer 3/5] COPY stream/requirements.txt /tmp/requirements.txt
+
+#11 CACHED
+
+
+
+#12 [producer 4/5] RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+#12 CACHED
+
+
+
+#13 [producer 5/5] COPY stream/src/ /app/stream/src/
+
+#13 CACHED
+
+
+
+#14 [consumer 2/5] WORKDIR /app
+
+#14 CACHED
+
+
+
+#15 [consumer 3/6] COPY stream/requirements.txt /tmp/requirements.txt
+
+#15 CACHED
+
+
+
+#16 [consumer 5/6] COPY stream/src/ /app/stream/src/
+
+#16 CACHED
+
+
+
+#17 [consumer 4/6] RUN pip install --no-cache-dir -r /tmp/requirements.txt "boto3>=1.36"
+
+#17 CACHED
+
+
+
+#18 [consumer 6/6] COPY src/common/ /app/src/common/
+
+#18 CACHED
+
+
+
+#7 [api internal] load build context
+
+#7 transferring context: 6.37kB 0.0s done
+
+#7 DONE 0.0s
+
+
+
+#19 [consumer] exporting to image
+
+#19 exporting layers 0.0s done
+
+#19 exporting manifest sha256:bb0667a41ba996a6bc1828aa24f566ba510d04d33aa9795ae0fd1eb8d8c0d4a7 done
+
+#19 exporting config sha256:ba344eecdcb6f6d32d3e3482147b9c5179318bc87b7bd765b6007a7a4b96d7ae
+
+#19 ...
+
+
+
+#14 [api 2/5] WORKDIR /app
+
+#14 CACHED
+
+
+
+#20 [api 3/4] COPY src /app/src
+
+#20 CACHED
+
+
+
+#21 [api 4/4] RUN pip install --no-cache-dir     "duckdb>=1.1"     "fastapi>=0.115"     "pyarrow>=17"     "pyiceberg[s3fs,sql-sqlite]>=0.12"     "jinja2>=3.1"     "uvicorn[standard]>=0.30"
+
+#21 CACHED
+
+
+
+#19 [consumer] exporting to image
+
+#19 exporting config sha256:ba344eecdcb6f6d32d3e3482147b9c5179318bc87b7bd765b6007a7a4b96d7ae done
+
+#19 exporting attestation manifest sha256:6be281cd55ff4534803abe8aabca483d7e9ffa5c844857e678ed57d3f9869c7e
+
+#19 exporting attestation manifest sha256:6be281cd55ff4534803abe8aabca483d7e9ffa5c844857e678ed57d3f9869c7e 0.1s done
+
+#19 exporting manifest list sha256:0006a04ff9b48843c00b553b142bff97a509567ce7b044db8661171727ec53a2 0.0s done
+
+#19 naming to docker.io/karhutla/firms-consumer:local
+
+#19 naming to docker.io/karhutla/firms-consumer:local 0.0s done
+
+#19 unpacking to docker.io/karhutla/firms-consumer:local 0.0s done
+
+#19 DONE 0.3s
+
+
+
+#22 [api] exporting to image
+
+#22 exporting layers done
+
+#22 exporting manifest sha256:813e293227c1d3720f609ece82b0ed5be32ccfab16f6e19e50ffe428e50572f3 0.0s done
+
+#22 exporting config sha256:51243daa03d6f99ff97e555da97fd5ac9986b67a9482cbcc3673973e0bb3648f done
+
+#22 exporting attestation manifest sha256:541120d59a2be0b2a14ad19d56e82ab039f3d67a54f5a5d6600923bea2a2a117 0.1s done
+
+#22 exporting manifest list sha256:1b7a3ef36dd7bfc811fc4c8d7f2460885c6462623fdea905a3a2cdaa6f959531 0.0s done
+
+#22 naming to docker.io/library/karhutla-api:latest done
+
+#22 unpacking to docker.io/library/karhutla-api:latest 0.0s done
+
+#22 DONE 0.3s
+
+
+
+#23 [producer] exporting to image
+
+#23 exporting layers done
+
+#23 exporting manifest sha256:9f71c10a4f0def546d07f9fd456df2a8ba45e4e8aac9ad594418b54db3381ea4 done
+
+#23 exporting config sha256:2233239ea1385ff79881953deabc38b900f6a057627c39f0952825ac369886b8 done
+
+#23 exporting attestation manifest sha256:e0336e8e8e57006d9af842bf1f53d6b9a71e9b355bc1c4b3cba19ab058386b47 0.1s done
+
+#23 exporting manifest list sha256:0d6d1f8f073b3cf604bc1c5bed01dda181c7a2bbf8fe8947d49853151348893e 0.0s done
+
+#23 naming to docker.io/karhutla/firms-producer:local 0.0s done
+
+#23 unpacking to docker.io/karhutla/firms-producer:local 0.0s done
+
+#23 DONE 0.4s
+
+
+
+#24 [api] resolving provenance for metadata file
+
+#24 DONE 0.2s
+
+
+
+#25 [consumer] resolving provenance for metadata file
+
+#25 DONE 0.2s
+
+
+
+#26 [producer] resolving provenance for metadata file
+
+#26 DONE 0.1s
+
+ Image karhutla-api Built
+
+ Image karhutla/firms-consumer:local Built
+
+ Image karhutla/firms-producer:local Built
+
+ Container karhutla-alertmanager Running
+
+ Container karhutla-node-exporter Running
+
+ Container karhutla-docker-socket-proxy Running
+
+ Container karhutla-mlflow Running
+
+ Container karhutla-prefect-server Running
+
+ Container karhutla-postgres Running
+
+ Container karhutla-redpanda Running
+
+ Container karhutla-grafana Running
+
+ Container karhutla-authelia Running
+
+ Container karhutla-prefect-services Running
+
+ Container karhutla-loki Running
+
+ Container karhutla-prometheus Running
+
+ Container karhutla-redpanda-console Running
+
+ Container karhutla-alloy Running
+
+ Container karhutla-api Recreate
+
+ Container karhutla-firms-consumer Recreate
+
+ Container karhutla-firms-producer Recreate
+
+ Container karhutla-firms-consumer Recreated
+
+ Container karhutla-firms-producer Recreated
+
+ Container karhutla-api Recreated
+
+ Container karhutla-garage Starting
+
+ Container karhutla-prefect-server Waiting
+
+ Container karhutla-postgres Waiting
+
+ Container karhutla-redpanda Waiting
+
+ Container karhutla-redpanda Waiting
+
+ Container karhutla-garage Started
+
+ Container karhutla-garage Waiting
+
+ Container karhutla-redpanda Waiting
+
+ Container karhutla-garage Waiting
+
+ Container karhutla-postgres Healthy
+
+ Container karhutla-api Starting
+
+ Container karhutla-redpanda Healthy
+
+ Container karhutla-redpanda Healthy
+
+ Container karhutla-redpanda-init Starting
+
+ Container karhutla-prefect-server Healthy
+
+ Container karhutla-garage Error dependency garage failed to start
+
+ Container karhutla-garage Error dependency garage failed to start
+
+ Container karhutla-redpanda Error dependency redpanda failed to start
+
+ Container karhutla-redpanda-init Started
+
+ Container karhutla-api Started
+
+dependency failed to start: container karhutla-garage is unhealthy
+
+rc 1 elapsed 14.3
