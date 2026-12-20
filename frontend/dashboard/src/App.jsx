@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getJson, nf, shiftDays, sum } from "./lib";
+import { useChartTooltip } from "./chartTooltip";
 import Kpis from "./components/Kpis";
 import MapPanel from "./components/MapPanel";
 import TrendPanel from "./components/TrendPanel";
 import RankPanel from "./components/RankPanel";
-import DonutPanel from "./components/DonutPanel";
-import DetailTab from "./components/DetailTab";
+import TierBreakdown from "./components/TierBreakdown";
+import FrpChart from "./components/FrpChart";
+import FrpRanking from "./components/FrpRanking";
+import PredictionTab from "./components/PredictionTab";
+import ProvinceTable from "./components/ProvinceTable";
 
 const FALLBACK_RANGE = { start: "2026-12-06", end: "2026-12-12", province: "" };
 
@@ -48,9 +52,17 @@ export default function App() {
   const [daily, setDaily] = useState([]);
   const [monthly, setMonthly] = useState([]);
   const [cells, setCells] = useState([]);
-  const [predictions, setPredictions] = useState({ rows: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [prediction, setPrediction] = useState(null);
+  const [predictionHorizon, setPredictionHorizon] = useState(0);
+  const [predictionNonce, setPredictionNonce] = useState(0);
+  const [predictionLoading, setPredictionLoading] = useState(true);
+  const [predictionError, setPredictionError] = useState("");
+  const workspaceRef = useRef(null);
+  const tooltipRef = useRef(null);
+
+  useChartTooltip(workspaceRef, tooltipRef);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -66,6 +78,26 @@ export default function App() {
       .then((data) => setProvinces(data.provinces || []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    setPredictionLoading(true);
+    setPredictionError("");
+    setPrediction(null);
+    getJson(`/predictions/daily?horizon_days=${predictionHorizon}&limit=1000`)
+      .then((data) => {
+        if (alive) setPrediction(data);
+      })
+      .catch((err) => {
+        if (alive) setPredictionError(err.message);
+      })
+      .finally(() => {
+        if (alive) setPredictionLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [predictionHorizon, predictionNonce]);
 
   // Rentang awal mengikuti URL, atau tanggal terakhir yang ada di Gold.
   useEffect(() => {
@@ -113,32 +145,18 @@ export default function App() {
     });
     if (applied.province) cellQuery.set("province", applied.province);
 
-    const predQuery = new URLSearchParams({
-      date: applied.end,
-      horizon_days: "2",
-      limit: "1000",
-    });
-    if (applied.province) predQuery.set("province", applied.province);
-
     Promise.all([
       getJson(`/hotspots/summary?${query.toString()}`),
       getJson(`/hotspots/daily/total?${query.toString()}&limit=1000`),
       getJson("/burn-scar/monthly?limit=1000"),
       getJson(`/cells/hotspots?${cellQuery.toString()}`).catch(() => ({ rows: [] })),
-      getJson(`/predictions/daily?${predQuery.toString()}`).catch(() => ({ rows: [], total: 0 })),
     ])
-      .then(([summaryData, dailyData, monthlyData, cellData, predData]) => {
+      .then(([summaryData, dailyData, monthlyData, cellData]) => {
         if (!alive) return;
         setSummary(summaryData.rows || []);
         setDaily(dailyData.rows || []);
         setMonthly(monthlyData.rows || []);
         setCells(cellData.rows || []);
-        setPredictions({
-          rows: predData.rows || [],
-          total: predData.total ?? predData.count ?? (predData.rows || []).length,
-          tierCounts: predData.tier_counts || null,
-          modelVersion: predData.model_version || "",
-        });
       })
       .catch((err) => {
         if (!alive) return;
@@ -146,7 +164,6 @@ export default function App() {
         setDaily([]);
         setMonthly([]);
         setCells([]);
-        setPredictions({ rows: [], total: 0, tierCounts: null, modelVersion: "" });
         setError(err.message);
       })
       .finally(() => {
@@ -195,18 +212,6 @@ export default function App() {
       .map(([name, value]) => ({ name, value, share: total ? (value / total) * 100 : 0 }));
   }, [monthly, applied.start, applied.end]);
 
-  const donutValues = useMemo(
-    () => ({
-      kuat: sum(summary, "hotspot_kuat"),
-      sedang: sum(summary, "hotspot_sedang"),
-      lemah: sum(summary, "hotspot_lemah"),
-      kandidat: sum(summary, "hotspot_kandidat"),
-    }),
-    [summary],
-  );
-
-  const donutTotal = Object.values(donutValues).reduce((acc, value) => acc + value, 0);
-
   const apply = (event) => {
     event.preventDefault();
     if (!draft.start || !draft.end) return;
@@ -221,7 +226,7 @@ export default function App() {
   };
 
   return (
-    <div className="dash-workspace">
+    <div className="dash-workspace" ref={workspaceRef}>
       <div className="shell dash-wrap">
         <div className="dash-controlbar">
           <div className="dash-tabbar">
@@ -239,10 +244,19 @@ export default function App() {
                 className="dash-tab"
                 type="button"
                 role="tab"
-                aria-selected={tab === "tren"}
-                onClick={() => setTab("tren")}
+                aria-selected={tab === "prediksi"}
+                onClick={() => setTab("prediksi")}
               >
-                Detail &amp; prediksi
+                Prediksi ML
+              </button>
+              <button
+                className="dash-tab"
+                type="button"
+                role="tab"
+                aria-selected={tab === "data"}
+                onClick={() => setTab("data")}
+              >
+                Data
               </button>
             </div>
             <button
@@ -308,7 +322,7 @@ export default function App() {
           </div>
         )}
 
-        {tab === "sebaran" ? (
+        {tab === "sebaran" && (
           <section className="dash-tabpanel" role="tabpanel">
             <Kpis summary={summary} daily={daily} monthly={monthly} start={applied.start} end={applied.end} />
 
@@ -316,10 +330,9 @@ export default function App() {
               <MapPanel cells={cells} summary={summary} start={applied.start} end={applied.end} />
               <TrendPanel daily={daily} />
               <RankPanel
-                kicker="Provinsi"
                 title="Top 10 provinsi penyumbang hotspot"
-                sub="Peringkat pangsa dari total hotspot"
                 items={topItems}
+                unit="hotspot"
                 note={
                   topItems.length
                     ? `Top 10 = ${nf.format(
@@ -328,16 +341,12 @@ export default function App() {
                     : "Belum ada data pada rentang ini."
                 }
               />
-              <DonutPanel
-                values={donutValues}
-                note={donutTotal ? `Kandidat ${((donutValues.kandidat / donutTotal) * 100).toFixed(1)}% dari total` : "—"}
-              />
+              <TierBreakdown summary={summary} />
               <RankPanel
-                kicker="Luas terbakar"
                 title="Top 5 provinsi luas terbakar"
-                sub="Luas scar · km²"
                 items={scarItems}
                 decimals={1}
+                unit="km²"
                 gold
                 note={
                   scarItems.length
@@ -347,24 +356,57 @@ export default function App() {
                     : "Belum ada data scar pada rentang ini."
                 }
               />
+              <FrpChart daily={daily} />
+              <FrpRanking summary={summary} />
             </div>
           </section>
-        ) : (
+        )}
+
+        {tab === "prediksi" && (
           <section className="dash-tabpanel" role="tabpanel">
-            <DetailTab
-              daily={daily}
-              predictions={predictions}
-              modelVersion={predictions.modelVersion}
-              start={applied.start}
-              end={applied.end}
+            <PredictionTab
+              prediction={prediction}
+              loading={predictionLoading}
+              error={predictionError}
+              horizon={predictionHorizon}
+              onHorizon={setPredictionHorizon}
+              onRetry={() => setPredictionNonce((value) => value + 1)}
             />
           </section>
         )}
 
+        {tab === "data" && (
+          <section className="dash-tabpanel" role="tabpanel">
+            <div className="dash-grid">
+              <ProvinceTable
+                summary={summary}
+                monthly={monthly}
+                start={applied.start}
+                end={applied.end}
+              />
+            </div>
+          </section>
+        )}
+
         <p className="panel-note" style={{ marginTop: 14 }}>
-          {topShare ? `Provinsi teratas menyumbang ${topShare.toFixed(1)}% hotspot. ` : ""}
+          {tab !== "prediksi" && topShare
+            ? `Provinsi teratas menyumbang ${topShare.toFixed(1)}% hotspot. `
+            : ""}
           Data bersifat indikatif, bukan peringatan resmi.
         </p>
+      </div>
+
+      <div
+        id="chart-tooltip"
+        className="chart-tooltip"
+        role="tooltip"
+        aria-hidden="true"
+        ref={tooltipRef}
+      >
+        <div className="tt-kicker" hidden />
+        <div className="tt-title" hidden />
+        <div className="tt-value" hidden />
+        <div className="tt-sub" hidden />
       </div>
     </div>
   );

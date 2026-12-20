@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { dateLong, decimal, nf, shortProvince, sum } from "../lib";
+import { tipData } from "../chartTooltip";
 
 // Batas kepulauan: Natural Earth 1:110m (domain publik), viewBox 640x320.
-const ISLAND_PATHS =
+export const ISLAND_PATHS =
   "M365.5 284.0 L360.4 284.3 L344.6 273.3 L355.7 270.2 L362.0 275.0 L366.2 279.8 L365.5 284.0 Z" +
   "M410.0 282.4 L399.7 285.9 L398.3 284.0 L399.4 278.7 L404.5 269.0 L416.3 262.8 L417.5 265.9 L417.8 270.7 L410.0 282.4 Z" +
   "M331.8 250.2 L336.1 254.4 L343.5 253.1 L346.5 259.8 L332.6 263.0 L324.4 265.1 L317.9 265.0 L322.0 255.9 L328.6 255.8 L331.8 250.2 Z" +
@@ -17,7 +18,7 @@ const ISLAND_PATHS =
   "M331.5 93.8 L344.9 108.4 L330.8 110.2 L326.8 121.0 L327.3 135.3 L315.8 146.0 L315.5 161.7 L310.9 185.8 L309.1 180.2 L295.5 187.3 L290.8 177.7 L282.2 176.8 L276.3 171.8 L262.1 177.4 L257.7 169.8 L249.9 170.7 L240.0 168.8 L238.2 147.7 L232.2 143.3 L226.5 129.8 L224.8 116.0 L226.2 101.4 L233.3 91.0 L235.3 101.5 L243.5 110.4 L251.2 107.2 L258.8 108.3 L265.8 100.4 L271.5 99.0 L282.8 103.4 L292.6 100.0 L298.7 78.1 L303.3 72.6 L307.5 54.7 L321.2 54.7 L331.6 57.4 L324.8 71.6 L333.6 86.5 L331.5 93.8 Z" +
   "M187.3 214.8 L174.1 215.2 L164.0 202.0 L148.7 189.1 L143.5 179.6 L134.5 166.7 L128.5 154.9 L119.4 132.8 L108.9 119.7 L105.4 106.1 L101.0 93.8 L90.2 83.9 L84.0 70.4 L75.0 61.6 L62.5 44.2 L61.5 36.2 L69.2 36.8 L87.7 39.9 L98.2 55.3 L107.5 66.0 L114.1 72.5 L125.4 89.5 L137.6 89.7 L147.6 100.5 L154.5 113.7 L163.7 120.9 L158.9 133.8 L165.7 139.3 L170.0 139.7 L172.0 150.7 L176.2 159.5 L185.0 160.9 L190.8 170.9 L187.8 190.5 L187.3 214.8 Z";
 
-function project(lat, lon) {
+export function project(lat, lon) {
   return [46 + ((Number(lon) - 94) / 48) * 574, 28 + ((6 - Number(lat)) / 17) * 268];
 }
 
@@ -58,11 +59,8 @@ export default function MapPanel({ cells, summary, start, end }) {
   return (
     <article className="dash-panel span-6 dash-map-panel">
       <div className="dash-head">
-        <div>
-          <div className="kicker">Lokasi</div>
-          <h2 className="dash-title">Peta sebaran hotspot</h2>
-          <p className="dash-sub">{rangeLabel(start, end)}</p>
-        </div>
+        <h2 className="dash-title">Peta sebaran hotspot</h2>
+        <span className="dash-badge">{rangeLabel(start, end)}</span>
       </div>
 
       <div className="map-frame">
@@ -114,21 +112,31 @@ export default function MapPanel({ cells, summary, start, end }) {
             const [x, y] = project(cell.cell_lat, cell.cell_lon);
             if (x < 8 || x > 632 || y < 8 || y > 312) return null;
             const opacity = 0.3 + 0.55 * (count / maxCount);
+            const share = total ? (count / total) * 100 : 0;
+            const isFocus = active && active.cell_id === cell.cell_id;
             return (
               <circle
                 key={cell.cell_id}
-                className="map-dot"
+                className={`map-dot${isFocus ? " is-focus" : ""}`}
                 cx={x}
                 cy={y}
                 r={radius(count)}
                 fill={tierColor(cell)}
                 opacity={opacity}
+                {...tipData({
+                  kicker: `Sel grid ${cell.cell_id}`,
+                  title: cell.province || "—",
+                  value: `${nf.format(count)} hotspot · ${decimal.format(share)}% dari total`,
+                  sub: `Kuat ${nf.format(Number(cell.hotspot_kuat) || 0)} · Sedang ${nf.format(
+                    Number(cell.hotspot_sedang) || 0,
+                  )} · Lemah ${nf.format(Number(cell.hotspot_lemah) || 0)} · Kandidat ${nf.format(
+                    Number(cell.hotspot_kandidat) || 0,
+                  )}`,
+                })}
                 onPointerEnter={() => setFocus(cell)}
                 onPointerLeave={() => setFocus(null)}
                 onClick={() => setFocus(cell)}
-              >
-                <title>{`${cell.province}: ${nf.format(count)} hotspot`}</title>
-              </circle>
+              />
             );
           })}
 
