@@ -1,4 +1,5 @@
 import { compact, fmtDate, nf } from "../api";
+import ModeSwitch from "./ModeSwitch";
 
 function openPicker(event) {
   const input = event.currentTarget;
@@ -83,6 +84,8 @@ function LayerRow({ icon, label, hint, checked, onChange, disabled, radio = fals
 }
 
 export default function Panel({
+  mode,
+  onMode,
   applied,
   onFilters,
   rangeInvalid,
@@ -110,6 +113,7 @@ export default function Panel({
 
   return (
     <aside className="peta-panel" aria-label="Filter peta">
+      <ModeSwitch mode={mode} onMode={onMode} />
       <div className="peta-panel-head">
         <div className="peta-panel-title">
           <div className="peta-kicker">

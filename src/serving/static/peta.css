@@ -1359,3 +1359,251 @@ main {
   font-size: 0.54rem;
   color: #8fb5a0;
 }
+
+/* ------------------------------------------------- Mode peta & prediksi */
+.peta-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-bottom: 13px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.peta-mode-switch button {
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8fb5a0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.peta-mode-switch button:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #dcebe2;
+}
+
+.peta-mode-switch button.is-active {
+  background: var(--amber);
+  color: #20120a;
+}
+
+.peta-pred-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.peta-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffa15a;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.peta-link-btn:hover {
+  color: #ffc08a;
+}
+
+.peta-horizon {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.peta-horizon button {
+  padding: 8px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #b9d2c3;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.peta-horizon button:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.peta-horizon button.is-active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #20120a;
+}
+
+.peta-pred-summary {
+  margin: 3px 0 2px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.peta-pred-total span {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #7fa08f;
+}
+
+.peta-pred-total b {
+  display: block;
+  margin: 2px 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: #f4f8f5;
+}
+
+.peta-pred-total small {
+  font-size: 0.58rem;
+  color: #8fb5a0;
+}
+
+.peta-pred-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.peta-pred-tier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  color: #c9dccf;
+}
+
+.peta-pred-tier i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.peta-pred-tier b {
+  margin-left: auto;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: #eaf3ec;
+}
+
+.peta-pred-tier small {
+  font-size: 0.56rem;
+  color: #8fb5a0;
+}
+
+.peta-pred-model {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.56rem;
+  line-height: 1.45;
+  color: #7fa08f;
+  word-break: break-word;
+}
+
+.peta-pred-message {
+  margin: 4px 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: #b9d2c3;
+}
+
+.peta-pred-message.is-error {
+  border-color: rgba(255, 138, 61, 0.42);
+  background: rgba(255, 138, 61, 0.12);
+  color: #ffd2ad;
+}
+
+.peta-pred-message p {
+  margin: 0 0 7px;
+}
+
+.peta-pred-message p:last-child {
+  margin-bottom: 0;
+}
+
+.peta-panel.peta-prediction-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.peta-prediction-panel .peta-panel-head {
+  margin-bottom: 0;
+}
+
+.peta-prediction-panel .peta-field {
+  margin: 0;
+}
+
+.peta-legend-prediction {
+  width: 222px;
+  gap: 5px;
+}
+
+.peta-legend-prediction strong {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b9d2c3;
+}
+
+.peta-pred-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.62rem;
+  color: #c9dccf;
+}
+
+.peta-pred-legend-row b {
+  font-weight: 600;
+  color: #e2f0e8;
+}
+
+.peta-pred-legend-row small {
+  margin-left: auto;
+  font-size: 0.55rem;
+  color: #8fb5a0;
+}
+
+.peta-prediction-detail {
+  width: min(405px, calc(100% - 32px));
+}
+
+.peta-prediction-detail .peta-detail-row b {
+  word-break: break-word;
+}
+
+.peta-prediction-detail .mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}

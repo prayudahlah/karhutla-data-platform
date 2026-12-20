@@ -14,11 +14,31 @@ import Panel from "./components/Panel";
 import Legend from "./components/Legend";
 import Nav from "./components/Nav";
 import ProvinceDetailCard from "./components/ProvinceDetailCard";
+import PredictionPanel from "./components/PredictionPanel";
+import PredictionLegend from "./components/PredictionLegend";
+import PredictionDetailCard from "./components/PredictionDetailCard";
 
 export default function App() {
   const initial = useMemo(readInitialState, []);
-  const [applied, setApplied] = useState(initial);
-  const [debounced, setDebounced] = useState(initial);
+  const [applied, setApplied] = useState({
+    start: initial.start,
+    end: initial.end,
+    province: initial.province,
+  });
+  const [debounced, setDebounced] = useState({
+    start: initial.start,
+    end: initial.end,
+    province: initial.province,
+  });
+  const [mode, setMode] = useState(initial.mode || "analitik");
+  const [predDate, setPredDate] = useState(initial.predDate || "");
+  const [horizon, setHorizon] = useState(Number(initial.horizon) || 0);
+  const [predictionRows, setPredictionRows] = useState([]);
+  const [predictionMeta, setPredictionMeta] = useState(null);
+  const [predictionLoading, setPredictionLoading] = useState(false);
+  const [predictionError, setPredictionError] = useState("");
+  const [predictionNonce, setPredictionNonce] = useState(0);
+  const [selectedPrediction, setSelectedPrediction] = useState(null);
   const [latestEnd, setLatestEnd] = useState("");
   const [base, setBase] = useState("satellite");
   const [metric, setMetric] = useState("hotspot");
@@ -52,6 +72,9 @@ export default function App() {
     const controller = new PetaMap(mapRef.current, {
       onSelectProvince: (name) => {
         setSelectedProvince(name || "");
+      },
+      onSelectPrediction: (cell) => {
+        setSelectedPrediction(cell || null);
       },
     });
     ctrl.current = controller;
@@ -265,6 +288,64 @@ export default function App() {
     };
   }, [debounced.start, debounced.end]);
 
+  // Ambil seluruh halaman prediksi saat mode Prediksi aktif (pagination limit 1000).
+  useEffect(() => {
+    if (mode !== "prediksi") return;
+    let alive = true;
+    setPredictionLoading(true);
+    setPredictionError("");
+    setPredictionRows([]);
+    setPredictionMeta(null);
+    setSelectedPrediction(null);
+
+    const fetchAll = async () => {
+      const allRows = [];
+      let offset = 0;
+      let firstMeta = null;
+      let resolvedDate = predDate || "";
+      for (let page = 0; page < 20; page += 1) {
+        const query = new URLSearchParams({
+          horizon_days: String(horizon),
+          limit: "1000",
+          offset: String(offset),
+        });
+        if (resolvedDate) query.set("date", resolvedDate);
+        if (debounced.province) query.set("province", debounced.province);
+        const data = await getJson(`/predictions/daily?${query.toString()}`);
+        if (!alive) return;
+        if (page === 0) {
+          firstMeta = data;
+          resolvedDate = data.date || resolvedDate;
+        }
+        const rows = data.rows || [];
+        allRows.push(...rows);
+        const total = Number(data.total) || 0;
+        if (!rows.length || rows.length < 1000 || allRows.length >= total) {
+          break;
+        }
+        offset += rows.length;
+      }
+      if (!alive) return;
+      setPredictionMeta(firstMeta);
+      setPredictionRows(allRows);
+    };
+
+    fetchAll()
+      .catch((err) => {
+        if (!alive) return;
+        setPredictionRows([]);
+        setPredictionMeta(null);
+        setPredictionError(err.message || "Gagal memuat data prediksi.");
+      })
+      .finally(() => {
+        if (alive) setPredictionLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [mode, predDate, horizon, debounced.province, predictionNonce]);
+
   useEffect(() => {
     if (!ready) return;
     ctrl.current?.setSummary(summary, {
@@ -305,12 +386,27 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return;
+    ctrl.current?.setMode(mode);
+  }, [mode, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    ctrl.current?.setPredictions(predictionRows);
+  }, [predictionRows, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
     ctrl.current?.setProvince(debounced.province);
   }, [debounced.province, ready]);
 
   useEffect(() => {
-    writeState(debounced);
-  }, [debounced]);
+    writeState({
+      ...debounced,
+      mode,
+      predDate: predDate || predictionMeta?.date || "",
+      horizon,
+    });
+  }, [debounced, mode, predDate, horizon, predictionMeta?.date]);
 
   const stats = useMemo(() => {
     const chosen = debounced.province
@@ -374,7 +470,8 @@ export default function App() {
 
   const activeLayerError =
     metric === "air" ? airError : metric === "weather" ? weatherError : "";
-  const status = error
+  const effectivePredDate = predDate || predictionMeta?.date || "";
+  const analyticStatus = error
     ? `Gagal memuat data: ${error}`
     : rangeInvalid
       ? "Tanggal mulai harus sebelum tanggal selesai."
@@ -387,11 +484,19 @@ export default function App() {
             : metric === "hotspot" && !loading && !cells.length
               ? `Tidak ada sel hotspot pada ${fmtDate(debounced.end)}. Pilih tanggal lain.`
               : "";
+  const predictionStatus = predictionError
+    ? `Gagal memuat data prediksi: ${predictionError}`
+    : !predictionLoading && !predictionRows.length
+      ? `Belum ada prediksi untuk H+${horizon}${
+          effectivePredDate ? ` pada ${fmtDate(effectivePredDate)}` : ""
+        }.`
+      : "";
+  const status = mode === "prediksi" ? predictionStatus : analyticStatus;
 
   const updateFilters = (next) => {
     setApplied(next);
     setNotice("");
-    if (next.province && next.province !== applied.province) {
+    if (mode === "analitik" && next.province && next.province !== applied.province) {
       setSelectedProvince(next.province);
     }
   };
@@ -419,6 +524,16 @@ export default function App() {
     setNotice("");
   };
 
+  const handleModeChange = (nextMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setSelectedProvince("");
+    setSelectedPrediction(null);
+    setError("");
+    setNotice("");
+    setPredictionError("");
+  };
+
   const selectedHotspot = useMemo(
     () => summary.find((row) => row.province === selectedProvince) || null,
     [summary, selectedProvince],
@@ -438,6 +553,7 @@ export default function App() {
       id="peta-shell"
       data-base={base}
       data-metric={metric}
+      data-mode={mode}
     >
       <div
         className="peta-map"
@@ -449,25 +565,52 @@ export default function App() {
 
       <Nav />
 
-      <Panel
-        applied={applied}
-        onFilters={updateFilters}
-        rangeInvalid={rangeInvalid}
-        onReset={resetFilters}
-        provinces={provinces}
-        layers={layers}
-        onLayer={previewLayer}
-        metric={metric}
-        onMetric={selectMetric}
-        base={base}
-        onBase={setBase}
-        onCollapse={() => setCollapsed(true)}
-        onFit={() => ctrl.current?.fitIndonesia()}
-        stats={stats}
-        coverage={coverage}
-        loading={loading}
-        note={layerNote}
-      />
+      {mode === "analitik" ? (
+        <Panel
+          mode={mode}
+          onMode={handleModeChange}
+          applied={applied}
+          onFilters={updateFilters}
+          rangeInvalid={rangeInvalid}
+          onReset={resetFilters}
+          provinces={provinces}
+          layers={layers}
+          onLayer={previewLayer}
+          metric={metric}
+          onMetric={selectMetric}
+          base={base}
+          onBase={setBase}
+          onCollapse={() => setCollapsed(true)}
+          onFit={() => ctrl.current?.fitIndonesia()}
+          stats={stats}
+          coverage={coverage}
+          loading={loading}
+          note={layerNote}
+        />
+      ) : (
+        <PredictionPanel
+          mode={mode}
+          onMode={handleModeChange}
+          applied={applied}
+          onFilters={updateFilters}
+          provinces={provinces}
+          layers={layers}
+          onLayer={previewLayer}
+          predDate={predDate}
+          effectiveDate={effectivePredDate}
+          onDate={setPredDate}
+          onLatestDate={() => setPredDate("")}
+          horizon={horizon}
+          onHorizon={(value) => setHorizon(Number(value))}
+          meta={predictionMeta}
+          rows={predictionRows}
+          loading={predictionLoading}
+          error={predictionError}
+          onRetry={() => setPredictionNonce((value) => value + 1)}
+          onCollapse={() => setCollapsed(true)}
+          onFit={() => ctrl.current?.fitIndonesia()}
+        />
+      )}
 
       <button
         className="peta-reopen"
@@ -477,20 +620,35 @@ export default function App() {
         <span aria-hidden="true">☰</span> Filter
       </button>
 
-      <Legend metric={metric} showCells={layers.cells} />
-      <ProvinceDetailCard
-        province={selectedProvince}
-        range={{ start: debounced.start, end: debounced.end }}
-        hotspot={selectedHotspot}
-        air={selectedAir}
-        weather={selectedWeather}
-        filterActive={debounced.province === selectedProvince}
-        onFilter={filterToProvince}
-        onClose={() => setSelectedProvince("")}
-      />
+      {mode === "analitik" ? (
+        <>
+          <Legend metric={metric} showCells={layers.cells} />
+          <ProvinceDetailCard
+            province={selectedProvince}
+            range={{ start: debounced.start, end: debounced.end }}
+            hotspot={selectedHotspot}
+            air={selectedAir}
+            weather={selectedWeather}
+            filterActive={debounced.province === selectedProvince}
+            onFilter={filterToProvince}
+            onClose={() => setSelectedProvince("")}
+          />
+        </>
+      ) : (
+        <>
+          <PredictionLegend />
+          <PredictionDetailCard
+            cell={selectedPrediction}
+            meta={predictionMeta}
+            onClose={() => setSelectedPrediction(null)}
+          />
+        </>
+      )}
 
       <div className="peta-hint">
-        Klik provinsi atau marker untuk melihat detail · klik area kosong untuk menutup
+        {mode === "prediksi"
+          ? "Klik sel prediksi untuk melihat detail risiko · klik area kosong untuk menutup"
+          : "Klik provinsi atau marker untuk melihat detail · klik area kosong untuk menutup"}
       </div>
       <div
         className="peta-status"

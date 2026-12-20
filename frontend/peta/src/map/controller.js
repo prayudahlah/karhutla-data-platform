@@ -5,6 +5,7 @@ import {
   weatherCondition,
   weatherIconSvg,
 } from "../categories";
+import { RISK_TIER_META } from "../prediction";
 
 export const TIER = {
   kuat: "#ff5a2b",
@@ -105,10 +106,12 @@ function evidenceTier(cell) {
 }
 
 export class PetaMap {
-  constructor(el, { onSelectProvince } = {}) {
+  constructor(el, { onSelectProvince, onSelectPrediction } = {}) {
     this.el = el;
     this.onSelectProvince = onSelectProvince || (() => {});
+    this.onSelectPrediction = onSelectPrediction || (() => {});
     this.base = "satellite";
+    this.mode = "analitik";
     this.metric = "hotspot";
     this.province = "";
     this.layers = { cells: true, borders: true };
@@ -121,6 +124,8 @@ export class PetaMap {
     this.cellMarkers = [];
     this.centroids = new Map();
     this.provinceMarkers = [];
+    this.predictionRows = [];
+    this.predictionMarkers = [];
     this.summaryRange = { start: "", end: "" };
 
     this.map = L.map(el, {
@@ -149,6 +154,9 @@ export class PetaMap {
     }
     if (!this.map.getPane("petaBadges")) {
       this.map.createPane("petaBadges").style.zIndex = "470";
+    }
+    if (!this.map.getPane("petaPrediction")) {
+      this.map.createPane("petaPrediction").style.zIndex = "450";
     }
 
     const esri = "https://server.arcgisonline.com/ArcGIS/rest/services";
@@ -181,11 +189,14 @@ export class PetaMap {
 
     this.bases.satellite.addTo(this.map);
     this.cellRenderer = L.canvas({ padding: 0.5, pane: "petaCells" });
+    this.predictionRenderer = L.canvas({ padding: 0.5, pane: "petaPrediction" });
     this.cellLayer = L.layerGroup().addTo(this.map);
     this.markerLayer = L.layerGroup().addTo(this.map);
+    this.predictionLayer = L.layerGroup();
 
     this.map.on("click", () => {
       this.onSelectProvince("");
+      this.onSelectPrediction(null);
     });
 
     if (typeof ResizeObserver !== "undefined") {
@@ -388,6 +399,96 @@ export class PetaMap {
     this.renderMarkers();
   }
 
+  setMode(mode) {
+    this.mode = mode === "prediksi" ? "prediksi" : "analitik";
+    if (this.mode === "prediksi") {
+      if (this.markerLayer && this.map.hasLayer(this.markerLayer)) {
+        this.map.removeLayer(this.markerLayer);
+      }
+      if (this.cellLayer && this.map.hasLayer(this.cellLayer)) {
+        this.map.removeLayer(this.cellLayer);
+      }
+      if (this.predictionLayer && !this.map.hasLayer(this.predictionLayer)) {
+        this.predictionLayer.addTo(this.map);
+      }
+    } else {
+      if (this.predictionLayer && this.map.hasLayer(this.predictionLayer)) {
+        this.map.removeLayer(this.predictionLayer);
+      }
+      if (this.markerLayer && !this.map.hasLayer(this.markerLayer)) {
+        this.markerLayer.addTo(this.map);
+      }
+      if (
+        this.layers.cells &&
+        this.cellLayer &&
+        !this.map.hasLayer(this.cellLayer)
+      ) {
+        this.cellLayer.addTo(this.map);
+      }
+    }
+    this.syncProvinceLayer();
+    this.renderMarkers();
+  }
+
+  predictionTooltip(row) {
+    const tier = RISK_TIER_META[row.risk_tier];
+    const score = Number(row.risk_score);
+    return (
+      `<b>${esc(row.province || "Tanpa provinsi")}</b>` +
+      `<div class="tip-date">Sel ${esc(row.cell_id || "-")} · H+${row.horizon_days ?? 0}</div>` +
+      `<div class="tip-row"><span>Skor risiko</span><i>${nf1.format((Number.isFinite(score) ? score : 0) * 100)}%</i></div>` +
+      `<div class="tip-row"><span>Tingkat</span><i>${esc(tier?.label || row.risk_tier || "-")}</i></div>` +
+      `<div class="tip-date">Klik untuk detail sel</div>`
+    );
+  }
+
+  setPredictions(rows) {
+    this.predictionRows = Array.isArray(rows) ? rows : [];
+    this.renderPredictionLayer();
+  }
+
+  renderPredictionLayer() {
+    if (!this.predictionLayer) return;
+    this.predictionLayer.clearLayers();
+    this.predictionMarkers = [];
+    for (const row of this.predictionRows) {
+      if (row.status && String(row.status).toLowerCase() !== "success") continue;
+      const tier = RISK_TIER_META[row.risk_tier];
+      if (!tier) continue;
+      const lat = Number(row.cell_lat);
+      const lon = Number(row.cell_lon);
+      const rawScore = Number(row.risk_score);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(rawScore)) {
+        continue;
+      }
+      const score = Math.max(0, Math.min(1, rawScore));
+      const marker = L.circleMarker([lat, lon], {
+        renderer: this.predictionRenderer,
+        radius: 3 + score * 7,
+        stroke: true,
+        color: tier.color,
+        weight: 0.5,
+        opacity: 0.55,
+        fillColor: tier.color,
+        fillOpacity: 0.35 + score * 0.55,
+        bubblingMouseEvents: false,
+      });
+      marker
+        .bindTooltip(this.predictionTooltip(row), {
+          className: "peta-tip",
+          sticky: true,
+          direction: "top",
+          opacity: 1,
+        })
+        .on("click", (event) => {
+          L.DomEvent.stopPropagation(event);
+          this.onSelectPrediction(row);
+        })
+        .addTo(this.predictionLayer);
+      this.predictionMarkers.push(marker);
+    }
+  }
+
   syncProvinceLayer() {
     if (!this.provinceLayer) return;
     if (!this.map.hasLayer(this.provinceLayer)) {
@@ -423,7 +524,9 @@ export class PetaMap {
 
   setLayers(layers) {
     this.layers = { ...this.layers, ...layers };
-    if (this.layers.cells) {
+    if (this.mode === "prediksi") {
+      if (this.map.hasLayer(this.cellLayer)) this.map.removeLayer(this.cellLayer);
+    } else if (this.layers.cells) {
       if (!this.map.hasLayer(this.cellLayer)) this.cellLayer.addTo(this.map);
     } else if (this.map.hasLayer(this.cellLayer)) {
       this.map.removeLayer(this.cellLayer);

@@ -32,18 +32,37 @@ export function shiftDays(value, days) {
 
 export function readInitialState() {
   const query = new URLSearchParams(window.location.search);
+  const horizonRaw = query.get("horizon");
   return {
     start: query.get("start") || "",
     end: query.get("end") || "",
     province: query.get("province") || "",
+    mode: query.get("mode") === "prediksi" ? "prediksi" : "analitik",
+    predDate: query.get("pred_date") || "",
+    horizon:
+      horizonRaw === "1" || horizonRaw === "2" ? Number(horizonRaw) : 0,
   };
 }
 
-export function writeState({ start, end, province }) {
-  if (!start || !end) return;
+export function writeState({
+  start,
+  end,
+  province,
+  mode,
+  predDate,
+  horizon,
+}) {
   const query = new URLSearchParams();
-  query.set("start", start);
-  query.set("end", end);
+  if (start) query.set("start", start);
+  if (end) query.set("end", end);
   if (province) query.set("province", province);
-  window.history.replaceState(null, "", `?${query.toString()}`);
+  if (mode) query.set("mode", mode);
+  if (predDate) query.set("pred_date", predDate);
+  if (mode === "prediksi") query.set("horizon", String(horizon ?? 0));
+  const queryString = query.toString();
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${queryString ? `?${queryString}` : ""}`,
+  );
 }

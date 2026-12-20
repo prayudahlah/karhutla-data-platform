@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getJson, nf, shiftDays, sum } from "./lib";
 import { useChartTooltip } from "./chartTooltip";
 import Kpis from "./components/Kpis";
-import MapPanel from "./components/MapPanel";
 import TrendPanel from "./components/TrendPanel";
 import RankPanel from "./components/RankPanel";
 import TierBreakdown from "./components/TierBreakdown";
@@ -51,7 +50,6 @@ export default function App() {
   const [summary, setSummary] = useState([]);
   const [daily, setDaily] = useState([]);
   const [monthly, setMonthly] = useState([]);
-  const [cells, setCells] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [prediction, setPrediction] = useState(null);
@@ -137,33 +135,22 @@ export default function App() {
     });
     if (applied.province) query.set("province", applied.province);
 
-    const cellQuery = new URLSearchParams({
-      start: applied.start,
-      end: applied.end,
-      limit: "1000",
-      min_hotspot: "1",
-    });
-    if (applied.province) cellQuery.set("province", applied.province);
-
     Promise.all([
       getJson(`/hotspots/summary?${query.toString()}`),
       getJson(`/hotspots/daily/total?${query.toString()}&limit=1000`),
       getJson("/burn-scar/monthly?limit=1000"),
-      getJson(`/cells/hotspots?${cellQuery.toString()}`).catch(() => ({ rows: [] })),
     ])
-      .then(([summaryData, dailyData, monthlyData, cellData]) => {
+      .then(([summaryData, dailyData, monthlyData]) => {
         if (!alive) return;
         setSummary(summaryData.rows || []);
         setDaily(dailyData.rows || []);
         setMonthly(monthlyData.rows || []);
-        setCells(cellData.rows || []);
       })
       .catch((err) => {
         if (!alive) return;
         setSummary([]);
         setDaily([]);
         setMonthly([]);
-        setCells([]);
         setError(err.message);
       })
       .finally(() => {
@@ -324,10 +311,13 @@ export default function App() {
 
         {tab === "sebaran" && (
           <section className="dash-tabpanel" role="tabpanel">
+            <div className="dash-panel-nav">
+              <span>Eksplorasi peta hotspot, kualitas udara, cuaca, dan prediksi ada di halaman Peta.</span>
+              <a className="dash-panel-link" href="/peta?mode=analitik">Buka Peta Analitik &rarr;</a>
+            </div>
             <Kpis summary={summary} daily={daily} monthly={monthly} start={applied.start} end={applied.end} />
 
             <div className="dash-grid">
-              <MapPanel cells={cells} summary={summary} start={applied.start} end={applied.end} />
               <TrendPanel daily={daily} />
               <RankPanel
                 title="Top 10 provinsi penyumbang hotspot"
@@ -364,6 +354,10 @@ export default function App() {
 
         {tab === "prediksi" && (
           <section className="dash-tabpanel" role="tabpanel">
+            <div className="dash-panel-nav">
+              <span>Peta sebaran risiko ML kini tersedia di halaman Peta mode Prediksi.</span>
+              <a className="dash-panel-link" href="/peta?mode=prediksi">Buka Peta Prediksi &rarr;</a>
+            </div>
             <PredictionTab
               prediction={prediction}
               loading={predictionLoading}

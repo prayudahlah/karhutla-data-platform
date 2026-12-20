@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { dateLong, decimal, nf } from "../lib";
 import { tipData } from "../chartTooltip";
-import PredictionMap from "./PredictionMap";
 
 const HORIZONS = [
   { value: 0, label: "H+0", hint: "H+0 = hari yang sama dengan tanggal prediksi" },
@@ -182,8 +181,7 @@ export default function PredictionTab({
             tampilan ini otomatis terisi tanpa perlu mengubah dashboard.
           </p>
           <ul className="pred-empty-list">
-            <li>Peta sebaran sel risiko prediksi</li>
-            <li>Horizontal bar chart per tingkat risiko</li>
+                        <li>Horizontal bar chart per tingkat risiko</li>
             <li>Ranking provinsi dan sel berisiko tertinggi</li>
           </ul>
         </article>
@@ -257,8 +255,6 @@ export default function PredictionTab({
           </div>
 
           <div className="dash-grid">
-            <PredictionMap rows={model.validRows} horizon={model.shownHorizon} />
-
             <article className="dash-panel span-5">
               <div className="dash-head">
                 <h2 className="dash-title">Sebaran tingkat risiko</h2>
@@ -303,7 +299,7 @@ export default function PredictionTab({
               </p>
             </article>
 
-            <article className="dash-panel span-6">
+            <article className="dash-panel span-7">
               <div className="dash-head">
                 <h2 className="dash-title">Provinsi paling berisiko</h2>
                 <span className="dash-badge">
@@ -374,7 +370,7 @@ export default function PredictionTab({
               )}
             </article>
 
-            <article className="dash-panel span-6">
+            <article className="dash-panel span-12 pred-top-cells-panel">
               <div className="dash-head">
                 <h2 className="dash-title">Sel dengan skor risiko tertinggi</h2>
                 <span className="dash-badge">

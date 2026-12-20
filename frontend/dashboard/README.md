@@ -26,7 +26,7 @@ serving lebih dulu.
 
 - `src/App.jsx` — filter, fetch, tab, tema
 - `src/components/Kpis.jsx` — lima KPI + sparkline + bar tier
-- `src/components/MapPanel.jsx` — peta SVG sel hotspot
+- Eksplorasi peta hotspot dan prediksi interaktif dipindahkan ke halaman `/peta` (mode Analitik & Prediksi)
 - `src/components/TrendPanel.jsx` — tren harian + rata-rata 7 hari
 - `src/components/RankPanel.jsx` — top provinsi (hotspot dan scar)
 - `src/components/DonutPanel.jsx` — komposisi tier
