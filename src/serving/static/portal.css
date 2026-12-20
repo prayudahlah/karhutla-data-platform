@@ -327,6 +327,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+#layanan .tiles { grid-template-columns: repeat(4, 1fr); }
 .tile {
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -735,7 +736,7 @@ details.raw pre.code { margin: 8px 0 0; max-height: 320px; }
   .shell, .site-nav, .hero-inner, .stats, .section, .closing, .site-footer { padding-left: 1.5rem; padding-right: 1.5rem; }
   .site-nav { grid-template-columns: 1fr auto; }
   .navlinks { display: none; }
-  .stats, .levels, .tiles, .layers { grid-template-columns: repeat(2, 1fr); }
+  .stats, .levels, .tiles, .layers, #layanan .tiles { grid-template-columns: repeat(2, 1fr); }
   .split { grid-template-columns: 1fr; gap: 32px; }
   .focus-lists { grid-template-columns: 1fr; }
   .hero { min-height: auto; }
@@ -764,7 +765,7 @@ details.raw pre.code { margin: 8px 0 0; max-height: 320px; }
 }
 
 @media (max-width: 620px) {
-  .stats, .levels, .tiles, .layers { grid-template-columns: 1fr; }
+  .stats, .levels, .tiles, .layers, #layanan .tiles { grid-template-columns: 1fr; }
   .page-head h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
   .site-footer .footer-note { flex-basis: 100%; border-left: 0; padding-left: 0; }
   .table-wrap table.data.edge-table { min-width: 0; }
