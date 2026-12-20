@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { compact, dateLong, nf } from "../lib";
 import { tipData } from "../chartTooltip";
 
-const W = 720;
-const H = 270;
-const PAD = { l: 46, r: 18, t: 18, b: 36 };
+const W = 440;
+const H = 220;
+const PAD = { l: 56, r: 20, t: 16, b: 32 };
 
 export default function TrendPanel({ daily }) {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -47,7 +47,7 @@ export default function TrendPanel({ daily }) {
     : "—";
 
   return (
-    <article className="dash-panel span-12">
+    <article className="dash-panel span-4">
       <div className="dash-head">
         <h2 className="dash-title">Tren hotspot harian</h2>
         <span className="dash-badge">{badge}</span>
@@ -69,7 +69,7 @@ export default function TrendPanel({ daily }) {
                     strokeOpacity=".55"
                     strokeDasharray={ratio === 0 ? "0" : "3 5"}
                   />
-                  <text x={PAD.l - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--label)">
+                  <text x={PAD.l - 8} y={y + 3.5} textAnchor="end" fontSize="11" fill="var(--label)">
                     {compact.format(model.max * ratio)}
                   </text>
                 </g>
@@ -91,7 +91,7 @@ export default function TrendPanel({ daily }) {
                 x={model.x(i)}
                 y={H - 12}
                 textAnchor="middle"
-                fontSize="10"
+                fontSize="11"
                 fill="var(--label)"
               >
                 {dateLong(daily[i]?.date).replace(/ \d{4}$/, "")}

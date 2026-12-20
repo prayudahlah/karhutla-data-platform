@@ -11,7 +11,7 @@ const HORIZONS = [
   {
     value: 2,
     label: "Risiko 3 hari",
-    hint: "D?D+2: risiko hotspot kuat/sedang pada D, D+1, atau D+2 ? termasuk hari D, bukan early warning murni",
+    hint: "D–D+2: risiko hotspot kuat/sedang pada D, D+1, atau D+2 — termasuk hari D, bukan early warning murni",
   },
 ];
 
@@ -120,7 +120,7 @@ export default function PredictionTab({
   }, [prediction, horizon]);
 
   const hasData = Boolean(prediction && model.total > 0);
-  const horizonShort = model.shownHorizon === 2 ? "D?D+2" : "D";
+  const horizonShort = model.shownHorizon === 2 ? "D–D+2" : "D";
   const activeHorizon = HORIZONS.find((item) => item.value === horizon) || HORIZONS[0];
 
   return (
@@ -130,7 +130,7 @@ export default function PredictionTab({
           <h2 className="tab-title">Prediksi risiko ML</h2>
           <p className="tab-sub">
             Hasil model memetakan sel grid yang perlu diprioritaskan. Pilih Same-day (D)
-            atau Risiko 3 hari (D?D+2); D?D+2 mencakup hari D sampai D+2.
+            atau Risiko 3 hari (D–D+2); D–D+2 mencakup hari D sampai D+2.
           </p>
         </div>
         <div className="pred-horizon-wrap">
@@ -151,7 +151,7 @@ export default function PredictionTab({
               </button>
             ))}
           </div>
-          <span className="pred-horizon-note">Same-day (D) = hari D ? Risiko 3 hari = D?D+2 (termasuk D)</span>
+          <span className="pred-horizon-note">Same-day (D) = hari D · Risiko 3 hari = D–D+2 (termasuk D)</span>
         </div>
       </div>
 
@@ -185,14 +185,10 @@ export default function PredictionTab({
             <span className="dash-badge">Menunggu data</span>
           </div>
           <p className="pred-copy">
-            Tabel prediksi ML <span className="mono">risk_prediction_daily</span> belum berisi
-            baris untuk jenis prediksi ini. Begitu pipeline inferensi selesai menulis hasilnya ke Gold,
-            tampilan ini otomatis terisi tanpa perlu mengubah dashboard.
+            Hasil prediksi untuk horizon ini belum tersedia. Begitu model selesai
+            menghasilkan prediksi terbaru, ringkasan risiko, provinsi prioritas, dan sel
+            berisiko tertinggi akan tampil otomatis di sini.
           </p>
-          <ul className="pred-empty-list">
-                        <li>Horizontal bar chart per tingkat risiko</li>
-            <li>Ranking provinsi dan sel berisiko tertinggi</li>
-          </ul>
         </article>
       )}
 

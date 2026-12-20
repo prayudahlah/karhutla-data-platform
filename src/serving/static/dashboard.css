@@ -581,10 +581,10 @@ html[data-theme="light"] .dash-panel:hover {
 
 .chart-frame {
   width: 100%;
-  aspect-ratio: 640 / 260;
+  aspect-ratio: 2 / 1;
   min-height: 0;
 }
-.chart-frame.frp { aspect-ratio: 640 / 260; }
+.chart-frame.frp { aspect-ratio: 2 / 1; }
 .chart-frame svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chart-legend {
   display: flex;
@@ -1075,14 +1075,14 @@ html[data-theme="light"] .map-focus {
   .dash-hero h1 { font-size: 2rem; }
   .dash-form-row { grid-template-columns: 1fr 1fr; }
   .dash-grid { gap: 14px; }
-  .dash-tabbar { flex-wrap: wrap; }
-  .dash-controlbar .dash-tabbar { padding-right: 46px; }
-  .theme-toggle {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    margin-left: 0;
+  .dash-tabbar { flex-wrap: nowrap; gap: 6px; }
+  .dash-controlbar .dash-tabbar { padding-right: 0; }
+  .dash-controlbar .dash-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
   }
+  .dash-tab { padding: 0 5px; font-size: 0.78rem; }
   .map-chips { display: none; }
   .map-frame {
     aspect-ratio: auto;
@@ -1115,7 +1115,7 @@ html[data-theme="light"] .map-focus {
     background: transparent;
   }
   .theme-label { display: none; }
-  .theme-toggle { padding: 0 9px; }
+  .theme-toggle { margin-left: 0; padding: 0 9px; }
 }
 
 @media (max-width: 520px) {
@@ -1137,7 +1137,7 @@ html[data-theme="light"] .map-focus {
 
 .site-footer { margin-top: 36px; padding-bottom: 32px; }
 
-/* Desktop one-screen: 5 KPI cards + 4 visuals in a 2x2 grid. */
+/* Desktop: 6 panel ringkasan dalam grid 3 atas x 3 bawah. */
 @media (min-width: 1201px) {
   .dash-hero-inner { padding: 14px clamp(32px, 4vw, 64px) 19px; text-align: center; }
   .dash-hero .breadcrumb { display: none; }
@@ -1160,16 +1160,16 @@ html[data-theme="light"] .map-focus {
   .tab-kpi { height: 74px; min-height: 74px; padding: 6px 10px; overflow: hidden; }
   .tab-kpi b { margin-top: 3px; font-size: 1.2rem; }
   .tab-kpi.accent b { font-size: clamp(1.42rem, 1.55vw, 1.6rem); }
-  .kpi-sub { margin-top: 2px; font-size: 0.58rem; -webkit-line-clamp: 1; }
+  .kpi-sub { margin-top: 2px; font-size: 0.64rem; -webkit-line-clamp: 1; }
   .kpi-spark { top: 7px; right: 8px; width: 54px; height: 15px; }
   .kpi-tier { height: 3px; margin-top: 4px; }
 
-  .dash-grid { gap: 9px; }
-  .dash-panel { padding: 11px 13px 9px; }
-  .dash-head { margin-bottom: 6px; }
-  .dash-title { font-size: 1.08rem; }
-  .dash-badge { padding: 2px 6px; font-size: 0.58rem; }
-  .panel-note { margin-top: 4px; padding-top: 4px; font-size: 0.6rem; }
+  .dash-grid { gap: 14px; }
+  .dash-panel { padding: 16px 18px 14px; }
+  .dash-head { margin-bottom: 12px; }
+  .dash-title { font-size: 1.2rem; }
+  .dash-badge { padding: 3px 8px; font-size: 0.66rem; }
+  .panel-note { margin-top: 12px; padding-top: 10px; font-size: 0.72rem; }
 
   .map-frame { height: 230px; aspect-ratio: auto; margin-bottom: 4px; }
   .map-focus { top: 7px; right: 7px; width: 140px; padding: 7px 8px; }
@@ -1183,21 +1183,21 @@ html[data-theme="light"] .map-focus {
   .map-chip b { font-size: 0.6rem; }
   .map-legend { bottom: 7px; left: auto; right: 7px; gap: 6px; padding: 3px 6px; font-size: 0.52rem; }
 
-  .donut-svg { width: 140px; }
-  .donut-wrap { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; }
-  .donut-legend { flex: 1; max-width: none; gap: 4px; margin-top: 0; }
-  .donut-item { font-size: 0.62rem; }
-  .donut-item b { font-size: 0.6rem; }
-  .donut-item small { font-size: 0.52rem; }
+  .donut-svg { width: 148px; }
+  .donut-wrap { flex-direction: row; align-items: center; justify-content: flex-start; gap: 18px; }
+  .donut-legend { flex: 1; max-width: none; gap: 7px; margin-top: 0; }
+  .donut-item { font-size: 0.72rem; }
+  .donut-item b { font-size: 0.68rem; }
+  .donut-item small { font-size: 0.58rem; }
 
 
-  .rank-list { gap: 0; padding-block: 0; }
-  .rank-row { gap: 0 6px; }
-  .rank-no { font-size: 0.58rem; line-height: 1.15; }
-  .rank-name { font-size: 0.66rem; line-height: 1.11; }
-  .rank-val { font-size: 0.62rem; line-height: 1.15; }
-  .rank-val small { font-size: 0.52rem; }
-  .rank-track { height: 3px; margin-top: 1px; }
+  .rank-list { gap: 5px; padding-block: 0; }
+  .rank-row { gap: 3px 8px; }
+  .rank-no { font-size: 0.64rem; line-height: 1.2; }
+  .rank-name { font-size: 0.78rem; line-height: 1.2; }
+  .rank-val { font-size: 0.72rem; line-height: 1.2; }
+  .rank-val small { font-size: 0.6rem; }
+  .rank-track { height: 4px; margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1375,34 +1375,6 @@ html[data-theme="light"] .map-focus {
 .pred-horizon-note { color: var(--label); font-size: 0.68rem; line-height: 1.4; text-align: right; }
 .pred-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
 .pred-empty { border-style: dashed; }
-.pred-empty-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pred-empty-list li {
-  position: relative;
-  padding: 9px 11px 9px 26px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-  background: var(--panel-2);
-  color: var(--body);
-  font-size: 0.76rem;
-  line-height: 1.4;
-}
-.pred-empty-list li::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  left: 11px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--amber);
-}
 .pred-retry { align-self: flex-start; margin-top: 12px; }
 .pred-stack {
   display: flex;
@@ -1435,7 +1407,6 @@ html[data-theme="light"] .map-focus {
 @media (max-width: 700px) {
   .pred-horizon-wrap { align-items: flex-start; width: 100%; }
   .pred-horizon-note { text-align: left; white-space: normal; }
-  .pred-empty-list { grid-template-columns: 1fr; }
 }
 
 /* Delta hari-ke-hari pada KPI. */
@@ -1619,41 +1590,6 @@ table.data.province-table td.province-empty {
 @media (min-width: 1201px) {
   .province-sort { padding: 7px 10px; }
   table.data.province-table td { padding: 7px 10px; }
-}
-
-/* Navigasi silang dashboard -> peta dan layout setelah peta dipindah */
-.dash-panel-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  margin: 2px 0 12px;
-  padding: 9px 12px;
-  border: 1px solid var(--line-soft, rgba(255, 255, 255, 0.08));
-  border-radius: 11px;
-  background: var(--panel);
-  color: var(--label);
-  font-size: 0.72rem;
-}
-
-.dash-panel-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border: 1px solid rgba(255, 138, 61, 0.42);
-  border-radius: 9px;
-  background: rgba(255, 138, 61, 0.13);
-  color: var(--text);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.dash-panel-link:hover {
-  background: rgba(255, 138, 61, 0.22);
 }
 
 .pred-top-cells-panel .pred-cell-bars {

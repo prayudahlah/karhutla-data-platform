@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getJson, nf, shiftDays, sum } from "./lib";
+import { getJson, nf, sum } from "./lib";
 import { useChartTooltip } from "./chartTooltip";
 import Kpis from "./components/Kpis";
 import TrendPanel from "./components/TrendPanel";
@@ -10,13 +10,14 @@ import FrpRanking from "./components/FrpRanking";
 import PredictionTab from "./components/PredictionTab";
 import ProvinceTable from "./components/ProvinceTable";
 
-const FALLBACK_RANGE = { start: "2026-12-06", end: "2026-12-12", province: "" };
+// Rentang default mengikuti dataset lengkap September 2026 (sama dengan dashboard klasik).
+const DEFAULT_RANGE = { start: "2026-09-01", end: "2026-09-30", province: "" };
 
 function readRangeFromUrl() {
   const query = new URLSearchParams(window.location.search);
   return {
-    start: query.get("start") || "",
-    end: query.get("end") || "",
+    start: query.get("start") || DEFAULT_RANGE.start,
+    end: query.get("end") || DEFAULT_RANGE.end,
     province: query.get("province") || "",
   };
 }
@@ -97,32 +98,6 @@ export default function App() {
     };
   }, [predictionHorizon, predictionNonce]);
 
-  // Rentang awal mengikuti URL, atau tanggal terakhir yang ada di Gold.
-  useEffect(() => {
-    if (applied.start && applied.end) return;
-    let alive = true;
-    getJson("/hotspots/summary")
-      .then((data) => {
-        if (!alive) return;
-        const last = (data.rows || []).reduce(
-          (acc, row) => (row.last_date && row.last_date > acc ? row.last_date : acc),
-          "",
-        );
-        const end = last || FALLBACK_RANGE.end;
-        const next = { start: shiftDays(end, -6), end, province: "" };
-        setApplied(next);
-        setDraft(next);
-      })
-      .catch(() => {
-        if (!alive) return;
-        setApplied(FALLBACK_RANGE);
-        setDraft(FALLBACK_RANGE);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   useEffect(() => {
     if (!applied.start || !applied.end) return;
     let alive = true;
@@ -177,8 +152,6 @@ export default function App() {
         })),
     [summary, totalHotspot],
   );
-
-  const topShare = topItems[0]?.share || 0;
 
   const scarItems = useMemo(() => {
     const startMonth = applied.start.slice(0, 7);
@@ -311,10 +284,6 @@ export default function App() {
 
         {tab === "sebaran" && (
           <section className="dash-tabpanel" role="tabpanel">
-            <div className="dash-panel-nav">
-              <span>Eksplorasi peta hotspot, kualitas udara, cuaca, dan prediksi ada di halaman Peta.</span>
-              <a className="dash-panel-link" href="/peta?mode=analitik">Buka Peta Analitik &rarr;</a>
-            </div>
             <Kpis summary={summary} daily={daily} monthly={monthly} start={applied.start} end={applied.end} />
 
             <div className="dash-grid">
@@ -323,12 +292,11 @@ export default function App() {
                 title="Top 10 provinsi penyumbang hotspot"
                 items={topItems}
                 unit="hotspot"
+                empty="Belum ada hotspot pada rentang ini."
                 note={
-                  topItems.length
-                    ? `Top 10 = ${nf.format(
-                        Math.round(topItems.reduce((acc, item) => acc + item.share, 0)),
-                      )}% · ${Math.max(0, summary.length - 10)} provinsi sisanya`
-                    : "Belum ada data pada rentang ini."
+                  `Top 10 = ${nf.format(
+                    Math.round(topItems.reduce((acc, item) => acc + item.share, 0)),
+                  )}% · ${Math.max(0, summary.length - 10)} provinsi sisanya`
                 }
               />
               <TierBreakdown summary={summary} />
@@ -338,12 +306,11 @@ export default function App() {
                 decimals={1}
                 unit="km²"
                 gold
+                empty="Belum ada data scar pada rentang ini."
                 note={
-                  scarItems.length
-                    ? `${nf.format(
-                        Math.round(scarItems.reduce((acc, item) => acc + item.value, 0) * 10) / 10,
-                      )} km² · ${scarItems.length} provinsi teratas`
-                    : "Belum ada data scar pada rentang ini."
+                  `${nf.format(
+                    Math.round(scarItems.reduce((acc, item) => acc + item.value, 0) * 10) / 10,
+                  )} km² · ${scarItems.length} provinsi teratas`
                 }
               />
               <FrpChart daily={daily} />
@@ -354,10 +321,6 @@ export default function App() {
 
         {tab === "prediksi" && (
           <section className="dash-tabpanel" role="tabpanel">
-            <div className="dash-panel-nav">
-              <span>Peta sebaran risiko ML kini tersedia di halaman Peta mode Prediksi.</span>
-              <a className="dash-panel-link" href="/peta?mode=prediksi">Buka Peta Prediksi &rarr;</a>
-            </div>
             <PredictionTab
               prediction={prediction}
               loading={predictionLoading}
@@ -381,13 +344,6 @@ export default function App() {
             </div>
           </section>
         )}
-
-        <p className="panel-note" style={{ marginTop: 14 }}>
-          {tab !== "prediksi" && topShare
-            ? `Provinsi teratas menyumbang ${topShare.toFixed(1)}% hotspot. `
-            : ""}
-          Data bersifat indikatif, bukan peringatan resmi.
-        </p>
       </div>
 
       <div

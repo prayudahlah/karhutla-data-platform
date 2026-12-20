@@ -2,9 +2,9 @@ import { useState } from "react";
 import { compact, dateLong, decimal, nf } from "../lib";
 import { tipData } from "../chartTooltip";
 
-const W = 640;
-const H = 260;
-const PAD = { l: 54, r: 18, t: 22, b: 34 };
+const W = 440;
+const H = 220;
+const PAD = { l: 60, r: 20, t: 18, b: 30 };
 
 export default function FrpChart({ daily }) {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -32,7 +32,7 @@ export default function FrpChart({ daily }) {
     : "";
 
   return (
-    <article className="dash-panel span-6">
+    <article className="dash-panel span-4">
       <div className="dash-head">
         <h2 className="dash-title">FRP harian (MW)</h2>
         <span className="dash-badge">
@@ -54,7 +54,7 @@ export default function FrpChart({ daily }) {
             return (
               <g key={fraction}>
                 <line x1={PAD.l} x2={W - PAD.r} y1={gy} y2={gy} stroke="var(--line)" strokeWidth="1" opacity=".6" />
-                <text x={PAD.l - 8} y={gy + 3.5} textAnchor="end" fontSize="9" fill="var(--label)">
+                <text x={PAD.l - 8} y={gy + 3.5} textAnchor="end" fontSize="11" fill="var(--label)">
                   {compact.format(max * fraction)}
                 </text>
               </g>
@@ -101,7 +101,7 @@ export default function FrpChart({ daily }) {
 
           {rows.length > 0 &&
             [...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1])].map((i) => (
-              <text key={`x-${i}`} x={x(i)} y={H - 10} textAnchor="middle" fontSize="9" fill="var(--label)">
+              <text key={`x-${i}`} x={x(i)} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--label)">
                 {dateLong(rows[i].date).replace(/ \d{4}$/, "")}
               </text>
             ))}
@@ -131,7 +131,7 @@ export default function FrpChart({ daily }) {
             ))}
 
           {!rows.length && (
-            <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--label)" fontSize="12">
+            <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--label)" fontSize="13">
               Tidak ada data.
             </text>
           )}

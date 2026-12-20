@@ -23,7 +23,7 @@ export default function FrpRanking({ summary }) {
   const largest = Math.max(1, ...model.top.map((row) => row.value));
 
   return (
-    <article className="dash-panel span-6">
+    <article className="dash-panel span-4">
       <div className="dash-head">
         <h2 className="dash-title">Provinsi dengan FRP tertinggi</h2>
         <span className="dash-badge">
