@@ -8,9 +8,9 @@
 #                        Alertmanager, Grafana, Loki, Alloy, metadata sync
 #
 # Command per node (dari root repo):
-#   Aul    : docker compose --env-file .env -f compose/distributed.yml --profile stream up -d --build
-#   Rambat : docker compose --env-file .env -f compose/distributed.yml --profile batch up -d --build
-#   Yuda   : docker compose --env-file .env -f compose/distributed.yml --profile interface up -d --build
+#   Aul    : docker compose --env-file .env.stream -f compose/distributed.yml --profile stream up -d --build
+#   Rambat : docker compose --env-file .env.batch -f compose/distributed.yml --profile batch up -d --build
+#   Yuda   : docker compose --env-file .env.interface -f compose/distributed.yml --profile interface up -d --build
 #
 # File ini standalone (tidak memakai local.override.yml / base.yml terpisah).
 
@@ -159,7 +159,7 @@ services:
       redpanda-init:
         condition: service_completed_successfully
     env_file:
-      - path: ../.env
+      - path: ../.env.stream
         required: false
     environment:
       DATA_DIR: /app/data
@@ -204,7 +204,7 @@ services:
     cpus: 1.0
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     env_file:
-      - path: ../.env
+      - path: ../.env.batch
         required: false
     volumes:
       - ../infra/garage/garage.toml:/etc/garage.toml:ro
@@ -296,7 +296,7 @@ services:
       garage:
         condition: service_healthy
     env_file:
-      - path: ../.env
+      - path: ../.env.batch
         required: false
     environment:
       DATA_DIR: /app/data
@@ -415,7 +415,7 @@ services:
       prefect-server:
         condition: service_healthy
     env_file:
-      - path: ../.env
+      - path: ../.env.batch
         required: false
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
@@ -516,7 +516,7 @@ services:
     mem_limit: 1g
     cpus: 1.0
     env_file:
-      - path: ../.env
+      - path: ../.env.interface
         required: false
     environment:
       GOLD_PUBLISH_ROOT: /app/data/gold/published

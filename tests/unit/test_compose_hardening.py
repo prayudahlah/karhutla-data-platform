@@ -134,3 +134,8 @@ def test_distributed_compose_assigns_three_node_profiles() -> None:
     assert "EXTERNAL://${STREAM_HOST:-stream}:19092" in " ".join(
         services["redpanda"]["command"]
     )
+    assert services["producer"]["env_file"][0]["path"] == "../.env.stream"
+    assert services["consumer"]["env_file"][0]["path"] == "../.env.batch"
+    assert services["garage"]["env_file"][0]["path"] == "../.env.batch"
+    assert services["prefect-worker"]["env_file"][0]["path"] == "../.env.batch"
+    assert services["api"]["env_file"][0]["path"] == "../.env.interface"

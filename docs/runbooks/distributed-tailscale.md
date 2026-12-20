@@ -11,15 +11,11 @@ Mode ini memisahkan stack menjadi tiga node dengan **Tailscale MagicDNS**:
 File Compose tunggal: **`compose/distributed.yml`** (standalone, tidak memakai
 `compose/local.override.yml`).
 
-File template env `.env.stream`, `.env.interface`, `.env.batch` disiapkan di mesin Ram bat dan dikirim lewat kanal aman; file tersebut **tidak di-commit ke Git** (gitignored). Salin ke `.env` setelah diterima:
-
-- `.env.stream` → untuk Aul
-- `.env.interface` → untuk Yuda
-- `.env.batch` → tambahan untuk `.env` Ram bat (jangan menimpa `.env` lama)
-
-> File `.env.*` **tidak di-commit ke Git** (gitignored). Jangan menaruh secret
-> asli di file yang akan dibagikan lewat kanal publik. Salin/timpa ke `.env`
-> setelah diterima, lalu isi secret di `.env` yang gitignored.
+File env `.env.stream`, `.env.interface`, `.env.batch` sudah diisi di mesin
+Ram bat (masing-masing untuk Aul, Yuda, dan Ram bat) dan dikirim lewat kanal
+aman; file tersebut **tidak di-commit ke Git** (gitignored). Letakkan file di
+root repo, lalu langsung jalankan Compose dengan `--env-file .env.<node>` ?
+tidak perlu disalin ke `.env`.
 
 ## Prasyarat semua laptop
 
@@ -33,7 +29,7 @@ File template env `.env.stream`, `.env.interface`, `.env.batch` disiapkan di mes
    ping batch
    ping interface
    ```
-5. Template env memakai `NODE_BIND_ADDR=0.0.0.0` agar praktik cepat. Untuk
+5. File `.env.*` memakai `NODE_BIND_ADDR=0.0.0.0` agar praktik cepat. Untuk
    membatasi port hanya ke Tailnet, ganti nilainya dengan `tailscale ip -4`
    (dan sesuaikan host worker Ram bat bila memakai IP spesifik).
 
@@ -41,28 +37,17 @@ File template env `.env.stream`, `.env.interface`, `.env.batch` disiapkan di mes
 
 ```powershell
 git pull origin dev
-Copy-Item .env.stream .env
-notepad .env
+# letakkan file .env.stream dari Ram bat di root repo
 ```
 
-Isi minimal di `.env` Aul:
-
-```env
-NODE_BIND_ADDR=0.0.0.0
-STREAM_HOST=stream
-BATCH_HOST=batch
-INTERFACE_HOST=interface
-FIRMS_MAP_KEY=<kunci FIRMS Aul>
-# Telegram opsional
-```
-
-Jalankan:
+File `.env.stream` sudah berisi host MagicDNS `stream`/`batch`/`interface`
+beserta kredensial yang diperlukan. Jalankan langsung:
 
 ```powershell
 New-Item -ItemType Directory -Force stream\data | Out-Null
-docker compose --env-file .env -f compose/distributed.yml --profile stream config --quiet
-docker compose --env-file .env -f compose/distributed.yml --profile stream up -d --build
-docker compose --env-file .env -f compose/distributed.yml --profile stream ps
+docker compose --env-file .env.stream -f compose/distributed.yml --profile stream config --quiet
+docker compose --env-file .env.stream -f compose/distributed.yml --profile stream up -d --build
+docker compose --env-file .env.stream -f compose/distributed.yml --profile stream ps
 ```
 
 Verifikasi dari laptop lain:
@@ -78,24 +63,9 @@ lokal tetap memakai internal `redpanda:9092`.
 
 ## 2. Laptop Ram bat — `batch` (profile `batch`, node utama data)
 
-Laptop ini sudah memiliki data/volume. **Jangan timpa `.env` lama**; tambahkan
-variabel distributed dari `.env.batch` ke `.env` yang sudah ada. Nilai penting:
-
-```env
-NODE_BIND_ADDR=0.0.0.0
-BATCH_HOST=batch
-STREAM_HOST=stream
-INTERFACE_HOST=interface
-POSTGRES_HOST_PORT=15432
-POSTGRES_USER=karhutla
-POSTGRES_DB=karhutla
-POSTGRES_PASSWORD=<sama dengan .env lama>
-PREFECT_HOST_PORT=4200
-MLFLOW_HOST_PORT=5000
-CONSUMER_METRICS_PORT=9102
-METADATA_EXPORT_PORT=9080
-REDPANDA_EXTERNAL_PORT=19092
-```
+Laptop ini sudah memiliki data/volume. File `.env.batch` adalah salinan lengkap
+`.env` lokal + variabel distributed (berisi secret; hanya untuk Ram bat, jangan
+dibagikan ke laptop lain). Jalankan langsung dengan `--env-file .env.batch`.
 
 Hentikan stack lokal lama terlebih dahulu **tanpa `-v`** agar container/port
 tidak bentrok dan volume/data tetap aman, lalu jalankan:
@@ -103,9 +73,9 @@ tidak bentrok dan volume/data tetap aman, lalu jalankan:
 ```powershell
 git pull origin dev
 
-docker compose --env-file .env -f compose/distributed.yml --profile batch config --quiet
-docker compose --env-file .env -f compose/distributed.yml --profile batch up -d --build
-docker compose --env-file .env -f compose/distributed.yml --profile batch ps
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch config --quiet
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch up -d --build
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch ps
 ```
 
 Jalankan worker Prefect host Windows seperti biasa (katalog Iceberg lokal masih
@@ -129,7 +99,7 @@ Verifikasi:
 
 ```powershell
 Test-NetConnection stream -Port 19092
-docker compose --env-file .env -f compose/distributed.yml --profile batch logs -f consumer
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch logs -f consumer
 curl http://localhost:9102/metrics
 curl http://localhost:9080/healthz
 ```
@@ -138,34 +108,21 @@ curl http://localhost:9080/healthz
 
 ```powershell
 git pull origin dev
-Copy-Item .env.interface .env
-notepad .env
+# letakkan file .env.interface dari Ram bat di root repo
 ```
 
-Isi minimal di `.env` Yuda:
+File `.env.interface` sudah berisi host MagicDNS dan kredensial Postgres yang
+sama dengan Ram bat. `AUTH_REQUIRED=false` dan Grafana anonim read-only dipakai
+untuk praktik cepat di Tailnet tertutup; untuk produksi aktifkan kembali
+SSO/Caddy/Authelia dan batasi akses sesuai `docs/security.md` /
+`docs/access-matrix.md`.
 
-```env
-NODE_BIND_ADDR=0.0.0.0
-INTERFACE_HOST=interface
-BATCH_HOST=batch
-STREAM_HOST=stream
-POSTGRES_HOST_PORT=15432
-POSTGRES_USER=karhutla
-POSTGRES_DB=karhutla
-POSTGRES_PASSWORD=<sama dengan .env Ram bat>
-AUTH_REQUIRED=false
-```
-
-`AUTH_REQUIRED=false` dan Grafana anonim read-only dipakai untuk praktik cepat
-di Tailnet tertutup. Untuk produksi, aktifkan kembali SSO/Caddy/Authelia dan
-batasi akses sesuai `docs/security.md` / `docs/access-matrix.md`.
-
-Jalankan:
+Jalankan langsung:
 
 ```powershell
-docker compose --env-file .env -f compose/distributed.yml --profile interface config --quiet
-docker compose --env-file .env -f compose/distributed.yml --profile interface up -d --build
-docker compose --env-file .env -f compose/distributed.yml --profile interface ps
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface config --quiet
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface up -d --build
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface ps
 ```
 
 Yuda **tidak perlu menyalin `data/`**. Service `metadata-sync` (alpine) otomatis
@@ -225,7 +182,9 @@ Cek alur:
 Hentikan per laptop:
 
 ```powershell
-docker compose --env-file .env -f compose/distributed.yml --profile <profil> down
+docker compose --env-file .env.stream -f compose/distributed.yml --profile stream down          # Aul
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch down           # Ram bat
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface down   # Yuda
 ```
 
 - **Jangan `down -v` di Ram bat** — volume berisi data Garage, Postgres,
