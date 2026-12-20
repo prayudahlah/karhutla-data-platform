@@ -78,6 +78,25 @@ docker compose --env-file .env.batch -f compose/distributed.yml --profile batch 
 docker compose --env-file .env.batch -f compose/distributed.yml --profile batch ps
 ```
 
+Untuk SSO melalui Caddy, tambahkan URL publik Prefect pada `.env.batch`
+(tanpa slash di akhir):
+
+```env
+PREFECT_PUBLIC_URL=https://prefect.100.72.241.20.nip.io:18443
+```
+
+Jika Prefect sudah berjalan, cukup buat ulang server ketika tidak ada job
+aktif. Worker tetap menggunakan API internal yang sama.
+
+```powershell
+docker compose --env-file .env.batch -f compose/distributed.yml --profile batch up -d --force-recreate prefect-server
+```
+
+Batasi port host 4200 dan 15000 pada firewall/ACL tailnet node batch hanya
+untuk node interface dan klien internal yang benar-benar diperlukan. Binding
+ke IP Tailscale saja tidak membatasi pengguna lain dalam tailnet. Jangan memblokir
+host worker lokal. Caddy tidak mengamankan akses langsung ke kedua port tersebut.
+
 Jalankan worker Prefect host Windows seperti biasa (katalog Iceberg lokal masih
 memakai path drive Windows):
 
@@ -127,8 +146,25 @@ CADDY_HTTPS_PORT=18443
 `100.72.241.20` adalah IP Tailscale laptop Yuda (`interface`). Domain
 `*.100.72.241.20.nip.io` dipakai karena MagicDNS hanya menyediakan hostname
 `interface`, bukan subdomain `app.interface`/`auth.interface`. Jika IP Tailscale
-Yuda berubah, ganti `BASE_DOMAIN`, `AUTH_URL`, `APP_URL`, `GRAFANA_URL`,
-`PREFECT_URL`, dan `MLFLOW_URL` di `.env.interface` lalu render ulang.
+Yuda berubah, ganti `BASE_DOMAIN` dan port HTTPS bila diperlukan di
+`.env.interface`, lalu render ulang. URL portal, Authelia, Grafana,
+MLflow, dan Prefect untuk browser diturunkan dari domain dan port tersebut
+oleh Compose. Sesuaikan juga `PREFECT_PUBLIC_URL` di `.env.batch`.
+Untuk mode ini gunakan `SCHEME=https`.
+
+Jika MagicDNS `batch` tidak ter-resolve dari container Caddy, gunakan IP
+Tailscale node batch sebagai `BATCH_HOST` di `.env.interface`.
+`PREFECT_HOST_PORT` dan `MLFLOW_HOST_PORT` harus sesuai port di node batch.
+
+Pertahankan `AUTHELIA_STORAGE_ENCRYPTION_KEY` antar-deployment. Pada database
+yang sudah ada, isi dengan key storage **lama** yang cocok (sebelumnya berasal
+dari `AUTHELIA_SESSION_SECRET`). Jika variabel ini kosong, renderer memakai
+session secret seperti sebelumnya. Jangan membuat key baru untuk database
+lama tanpa migrasi key resmi Authelia.
+
+Grafana hanya menerima auth proxy dari IP Caddy di network privat
+`sso-edge`. Jika subnet 172.29.254.0/24 bentrok, atur
+`SSO_EDGE_SUBNET` dan `SSO_EDGE_CADDY_IP` secara konsisten sebelum deploy.
 
 Jalankan langsung:
 
@@ -146,7 +182,7 @@ berakhir `Exited (0)`. Setelah itu `karhutla-authelia`, `karhutla-caddy`, dan
 
 ```powershell
 docker compose --env-file .env.interface -f compose/distributed.yml --profile interface run --rm authelia-config
-docker compose --env-file .env.interface -f compose/distributed.yml --profile interface up -d --force-recreate authelia caddy
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface up -d --build --force-recreate authelia caddy grafana api loki
 ```
 
 Yuda **tidak perlu menyalin `data/`**. Service `metadata-sync` (alpine) otomatis
@@ -163,8 +199,9 @@ Buka di browser:
 | Portal / dashboard / peta | `https://app.100.72.241.20.nip.io:18443` |
 | Login Authelia | `https://auth.100.72.241.20.nip.io:18443` |
 | Grafana | `https://grafana.100.72.241.20.nip.io:18443` |
-| Prefect UI (remote Ram bat) | `https://prefect.100.72.241.20.nip.io:18443` |
-| MLflow (remote Ram bat) | `https://mlflow.100.72.241.20.nip.io:18443` |
+| Prefect UI (remote Ram bat, admin) | `https://prefect.100.72.241.20.nip.io:18443` |
+| MLflow (remote Ram bat, admin) | `https://mlflow.100.72.241.20.nip.io:18443` |
+| Centralized Logs | Dashboard Karhutla Logs di Grafana |
 
 ### Percayai root CA Caddy di browser
 
@@ -191,18 +228,27 @@ Jika DNS `*.100.72.241.20.nip.io` tidak bisa di-resolve di jaringan lokal,
 tambahkan entri hosts di klien yang membuka browser:
 `100.72.241.20 auth.100.72.241.20.nip.io app.100.72.241.20.nip.io grafana.100.72.241.20.nip.io prefect.100.72.241.20.nip.io mlflow.100.72.241.20.nip.io`.
 
-Verifikasi langsung (tanpa SSO):
+Verifikasi internal dan SSO:
 
 ```powershell
-curl http://interface:8000/livez
-curl http://interface:8000/readyz
+docker exec karhutla-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/livez').status)"
+docker exec karhutla-caddy wget -qO- http://batch:4200/api/health
+docker exec karhutla-caddy wget -qO- http://batch:15000/health
 curl http://interface:9090/api/v1/targets
 ```
 
-Catatan: dengan `AUTH_REQUIRED=true`, akses data API lewat `http://interface:8000`
-langsung tanpa header SSO akan ditolak; gunakan URL `https://app.100.72.241.20.nip.io:18443`
-yang diproxy Caddy + Authelia. Prometheus (`interface:9090`) dan Alertmanager
-(`interface:9093`) tetap diakses langsung untuk operator.
+Port host API 8000, Grafana 3000, dan Loki 3100 tidak lagi dipublikasikan.
+Gunakan URL HTTPS melalui Caddy, termasuk untuk membuka portal. Jika Loki
+belum berjalan, nyalakan profile interface lengkap untuk memperoleh log.
+Prometheus dan Alertmanager tetap tersedia langsung untuk operator pada
+port 9090 dan 9093 sesuai aturan tailnet.
+
+Uji login sekali dengan akun admin, buka Grafana dan periksa role organisasi
+Admin, buka Prefect dan MLflow. Ulangi dengan viewer (role Viewer di Grafana,
+Prefect dan MLflow ditolak). Jika memakai operator, role Grafana adalah Editor.
+Role organisasi Admin berbeda dengan hak global Grafana server admin.
+Uji lagi dari jendela privat tanpa sesi dan pastikan semua UI yang dilindungi
+meminta login. Pastikan akses langsung ke tiga port interface gagal.
 
 ## Urutan nyala & cek end-to-end
 
@@ -217,7 +263,6 @@ Test-NetConnection stream -Port 19092
 Test-NetConnection batch -Port 15432
 Test-NetConnection batch -Port 4200
 Test-NetConnection batch -Port 9102
-Test-NetConnection interface -Port 8000
 Test-NetConnection interface -Port 18443
 ```
 
