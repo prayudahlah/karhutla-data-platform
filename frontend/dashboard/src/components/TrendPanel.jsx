@@ -1,11 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { compact, dateLong, nf } from "../lib";
+import { tipData } from "../chartTooltip";
 
 const W = 720;
 const H = 270;
 const PAD = { l: 46, r: 18, t: 18, b: 36 };
 
 export default function TrendPanel({ daily }) {
+  const [hoverIndex, setHoverIndex] = useState(null);
   const model = useMemo(() => {
     if (!daily.length) return null;
     const n = daily.length;
@@ -37,6 +39,9 @@ export default function TrendPanel({ daily }) {
     return { n, max, x, y, line, maLine, peak, peakIndex, ma, lastAvg: ma[ma.length - 1] };
   }, [daily]);
 
+  const activeIndex = model && hoverIndex != null && daily[hoverIndex] ? hoverIndex : null;
+  const activeRow = activeIndex != null ? daily[activeIndex] : null;
+
   const badge = model
     ? `${nf.format(model.peak.hotspot_count)} · ${dateLong(model.peak.date)}`
     : "—";
@@ -44,11 +49,7 @@ export default function TrendPanel({ daily }) {
   return (
     <article className="dash-panel span-6">
       <div className="dash-head">
-        <div>
-          <div className="kicker">Waktu</div>
-          <h2 className="dash-title">Tren hotspot harian</h2>
-          <p className="dash-sub">Harian · garis putus rata-rata 7 hari</p>
-        </div>
+        <h2 className="dash-title">Tren hotspot harian</h2>
         <span className="dash-badge">{badge}</span>
       </div>
 
@@ -76,20 +77,26 @@ export default function TrendPanel({ daily }) {
             })}
 
           {model &&
-            [0, Math.floor(model.n / 4), Math.floor(model.n / 2), Math.floor((3 * model.n) / 4), model.n - 1].map(
-              (i) => (
-                <text
-                  key={`x-${i}`}
-                  x={model.x(i)}
-                  y={H - 12}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fill="var(--label)"
-                >
-                  {dateLong(daily[i]?.date).replace(/ \d{4}$/, "")}
-                </text>
-              ),
-            )}
+            [
+              ...new Set([
+                0,
+                Math.floor((model.n - 1) / 4),
+                Math.floor((model.n - 1) / 2),
+                Math.floor((3 * (model.n - 1)) / 4),
+                model.n - 1,
+              ]),
+            ].map((i) => (
+              <text
+                key={`x-${i}`}
+                x={model.x(i)}
+                y={H - 12}
+                textAnchor="middle"
+                fontSize="10"
+                fill="var(--label)"
+              >
+                {dateLong(daily[i]?.date).replace(/ \d{4}$/, "")}
+              </text>
+            ))}
 
           {model && (
             <>
@@ -110,8 +117,60 @@ export default function TrendPanel({ daily }) {
                 stroke="var(--panel)"
                 strokeWidth="2"
               />
+              {activeIndex != null && activeRow && (
+                <g pointerEvents="none" aria-hidden="true">
+                  <line
+                    x1={model.x(activeIndex)}
+                    x2={model.x(activeIndex)}
+                    y1={PAD.t}
+                    y2={model.y(0)}
+                    stroke="var(--amber)"
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                    opacity=".7"
+                  />
+                  <circle
+                    className="chart-hover-dot"
+                    cx={model.x(activeIndex)}
+                    cy={model.y(Number(activeRow.hotspot_count) || 0)}
+                    r="4.8"
+                    fill="var(--amber)"
+                    stroke="var(--panel)"
+                    strokeWidth="2"
+                  />
+                </g>
+              )}
             </>
           )}
+
+          {model &&
+            daily.map((row, i) => {
+              const count = Number(row.hotspot_count) || 0;
+              return (
+                <circle
+                  key={`hit-${row.date || i}`}
+                  cx={model.x(i)}
+                  cy={model.y(count)}
+                  r="10"
+                  fill="transparent"
+                  pointerEvents="all"
+                  {...tipData({
+                    kicker: "Tren hotspot harian",
+                    title: dateLong(row.date),
+                    value: `${nf.format(count)} hotspot`,
+                    sub: `Rata-rata 7 hari ${nf.format(Math.round(model.ma[i]))} hotspot · FRP ${compact.format(
+                      Number(row.frp_sum) || 0,
+                    )} MW`,
+                  })}
+                  onPointerEnter={() => setHoverIndex(i)}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "touch") return;
+                    setHoverIndex((current) => (current === i ? null : current));
+                  }}
+                  onPointerDown={() => setHoverIndex(i)}
+                />
+              );
+            })}
 
           {!model && (
             <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--label)" fontSize="13">

@@ -1,11 +1,11 @@
 import { decimal, nf } from "../lib";
+import { tipData } from "../chartTooltip";
 
 export default function RankPanel({
-  kicker,
   title,
-  sub,
   items,
   decimals = 0,
+  unit = "",
   gold = false,
   note,
   span = "span-4",
@@ -15,11 +15,7 @@ export default function RankPanel({
   return (
     <article className={`dash-panel ${span}`}>
       <div className="dash-head">
-        <div>
-          <div className="kicker">{kicker}</div>
-          <h2 className="dash-title">{title}</h2>
-          <p className="dash-sub">{sub}</p>
-        </div>
+        <h2 className="dash-title">{title}</h2>
       </div>
 
       {items.length ? (
@@ -28,11 +24,19 @@ export default function RankPanel({
             const printed = decimals ? decimal.format(item.value) : nf.format(Math.round(item.value));
             const width = Math.max(1.5, (item.value / largest) * 100);
             return (
-              <div className="rank-row" key={item.name}>
+              <div
+                className="rank-row"
+                key={item.name}
+                tabIndex={0}
+                {...tipData({
+                  kicker: `Peringkat ${index + 1} dari ${items.length}`,
+                  title: item.name,
+                  value: `${printed}${unit ? ` ${unit}` : ""}`,
+                  sub: `${decimal.format(item.share)}% dari total`,
+                })}
+              >
                 <span className="rank-no">{String(index + 1).padStart(2, "0")}</span>
-                <span className="rank-name" title={`${item.name} · ${printed}`}>
-                  {item.name}
-                </span>
+                <span className="rank-name">{item.name}</span>
                 <span className="rank-val">
                   {printed}
                   <small>{decimal.format(item.share)}%</small>

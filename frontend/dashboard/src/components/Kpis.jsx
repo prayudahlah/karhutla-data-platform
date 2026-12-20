@@ -1,4 +1,5 @@
 import { compact, decimal, monthLong, nf, sum } from "../lib";
+import { tipData } from "../chartTooltip";
 
 function Spark({ daily }) {
   if (!daily.length) return null;
@@ -15,6 +16,41 @@ function Spark({ daily }) {
       <path d={path} fill="none" stroke="var(--amber)" strokeWidth="1.6" opacity=".8" />
     </svg>
   );
+}
+
+function daysBetween(earlier, later) {
+  const a = new Date(`${earlier}T00:00:00Z`);
+  const b = new Date(`${later}T00:00:00Z`);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null;
+  return Math.round((b - a) / 86400000);
+}
+
+function dayOverDay(daily, field, decimals = 0) {
+  if (!daily || daily.length < 2) return null;
+  const last = daily[daily.length - 1];
+  const prev = daily[daily.length - 2];
+  const diff = (Number(last[field]) || 0) - (Number(prev[field]) || 0);
+  const gap = daysBetween(prev.date, last.date);
+  const when = gap === 1 ? "vs hari sebelumnya" : `vs ${prev.date || "data sebelumnya"}`;
+  const shortWhen = gap === 1 ? "vs kemarin" : `vs ${prev.date || "sebelumnya"}`;
+  const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "▬";
+  const tone = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+  const magnitude =
+    decimals > 0
+      ? decimal.format(Math.abs(diff))
+      : Math.abs(diff) >= 10
+        ? nf.format(Math.round(Math.abs(diff)))
+        : decimal.format(Math.abs(diff));
+  return {
+    tone,
+    arrow,
+    when,
+    shortWhen,
+    signed:
+      diff === 0
+        ? "0"
+        : `${diff > 0 ? "+" : "−"}${magnitude}`,
+  };
 }
 
 export default function Kpis({ summary, daily, monthly, start, end }) {
@@ -34,15 +70,89 @@ export default function Kpis({ summary, daily, monthly, start, end }) {
   );
   const scar = sum(scarRows, "scar_area_km2");
   const scarPixels = sum(scarRows, "scar_pixels");
+  const hasScar = scarRows.length > 0;
+  const latestScarMonth = monthly.reduce(
+    (acc, row) => (row.burn_month && row.burn_month > acc ? row.burn_month : acc),
+    "",
+  );
 
   const tierTotal = kuat + sedang + lemah + kandidat;
 
+  const hotspotDelta = dayOverDay(daily, "hotspot_count");
+  const frpDelta = dayOverDay(daily, "frp_sum", 1);
+
+  const totalTip = tipData({
+    kicker: "Ringkasan periode",
+    title: monthLong(end.slice(0, 7)),
+    value: `${nf.format(total)} hotspot`,
+    sub: [
+      hotspotDelta
+        ? `Perubahan ${hotspotDelta.arrow} ${hotspotDelta.signed} ${hotspotDelta.when}`
+        : null,
+      tierTotal > 0
+        ? `Kuat ${nf.format(kuat)} · Sedang ${nf.format(sedang)} · Lemah ${nf.format(lemah)} · Kandidat ${nf.format(kandidat)}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  });
+
+  const kuatTip = tipData({
+    kicker: "Tingkat bukti",
+    title: "Hotspot kuat",
+    value: total ? `${decimal.format((kuat / total) * 100)}% dari total` : `${nf.format(kuat)} hotspot`,
+    sub: total
+      ? `${nf.format(kuat)} dari ${nf.format(total)} hotspot pada rentang ini`
+      : "Belum ada hotspot pada rentang ini",
+  });
+
+  const frpTip = tipData({
+    kicker: "Intensitas api",
+    title: "FRP total",
+    value: `${decimal.format(frp)} MW`,
+    sub: [
+      frpMax > 0 ? `Maks provinsi ${decimal.format(frpMax)} MW` : null,
+      frpDelta ? `${frpDelta.arrow} ${frpDelta.signed} MW ${frpDelta.when}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  });
+
+  const scarTip = tipData({
+    kicker: "Bekas terbakar",
+    title: "Luas terbakar MCD64A1",
+    value: hasScar ? `${nf.format(Math.round(scar))} km²` : "Belum tersedia",
+    sub: hasScar
+      ? `${nf.format(Math.round(scarPixels))} piksel MCD64A1 pada bulan dalam rentang`
+      : `Data terakhir ${
+          latestScarMonth ? monthLong(latestScarMonth) : "belum ada"
+        }; belum mencakup bulan yang dipilih.`,
+  });
+
+  const activeTip = tipData({
+    kicker: "Aktivitas grid",
+    title: "Sel aktif",
+    value: `${nf.format(active)} sel-hari`,
+    sub: "Jumlah sel-hari aktif pada grid 0,25° dalam rentang ini",
+  });
+
   return (
     <div className="tab-kpis">
-      <div className="tab-kpi accent">
+      <div className="tab-kpi accent" tabIndex={0} {...totalTip}>
         <span className="kicker">Total hotspot</span>
         <b>{nf.format(total)}</b>
-        <span>{monthLong(end.slice(0, 7))}</span>
+        <span className="kpi-sub">
+          {monthLong(end.slice(0, 7))}
+          {hotspotDelta && (
+            <>
+              {" · "}
+              <em className={`kpi-delta ${hotspotDelta.tone}`}>
+                {hotspotDelta.arrow} {hotspotDelta.signed}
+              </em>{" "}
+              {hotspotDelta.when}
+            </>
+          )}
+        </span>
         <Spark daily={daily} />
         <div className="kpi-tier" aria-hidden="true">
           {tierTotal > 0 && (
@@ -56,28 +166,24 @@ export default function Kpis({ summary, daily, monthly, start, end }) {
         </div>
       </div>
 
-      <div className="tab-kpi">
+      <div className="tab-kpi simple" tabIndex={0} {...kuatTip}>
         <span className="kicker">Hotspot kuat</span>
         <b>{nf.format(kuat)}</b>
-        <span>{total ? `${decimal.format((kuat / total) * 100)}% dari total hotspot` : "—"}</span>
       </div>
 
-      <div className="tab-kpi">
+      <div className="tab-kpi simple" tabIndex={0} {...frpTip}>
         <span className="kicker">FRP total</span>
         <b>{compact.format(frp)}</b>
-        <span>Σ MW · maks provinsi {decimal.format(frpMax)} MW</span>
       </div>
 
-      <div className="tab-kpi">
+      <div className="tab-kpi simple" tabIndex={0} {...scarTip}>
         <span className="kicker">Luas terbakar</span>
-        <b>{nf.format(Math.round(scar))}</b>
-        <span>km² · {nf.format(scarPixels)} piksel · {monthLong(endMonth)}</span>
+        <b>{hasScar ? nf.format(Math.round(scar)) : "—"}</b>
       </div>
 
-      <div className="tab-kpi">
+      <div className="tab-kpi simple" tabIndex={0} {...activeTip}>
         <span className="kicker">Sel aktif</span>
         <b>{nf.format(active)}</b>
-        <span>sel-hari · grid 0,25°</span>
       </div>
     </div>
   );

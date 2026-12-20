@@ -59,6 +59,14 @@ export function shiftDays(value, days) {
   return d.toISOString().slice(0, 10);
 }
 
+export function niceStep(value) {
+  if (!Number.isFinite(value) || value <= 0) return 1;
+  const exponent = Math.floor(Math.log10(value));
+  const fraction = value / 10 ** exponent;
+  const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+  return nice * 10 ** exponent;
+}
+
 export function shortProvince(name) {
   const map = {
     "Kalimantan Barat": "Kalbar",

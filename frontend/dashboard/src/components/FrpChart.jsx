@@ -1,10 +1,13 @@
-import { compact, dateLong } from "../lib";
+import { useState } from "react";
+import { compact, dateLong, decimal, nf } from "../lib";
+import { tipData } from "../chartTooltip";
 
-const W = 480;
+const W = 640;
 const H = 260;
 const PAD = { l: 54, r: 18, t: 22, b: 34 };
 
 export default function FrpChart({ daily }) {
+  const [hoverIndex, setHoverIndex] = useState(null);
   const rows = daily.filter((row) => row.date);
   const max = Math.max(1, ...rows.map((row) => Number(row.frp_sum) || 0));
   const innerW = W - PAD.l - PAD.r;
@@ -18,6 +21,9 @@ export default function FrpChart({ daily }) {
   });
   const peak = rows[peakIndex];
 
+  const activeIndex = hoverIndex != null && rows[hoverIndex] ? hoverIndex : null;
+  const activeRow = activeIndex != null ? rows[activeIndex] : null;
+
   const line = rows
     .map((row, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(Number(row.frp_sum) || 0).toFixed(1)}`)
     .join(" ");
@@ -26,13 +32,9 @@ export default function FrpChart({ daily }) {
     : "";
 
   return (
-    <article className="dash-panel span-5">
+    <article className="dash-panel span-6">
       <div className="dash-head">
-        <div>
-          <div className="kicker">Tren FRP</div>
-          <h2 className="dash-title">FRP harian.</h2>
-          <p className="dash-sub">Energi radiasi api · MW</p>
-        </div>
+        <h2 className="dash-title">FRP harian (MW)</h2>
         <span className="dash-badge">
           {peak ? `${compact.format(peak.frp_sum)} · ${dateLong(peak.date)}` : "—"}
         </span>
@@ -71,14 +73,61 @@ export default function FrpChart({ daily }) {
                 stroke="var(--panel)"
                 strokeWidth="1.5"
               />
+              {activeIndex != null && activeRow && (
+                <g pointerEvents="none" aria-hidden="true">
+                  <line
+                    x1={x(activeIndex)}
+                    x2={x(activeIndex)}
+                    y1={PAD.t}
+                    y2={PAD.t + innerH}
+                    stroke="var(--gold)"
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                    opacity=".75"
+                  />
+                  <circle
+                    className="chart-hover-dot"
+                    cx={x(activeIndex)}
+                    cy={y(Number(activeRow.frp_sum) || 0)}
+                    r="4.6"
+                    fill="var(--gold)"
+                    stroke="var(--panel)"
+                    strokeWidth="2"
+                  />
+                </g>
+              )}
             </>
           )}
 
           {rows.length > 0 &&
-            [0, Math.floor(rows.length / 2), rows.length - 1].map((i) => (
+            [...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1])].map((i) => (
               <text key={`x-${i}`} x={x(i)} y={H - 10} textAnchor="middle" fontSize="9" fill="var(--label)">
                 {dateLong(rows[i].date).replace(/ \d{4}$/, "")}
               </text>
+            ))}
+
+          {rows.length > 0 &&
+            rows.map((row, i) => (
+              <circle
+                key={`frp-hit-${row.date || i}`}
+                cx={x(i)}
+                cy={y(Number(row.frp_sum) || 0)}
+                r="10"
+                fill="transparent"
+                pointerEvents="all"
+                {...tipData({
+                  kicker: "FRP harian",
+                  title: dateLong(row.date),
+                  value: `${decimal.format(Number(row.frp_sum) || 0)} MW`,
+                  sub: `Hotspot harian ${nf.format(Number(row.hotspot_count) || 0)} · energi radiasi api`,
+                })}
+                onPointerEnter={() => setHoverIndex(i)}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "touch") return;
+                  setHoverIndex((current) => (current === i ? null : current));
+                }}
+                onPointerDown={() => setHoverIndex(i)}
+              />
             ))}
 
           {!rows.length && (
