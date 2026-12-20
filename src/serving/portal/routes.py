@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from serving.auth import Identity, require_admin, require_operator
+from serving.auth import Identity, get_identity, require_admin, require_operator
 from serving.portal.catalog import (
     catalog_summary,
     freshness_view,
@@ -81,23 +81,8 @@ def _render(
     """Render dengan identitas SSO dari header proxy."""
     settings = request.app.state.settings
     auth_url = (settings.auth_url or "").rstrip("/")
-    user = request.headers.get("Remote-User", "")
-    groups = request.headers.get("Remote-Groups", "")
-    role = (
-        "admin"
-        if "admin" in groups
-        else ("operator" if "operator" in groups else ("viewer" if user else ""))
-    )
-    services = [
-        {"name": name, "url": url, "note": note}
-        for name, url, note in (
-            ("Grafana", settings.grafana_url, "Metrik dan log operasional"),
-            ("MLflow", settings.mlflow_url, "Experiment dan model"),
-            ("Loki", settings.loki_url, "Log terpusat"),
-            ("Prefect", settings.prefect_url, "Jadwal dan riwayat job"),
-        )
-        if url
-    ]
+    identity = _identity(request)
+    user, role, services = identity["user"], identity["role"], identity["services"]
     dashboard_url = "/dashboard"
     payload = {
         "user": user,
@@ -120,22 +105,22 @@ REACT_PORTAL_BUILD = STATIC_DIR / "portal-react" / "portal-react.js"
 def _identity(request: Request) -> dict[str, Any]:
     """Identitas SSO dan daftar layanan, tanpa merender template."""
     settings = request.app.state.settings
-    user = request.headers.get("Remote-User", "")
+    identity = get_identity(request)
+    user = identity.user
     groups = request.headers.get("Remote-Groups", "")
     role = (
-        "admin"
-        if "admin" in groups
-        else ("operator" if "operator" in groups else ("viewer" if user else ""))
+        "admin" if identity.is_admin else
+        ("operator" if identity.is_operator else ("viewer" if user else ""))
     )
     services = [
         {"name": name, "url": url, "note": note}
-        for name, url, note in (
-            ("Grafana", settings.grafana_url, "Metrik dan log operasional"),
-            ("MLflow", settings.mlflow_url, "Experiment dan model"),
-            ("Loki", settings.loki_url, "Log terpusat"),
-            ("Prefect", settings.prefect_url, "Jadwal dan riwayat job"),
+        for name, url, note, admin_only in (
+            ("Grafana", settings.grafana_url, "Metrik operasional", False),
+            ("MLflow", settings.mlflow_url, "Experiment dan model", True),
+            ("Centralized Logs", settings.loki_url, "Log terpusat di Grafana", False),
+            ("Prefect", settings.prefect_url, "Jadwal dan riwayat job", True),
         )
-        if url
+        if url and (not admin_only or identity.is_admin or not settings.auth_required)
     ]
     return {"user": user, "groups": groups, "role": role, "services": services}
 

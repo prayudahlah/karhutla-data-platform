@@ -533,3 +533,27 @@ def test_nav_uses_avatar_with_role(tmp_path):
     assert ">V</span>" in html
     assert 'class="account-item" href=' in html
     assert ">Keluar</a>" in html
+
+
+
+def test_service_links_follow_sso_role(tmp_path):
+    settings = Settings(
+        gold_root=tmp_path,
+        catalog_root=tmp_path,
+        auth_required=True,
+        grafana_url="https://grafana.example.test",
+        loki_url="https://grafana.example.test/d/karhutla-logs/karhutla-logs",
+        mlflow_url="https://mlflow.example.test",
+        prefect_url="https://prefect.example.test",
+    )
+    client = TestClient(create_app(settings))
+    for group in ("viewer", "operator", "not-admin"):
+        response = client.get("/", headers={"Remote-User": group, "Remote-Groups": group})
+        assert response.status_code == 200
+        assert settings.loki_url in response.text
+        assert settings.mlflow_url not in response.text
+        assert settings.prefect_url not in response.text
+    admin = client.get("/", headers={"Remote-User": "admin", "Remote-Groups": "admin"})
+    assert settings.mlflow_url in admin.text
+    assert settings.prefect_url in admin.text
+    assert settings.loki_url in admin.text

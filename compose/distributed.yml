@@ -25,6 +25,11 @@ x-logging: &default-logging
 networks:
   karhutla:
     name: karhutla
+  sso-edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SSO_EDGE_SUBNET:-172.29.254.0/24}
 
 volumes:
   redpanda-data:
@@ -350,7 +355,8 @@ services:
     command: ["prefect", "server", "start", "--host", "0.0.0.0"]
     environment:
       PREFECT_SERVER_API_HOST: 0.0.0.0
-      PREFECT_UI_API_URL: http://${BATCH_HOST:-batch}:${PREFECT_HOST_PORT:-4200}/api
+      # Browser endpoint, not the worker API endpoint.
+      PREFECT_UI_API_URL: ${PREFECT_PUBLIC_URL:-http://${BATCH_HOST:-batch}:${PREFECT_HOST_PORT:-4200}}/api
       PREFECT_SERVER_DATABASE_CONNECTION_URL: sqlite+aiosqlite:////var/lib/prefect/prefect.db
       PREFECT_SERVER_DATABASE_TIMEOUT: "60"
       TZ: ${TZ:-Asia/Jakarta}
@@ -528,17 +534,16 @@ services:
       GOLD_PUBLISH_ROOT: /app/data/gold/published
       ICEBERG_ROOT: /app/data/gold/_iceberg
       GOLD_CATALOG_ROOT: /app/data/gold/_catalog
-      AUTH_URL: ${AUTH_URL:-}
-      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
-      GRAFANA_URL: ${GRAFANA_URL:-}
-      MLFLOW_URL: ${MLFLOW_URL:-}
-      LOKI_URL: ${LOKI_URL:-}
-      PREFECT_URL: ${PREFECT_URL:-}
+      AUTH_URL: "${SCHEME:-https}://auth.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
+      AUTH_REQUIRED: "true"
+      GRAFANA_URL: "${SCHEME:-https}://grafana.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
+      MLFLOW_URL: "${SCHEME:-https}://mlflow.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
+      LOKI_URL: "${SCHEME:-https}://grafana.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}/d/karhutla-logs/karhutla-logs"
+      PREFECT_URL: "${SCHEME:-https}://prefect.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
       AUDIT_LOG_PATH: /app/data/audit/access.jsonl
       DATABASE_DSN: "dbname=${POSTGRES_DB:-karhutla} user=${POSTGRES_USER:-karhutla} password=${POSTGRES_PASSWORD:-change_me} host=${BATCH_HOST:-batch} port=${POSTGRES_HOST_PORT:-15432}"
       TZ: ${TZ:-Asia/Jakarta}
-    ports:
-      - "${NODE_BIND_ADDR:-0.0.0.0}:${API_HOST_PORT:-8000}:8000"
+    # Browser access is restricted to Caddy. Prometheus scrapes api:8000 internally.
     volumes:
       - interface-metadata:/app/data/gold:ro
       - interface-audit:/app/data/audit
@@ -564,6 +569,9 @@ services:
     mem_limit: 128m
     cpus: 0.1
     working_dir: /workspace
+    environment:
+      AUTH_URL: "${SCHEME:-https}://auth.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
+      APP_URL: "${SCHEME:-https}://app.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}"
     command:
       - python
       - scripts/render_authelia.py
@@ -619,6 +627,9 @@ services:
     environment:
       BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
       SCHEME: ${SCHEME:-https}
+      BATCH_HOST: ${BATCH_HOST:-batch}
+      PREFECT_HOST_PORT: ${PREFECT_HOST_PORT:-4200}
+      MLFLOW_HOST_PORT: ${MLFLOW_HOST_PORT:-15000}
       TZ: ${TZ:-Asia/Jakarta}
     ports:
       - "${NODE_BIND_ADDR:-0.0.0.0}:${CADDY_HTTP_PORT:-18088}:80"
@@ -634,7 +645,9 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - karhutla
+      karhutla: {}
+      sso-edge:
+        ipv4_address: ${SSO_EDGE_CADDY_IP:-172.29.254.2}
     logging: *default-logging
 
   metadata-sync:
@@ -750,10 +763,20 @@ services:
     mem_limit: 512m
     cpus: 0.5
     environment:
-      GF_SERVER_ROOT_URL: http://${INTERFACE_HOST:-interface}:${GRAFANA_HOST_PORT:-3000}/
-      GF_AUTH_PROXY_ENABLED: "false"
-      GF_AUTH_ANONYMOUS_ENABLED: ${GRAFANA_ANONYMOUS_ENABLED:-true}
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SERVER_ROOT_URL: "${SCHEME:-https}://grafana.${BASE_DOMAIN:-localhost}:${CADDY_HTTPS_PORT:-18443}/"
+      GF_AUTH_PROXY_ENABLED: "true"
+      GF_AUTH_PROXY_HEADER_NAME: Remote-User
+      GF_AUTH_PROXY_HEADER_PROPERTY: username
+      GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
+      GF_AUTH_PROXY_SYNC_TTL: "0"
+      GF_AUTH_PROXY_WHITELIST: ${SSO_EDGE_CADDY_IP:-172.29.254.2}
+      GF_AUTH_PROXY_HEADERS: "Role:X-Grafana-Role"
+      GF_AUTH_PROXY_ENABLE_LOGIN_TOKEN: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_DISABLE_SIGNOUT_MENU: "true"
+      GF_SECURITY_COOKIE_SECURE: "true"
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_PATHS_PROVISIONING: /etc/grafana/provisioning
@@ -762,8 +785,7 @@ services:
       - grafana-data:/var/lib/grafana
       - ../infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ../infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    ports:
-      - "${NODE_BIND_ADDR:-0.0.0.0}:${GRAFANA_HOST_PORT:-3000}:3000"
+    # No published Grafana port: only the authenticated reverse proxy.
     healthcheck:
       test:
         - CMD-SHELL
@@ -773,7 +795,9 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - karhutla
+      karhutla: {}
+      sso-edge:
+        aliases: [grafana-sso]
     logging: *default-logging
 
   loki:
@@ -788,8 +812,7 @@ services:
     volumes:
       - ../infra/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
       - loki-data:/loki
-    ports:
-      - "${NODE_BIND_ADDR:-0.0.0.0}:${LOKI_HOST_PORT:-3100}:3100"
+    # Logs are accessed through Grafana; Alloy writes via the Docker network.
     networks:
       - karhutla
     logging: *default-logging

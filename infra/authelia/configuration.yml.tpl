@@ -25,7 +25,7 @@ identity_validation:
 storage:
   local:
     path: '/data/db.sqlite3'
-  encryption_key: '__SESSION_SECRET__'
+  encryption_key: '__STORAGE_ENCRYPTION_KEY__'
 
 notifier:
   filesystem:
@@ -77,6 +77,9 @@ access_control:
 
     # Prefect hanya untuk admin, karena bisa menjalankan dan menghapus job.
     - domain: 'prefect.__BASE_DOMAIN__'
+      subject: 'group:admin'
+      policy: 'one_factor'
+    - domain: 'mlflow.__BASE_DOMAIN__'
       subject: 'group:admin'
       policy: 'one_factor'
 

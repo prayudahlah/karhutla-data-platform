@@ -101,6 +101,7 @@ def _render_config() -> bool:
     base_domain = os.environ.get("BASE_DOMAIN", "localhost").strip()
     scheme = os.environ.get("SCHEME", "http").strip().lower()
     secret = _read_secret("AUTHELIA_SESSION_SECRET")
+    storage_key = _read_secret("AUTHELIA_STORAGE_ENCRYPTION_KEY") or secret
 
     if scheme not in {"http", "https"}:
         print(f"SCHEME harus http atau https, bukan {scheme!r}", file=sys.stderr)
@@ -116,6 +117,9 @@ def _render_config() -> bool:
             file=sys.stderr,
         )
         return False
+    if len(storage_key) < MIN_SECRET_LENGTH:
+        print("AUTHELIA_STORAGE_ENCRYPTION_KEY minimal 32 karakter.", file=sys.stderr)
+        return False
     try:
         auth_external_url, app_external_url = _public_urls(scheme, base_domain)
     except ValueError as exc:
@@ -127,6 +131,7 @@ def _render_config() -> bool:
         .replace("__BASE_DOMAIN__", base_domain)
         .replace("__SCHEME__", scheme)
         .replace("__SESSION_SECRET__", secret)
+        .replace("__STORAGE_ENCRYPTION_KEY__", storage_key)
         .replace("__COOKIE_SECURE__", "true" if scheme == "https" else "false")
         .replace("__AUTH_EXTERNAL_URL__", auth_external_url)
         .replace("__APP_EXTERNAL_URL__", app_external_url)

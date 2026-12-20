@@ -143,3 +143,34 @@ def test_distributed_compose_assigns_three_node_profiles() -> None:
     assert services["garage"]["env_file"][0]["path"] == "../.env.batch"
     assert services["prefect-worker"]["env_file"][0]["path"] == "../.env.batch"
     assert services["api"]["env_file"][0]["path"] == "../.env.interface"
+
+
+def test_distributed_sso_proxy_boundary_and_urls() -> None:
+    config = yaml.safe_load((ROOT / "compose/distributed.yml").read_text())
+    services = config["services"]
+    for name in ("api", "grafana", "loki"):
+        assert not services[name].get("ports")
+    env = services["grafana"]["environment"]
+    assert env["GF_AUTH_PROXY_ENABLED"] == "true"
+    assert env["GF_AUTH_ANONYMOUS_ENABLED"] == "false"
+    assert env["GF_AUTH_PROXY_WHITELIST"] == (
+        services["caddy"]["networks"]["sso-edge"]["ipv4_address"]
+    )
+    assert "Role:X-Grafana-Role" in env["GF_AUTH_PROXY_HEADERS"]
+    assert config["networks"]["sso-edge"]["internal"] is True
+    assert "grafana-sso" in services["grafana"]["networks"]["sso-edge"]["aliases"]
+    api_env = services["api"]["environment"]
+    assert api_env["AUTH_REQUIRED"] == "true"
+    assert "/d/karhutla-logs" in api_env["LOKI_URL"]
+    assert all("CADDY_HTTPS_PORT" in api_env[key] for key in (
+        "AUTH_URL", "GRAFANA_URL", "MLFLOW_URL", "PREFECT_URL", "LOKI_URL"
+    ))
+    assert "PREFECT_PUBLIC_URL" in services["prefect-server"]["environment"]["PREFECT_UI_API_URL"]
+    proxy = (ROOT / "infra/caddy/Caddyfile.distributed").read_text()
+    assert proxy.index("request_header -Remote-User") < proxy.index("forward_auth authelia:9091")
+    assert proxy.index("request_header -X-Grafana-Role") < proxy.index("forward_auth authelia:9091")
+    assert "reverse_proxy grafana-sso:3000" in proxy
+    assert "reverse_proxy {$BATCH_HOST:batch}:{$MLFLOW_HOST_PORT:15000}" in proxy
+    authelia = yaml.safe_load((ROOT / "infra/authelia/configuration.yml.tpl").read_text())
+    assert any(rule["domain"] == "mlflow.__BASE_DOMAIN__" and rule["subject"] == "group:admin"
+               for rule in authelia["access_control"]["rules"])
