@@ -238,6 +238,54 @@ def test_weather_and_air_quality(client: TestClient) -> None:
     assert air.json()["rows"][0]["pm25_mean"] == 10.0
 
 
+def test_weather_summary_aggregates_per_province(client: TestClient) -> None:
+    response = client.get(
+        "/weather/summary",
+        params={"province": "Aceh", "start": "2026-09-01", "end": "2026-09-02"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    row = payload["rows"][0]
+    assert row["province"] == "Aceh"
+    assert row["temp_max_mean"] == 31.5
+    assert row["temp_max_max"] == 32.0
+    assert row["rh_min_mean"] == 79.0
+    assert row["precip_mean"] == 1.0
+    assert row["precip_sum"] == 2.0
+    assert row["wind_speed_max"] == 3.0
+    assert row["vpd_max"] == 1.0
+    assert row["days"] == 2
+    assert row["weather_complete_days"] == 2
+
+
+def test_air_quality_summary_aggregates_per_province(client: TestClient) -> None:
+    response = client.get(
+        "/air-quality/summary",
+        params={"province": "Aceh", "start": "2026-09-01", "end": "2026-09-02"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    row = payload["rows"][0]
+    assert row["province"] == "Aceh"
+    assert row["pm25_mean"] == 11.0
+    assert row["pm25_max"] == 25.0
+    assert row["days"] == 2
+    assert len(client.get("/weather/summary").json()["rows"]) == 2
+    assert len(client.get("/air-quality/summary").json()["rows"]) == 2
+
+
+def test_summary_endpoints_invalid_date_return_400(client: TestClient) -> None:
+    for path in ("/weather/summary", "/air-quality/summary"):
+        response = client.get(path, params={"start": "2026-13-01"})
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Parameter tidak valid"
+
+
 def test_cells_hotspots_for_date(client: TestClient) -> None:
     response = client.get("/cells/hotspots", params={"date": "2026-09-01"})
 
@@ -330,6 +378,17 @@ def test_predictions_daily_filters_horizon(client: TestClient) -> None:
 
 def test_invalid_date_returns_400(client: TestClient) -> None:
     response = client.get("/hotspots/daily", params={"start": "2026-13-01"})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Parameter tidak valid"
+
+
+@pytest.mark.parametrize("horizon", [1, 3, -1])
+def test_predictions_reject_unsupported_horizon(client: TestClient, horizon: int) -> None:
+    response = client.get(
+        "/predictions/daily",
+        params={"date": "2026-09-01", "horizon_days": horizon},
+    )
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Parameter tidak valid"

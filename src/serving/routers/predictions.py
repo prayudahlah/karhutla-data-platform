@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from enum import IntEnum
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
@@ -12,6 +13,13 @@ from serving.db import GoldStore
 from serving.deps import get_store
 
 router = APIRouter(prefix="/predictions", tags=["predictions"])
+
+
+class PredictionHorizon(IntEnum):
+    """Horizon model yang tersedia: same-day (D) dan risiko 3 hari (D-D+2)."""
+
+    same_day = 0
+    risk_3d = 2
 
 PREDICTION_COLUMNS = """
     date,
@@ -42,7 +50,10 @@ def _iso(value: Any) -> str | None:
 def predictions_daily(
     prediction_date: date | None = Query(default=None, alias="date"),
     province: str | None = Query(default=None),
-    horizon_days: int = Query(default=0, ge=0, le=2),
+    horizon_days: PredictionHorizon = Query(
+        default=PredictionHorizon.same_day,
+        description="0 = same-day (D); 2 = risiko 3 hari (D-D+2)",
+    ),
     limit: int = Query(default=1000, ge=1, le=1000),
     offset: int = Query(default=0, ge=0),
     store: GoldStore = Depends(get_store),
@@ -50,9 +61,10 @@ def predictions_daily(
 ) -> dict[str, Any]:
     """Prediksi risiko per sel untuk satu tanggal prediksi.
 
-    Tanggal default adalah tanggal prediksi terbaru di tabel. Tabel kosong
-    tetap mengembalikan 200 dengan ``count`` nol; 503 hanya dipakai kalau
-    tabel tidak bisa dibaca.
+    Tanggal default adalah tanggal prediksi terbaru di tabel. Parameter
+    ``horizon_days`` hanya menerima 0 (same-day D) atau 2 (risiko D-D+2);
+    nilai lain ditolak dengan 400. Tabel kosong tetap mengembalikan 200
+    dengan ``count`` nol; 503 hanya dipakai kalau tabel tidak bisa dibaca.
     """
     selected_date = prediction_date
     if selected_date is None:
@@ -62,7 +74,7 @@ def predictions_daily(
     if selected_date is None:
         return {
             "date": None,
-            "horizon_days": horizon_days,
+            "horizon_days": int(horizon_days),
             "model_version": None,
             "count": 0,
             "total": 0,
@@ -71,7 +83,7 @@ def predictions_daily(
         }
 
     clauses = ["date = ?", "horizon_days = ?"]
-    params: list[Any] = [selected_date, horizon_days]
+    params: list[Any] = [selected_date, int(horizon_days)]
     if province:
         clauses.append("province = ?")
         params.append(province)
@@ -106,7 +118,7 @@ def predictions_daily(
     return {
         "date": _iso(selected_date),
         "target_date": first.get("target_date"),
-        "horizon_days": first.get("horizon_days", horizon_days),
+        "horizon_days": first.get("horizon_days", int(horizon_days)),
         "model_version": first.get("model_version"),
         "count": len(rows),
         "total": sum(tier_counts.values()),

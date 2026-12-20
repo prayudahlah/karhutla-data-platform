@@ -87,7 +87,7 @@ flowchart LR
 | Bronze | JSON/JSONL/HDF + manifest + checksum, prefix `bronze/` | jalan |
 | Silver | 6 tabel Parquet, dedup, DQ, karantina, prefix `silver/` | jalan |
 | Gold | 3 mart dbt + 1 tabel prediksi, prefix `gold/` | jalan |
-| Serving | 4 mart Postgres + FastAPI 13 endpoint + OpenAPI | jalan (API + dashboard React/portal) |
+| Serving | 4 mart Postgres + FastAPI 15 endpoint serving (13 data + `/health` + `/livez`) + OpenAPI | jalan (API + dashboard React/portal) |
 
 ### Gold
 

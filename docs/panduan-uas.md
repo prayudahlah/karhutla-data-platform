@@ -451,7 +451,7 @@ Alertmanager sudah aktif dan dikonfigurasi mengirim notifikasi ke **Telegram** (
 | F-07 | Penyimpanan analitik | Selesai | Parquet zstd + Iceberg v2 canonical; snapshot 4 tabel, parity, upsert, schema evolution, expire, backup/restore; integration Garage PASS (`F-07`, `ADR-002`) |
 | F-08 | DQ gate | Selesai | DQ Open-Meteo terbaru passed 0 rejected; FIRMS 1.067.504 -> 1.064.494 unik (3.010 duplikat), 0 quarantine; threshold gate (`F-08`) |
 | F-09 | Metadata & lineage | Selesai | Katalog 4 Gold + 4 raw lengkap (owner/schema/classification/retention/refresh/location/consumers); lineage nyata Bronze -> Silver -> Gold -> Consumer dengan `run_id` (`F-09`) |
-| F-10 | Serving SQL & API | Selesai | 4 mart Postgres, 13 endpoint, OpenAPI, 11 contoh sukses + tanggal invalid 400 (`F-10`, `docs/serving.md`) |
+| F-10 | Serving SQL & API | Selesai | 4 mart Postgres, 15 endpoint serving (13 data + `/health` + `/livez`), OpenAPI, contoh seluruh endpoint + validasi parameter 400 (`F-10`, `docs/serving.md`) |
 | F-11 | ML dataset & eksperimen | Selesai | MLflow 2 run test set sama (5.302/635): PR-AUC LR 0,6311 vs LGBM 0,7156; tags code/dataset/model version + Model Registry v1 READY (`F-11`, `docs/ml-experiment-log.md`) |
 | F-12 | Integrasi inference | Selesai | Prediksi 2026-11-29: 190 same-day + 3.524 D-D+2; total 8.430 (termasuk 4.716 historis); `input_record_id`/`status`/`model_version`; stale=false (`F-12`) |
 | F-13 | Dashboard | Selesai | Walkthrough 5 halaman 200; rekonsiliasi API vs SQL 2 rentang hotspot/FRP & 2 horizon prediksi cocok sempurna (`F-13`) |

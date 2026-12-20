@@ -47,7 +47,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=resolved.version,
         description=(
             "API read-only untuk Gold: hotspot, FRP, burn scar, cuaca, "
-            "kualitas udara, dan peta sel grid. Panel prediksi menyusul ML."
+            "kualitas udara, peta sel grid, dan prediksi risiko harian "
+            "(same-day D dan D-D+2). Endpoint kesehatan tersedia di "
+            "/health dan /livez."
         ),
         lifespan=lifespan,
     )

@@ -14,7 +14,7 @@ status handoff historis 12 Desember 2026 yang sudah tidak berlaku.
 | Batch & stream | Selesai | Prefect auto-scheduled + idempotensi/retry; policy merge FIRMS; Silver incremental; Redpanda raw/DLQ; lag 3→0; late/DLQ/replay |
 | Storage | Selesai | Parquet zstd staging + Iceberg v2 canonical (4 snapshot aktif 2026-11-29) + mirror Garage + Postgres serving; integration Garage PASS |
 | Governance & DQ | Selesai | Katalog 4 Gold + 4 raw, lineage nyata `run_id` (13 node/13 edge; snapshot live 20 Des: 22 event = 18 sukses + 4 gagal; /lineage menampilkan Aktivitas run), DQ gate, 0 quarantine |
-| Serving & dashboard | Selesai | 4 mart Postgres, 13 endpoint read-only + OpenAPI; walkthrough 5 halaman 200; rekonsiliasi API vs SQL cocok 0 selisih |
+| Serving & dashboard | Selesai | 4 mart Postgres, 15 endpoint serving (13 data read-only + `/health` + `/livez`) + OpenAPI; walkthrough 5 halaman 200; rekonsiliasi API vs SQL cocok 0 selisih |
 | ML & inference | Selesai (dengan caveat) | MLflow `lr-t3-c10` vs `lgbm-t3-vif` test set sama (PR-AUC 0,6311 vs 0,7156), Model Registry v1 READY; inferensi 2026-11-29: 190 same-day + 3.524 D-D+2; test window `seen` = bukti pengembangan, bukan tuning baru |
 | Observability & alert | Selesai | Metrics/structured log JSON/tracing `run_id`; alert A/B/C trigger → Alertmanager → Telegram → resolved; failed_total=0 |
 | Security | Selesai (residual dicatat) | Access matrix, 35 test auth/access/config, audit log `run_id`, config/secret audit 0 temuan tracked, loopback, risk register + threat checklist; hash demo lama dirotasi tanpa rewrite riwayat (butuh persetujuan pemilik) |
