@@ -29,7 +29,8 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: ${SSO_EDGE_SUBNET:-172.29.254.0/24}
+        - subnet: ${SSO_EDGE_SUBNET:-10.253.254.0/24}
+          ip_range: ${SSO_EDGE_IP_RANGE:-10.253.254.128/25}
 
 volumes:
   redpanda-data:
@@ -647,7 +648,7 @@ services:
     networks:
       karhutla: {}
       sso-edge:
-        ipv4_address: ${SSO_EDGE_CADDY_IP:-172.29.254.2}
+        ipv4_address: ${SSO_EDGE_CADDY_IP:-10.253.254.2}
     logging: *default-logging
 
   metadata-sync:
@@ -769,7 +770,7 @@ services:
       GF_AUTH_PROXY_HEADER_PROPERTY: username
       GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
       GF_AUTH_PROXY_SYNC_TTL: "0"
-      GF_AUTH_PROXY_WHITELIST: ${SSO_EDGE_CADDY_IP:-172.29.254.2}
+      GF_AUTH_PROXY_WHITELIST: ${SSO_EDGE_CADDY_IP:-10.253.254.2}
       GF_AUTH_PROXY_HEADERS: "Role:X-Grafana-Role"
       GF_AUTH_PROXY_ENABLE_LOGIN_TOKEN: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"

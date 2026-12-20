@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ipaddress import ip_address, ip_network
 from pathlib import Path
 from typing import Any
 
@@ -174,3 +175,14 @@ def test_distributed_sso_proxy_boundary_and_urls() -> None:
     authelia = yaml.safe_load((ROOT / "infra/authelia/configuration.yml.tpl").read_text())
     assert any(rule["domain"] == "mlflow.__BASE_DOMAIN__" and rule["subject"] == "group:admin"
                for rule in authelia["access_control"]["rules"])
+
+
+def test_sso_static_ip_outside_dynamic_range() -> None:
+    config = yaml.safe_load((ROOT / "compose/distributed.yml").read_text())
+    pool = config["networks"]["sso-edge"]["ipam"]["config"][0]
+    subnet = ip_network(pool["subnet"].split(":-")[1].rstrip("}"))
+    dynamic = ip_network(pool["ip_range"].split(":-")[1].rstrip("}"))
+    caddy = config["services"]["caddy"]["networks"]["sso-edge"]["ipv4_address"]
+    static = ip_address(caddy.split(":-")[1].rstrip("}"))
+    assert dynamic.subnet_of(subnet)
+    assert static in subnet and static not in dynamic

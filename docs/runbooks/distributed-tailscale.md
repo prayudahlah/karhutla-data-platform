@@ -163,8 +163,12 @@ session secret seperti sebelumnya. Jangan membuat key baru untuk database
 lama tanpa migrasi key resmi Authelia.
 
 Grafana hanya menerima auth proxy dari IP Caddy di network privat
-`sso-edge`. Jika subnet 172.29.254.0/24 bentrok, atur
-`SSO_EDGE_SUBNET` dan `SSO_EDGE_CADDY_IP` secara konsisten sebelum deploy.
+`sso-edge`. Jika subnet 10.253.254.0/24 bentrok, atur
+`SSO_EDGE_SUBNET`, `SSO_EDGE_IP_RANGE`, dan `SSO_EDGE_CADDY_IP` secara konsisten.
+Rentang dinamis harus berada dalam subnet, tetapi tidak mencakup IP statis Caddy.
+Jika network sudah dibuat dengan IPAM lama, hapus container Caddy dan Grafana
+terlebih dahulu, lalu hapus hanya network `karhutla_sso-edge` dan buat ulang
+kedua service. Jangan hapus volume atau network `karhutla`.
 
 Jalankan langsung:
 
