@@ -1,4 +1,8 @@
 export default function HomePage({ data }) {
+  const stats = data.stats || {};
+  const levels = stats.levels || {};
+  const periodLabel = stats.period_label || "September 2026";
+  const dash = "\u2014";
   const services = data.services || [];
   const user = data.user || "";
   const dashboardUrl = data.dashboard_url || "/dashboard";
@@ -28,22 +32,22 @@ export default function HomePage({ data }) {
             <a className="btn btn-ghost" href="/catalog">Jelajahi katalog</a>
           </div>
           <div className="hero-number">
-            <b className="mono">483.584</b>
-            <span>titik panas terdeteksi pada September 2026</span>
+            <b className="mono">{stats.hotspot_total_label || dash}</b>
+            <span>titik panas terdeteksi pada {periodLabel}</span>
           </div>
         </div>
       </section>
 
       <div className="stats">
-        <div className="stat"><div className="kicker">Terkonfirmasi scar</div><div className="mono num">13,2%</div><div className="sub">kuat + sedang, 63.838 titik</div></div>
-        <div className="stat"><div className="kicker">Luas terbakar</div><div className="mono num">7.922 km²</div><div className="sub">September 2026, MCD64A1</div></div>
-        <div className="stat"><div className="kicker">Wilayah</div><div className="mono num">38</div><div className="sub">provinsi, FIRMS</div></div>
-        <div className="stat"><div className="kicker">Data siap model</div><div className="mono num">95.360</div><div className="sub">sel-hari Gold, 0,25 derajat</div></div>
+        <div className="stat"><div className="kicker">Terkonfirmasi scar</div><div className="mono num">{stats.confirmed_ratio_label || dash}</div><div className="sub">kuat + sedang, {stats.confirmed_total_label || dash} titik</div></div>
+        <div className="stat"><div className="kicker">Luas terbakar</div><div className="mono num">{stats.scar_area_label || dash} km²</div><div className="sub">{periodLabel}, MCD64A1</div></div>
+        <div className="stat"><div className="kicker">Wilayah</div><div className="mono num">{stats.province_count_label || dash}</div><div className="sub">provinsi, FIRMS</div></div>
+        <div className="stat"><div className="kicker">Data siap model</div><div className="mono num">{stats.cell_days_label || dash}</div><div className="sub">sel-hari Gold {periodLabel}, 0,25 derajat</div></div>
       </div>
 
       <div className="shell">
         <p className="footnote" style={{ marginTop: 16 }}>
-          Angka bersifat indikatif dari periode September 2026, bukan peringatan resmi.
+          Angka bersifat indikatif dari periode {periodLabel}, bukan peringatan resmi.
         </p>
       </div>
 
@@ -80,7 +84,7 @@ export default function HomePage({ data }) {
               <span><i className="ring" />sedang</span>
               <span><i className="small" style={{ background: "#FFB02E" }} />rendah</span>
             </div>
-            <div className="map-caption mono">Pratinjau tampilan peta, data contoh</div>
+            <div className="map-caption mono">Pratinjau tampilan peta; buka menu Peta untuk data aktual</div>
           </div>
         </div>
       </section>
@@ -90,19 +94,19 @@ export default function HomePage({ data }) {
         <h2 className="serif">Empat tingkat bukti scar.</h2>
         <div className="levels">
           <div className="level" style={{ "--tone": "#EAF3EC" }}>
-            <h3>Kuat</h3><span className="count mono">45.869 titik (9,5%)</span>
+            <h3>Kuat</h3><span className="count mono">{levels.kuat?.count_label || dash} titik ({levels.kuat?.pct_label || dash})</span>
             <p>Scar terdeteksi dalam 3 hari dari titik panas. Bukti paling meyakinkan.</p>
           </div>
           <div className="level" style={{ "--tone": "#A9C6B6" }}>
-            <h3>Sedang</h3><span className="count mono">17.969 titik (3,7%)</span>
+            <h3>Sedang</h3><span className="count mono">{levels.sedang?.count_label || dash} titik ({levels.sedang?.pct_label || dash})</span>
             <p>Scar muncul 4 sampai 7 hari kemudian. Masih kuat, tetapi ada jeda.</p>
           </div>
           <div className="level" style={{ "--tone": "#6F8E7E" }}>
-            <h3>Lemah</h3><span className="count mono">11.531 titik (2,4%)</span>
+            <h3>Lemah</h3><span className="count mono">{levels.lemah?.count_label || dash} titik ({levels.lemah?.pct_label || dash})</span>
             <p>Jarak 8 sampai 14 hari. Bisa api membara, bisa juga peristiwa lain.</p>
           </div>
           <div className="level" style={{ "--tone": "#46604F" }}>
-            <h3>Kandidat</h3><span className="count mono">408.215 titik (84,4%)</span>
+            <h3>Kandidat</h3><span className="count mono">{levels.kandidat?.count_label || dash} titik ({levels.kandidat?.pct_label || dash})</span>
             <p>Tidak ada scar dalam 14 hari. Belum bisa dipastikan terbakar.</p>
           </div>
         </div>

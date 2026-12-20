@@ -23,6 +23,7 @@ from serving.portal.catalog import (
     schema_rows,
 )
 from serving.portal.graph import build_graph
+from serving.portal.landing import get_landing_stats
 from serving.portal.loader import PortalData
 
 TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "templates"
@@ -193,6 +194,7 @@ def index(request: Request) -> HTMLResponse:
     portal = _portal(request)
     catalog = portal.catalog
     lineage = portal.lineage
+    stats = get_landing_stats(request.app.state.store)
     if _wants_react(request):
         ident = _identity(request)
         return _react_portal(
@@ -206,6 +208,7 @@ def index(request: Request) -> HTMLResponse:
                 "services": ident["services"],
                 "dashboard_url": "/dashboard",
                 "catalog_present": catalog is not None,
+                "stats": stats,
             },
         )
     return _render(
@@ -217,6 +220,7 @@ def index(request: Request) -> HTMLResponse:
             "lineage": lineage,
             "tables": portal.tables,
             "catalog_root": portal.root,
+            "stats": stats,
         },
     )
 

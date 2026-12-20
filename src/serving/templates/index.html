@@ -15,20 +15,20 @@
       <a class="btn btn-ghost" href="/catalog">Jelajahi katalog</a>
     </div>
     <div class="hero-number">
-      <b class="mono">483.584</b>
-      <span>titik panas terdeteksi pada September 2026</span>
+      <b class="mono">{{ stats.hotspot_total_label }}</b>
+      <span>titik panas terdeteksi pada {{ stats.period_label }}</span>
     </div>
   </div>
 </section>
 
 <div class="stats">
-  <div class="stat"><div class="kicker">Terkonfirmasi scar</div><div class="mono num">13,2%</div><div class="sub">kuat + sedang, 63.838 titik</div></div>
-  <div class="stat"><div class="kicker">Luas terbakar</div><div class="mono num">7.922 km²</div><div class="sub">September 2026, MCD64A1</div></div>
-  <div class="stat"><div class="kicker">Wilayah</div><div class="mono num">38</div><div class="sub">provinsi, FIRMS</div></div>
-  <div class="stat"><div class="kicker">Data siap model</div><div class="mono num">95.360</div><div class="sub">sel-hari Gold, 0,25 derajat</div></div>
+  <div class="stat"><div class="kicker">Terkonfirmasi scar</div><div class="mono num">{{ stats.confirmed_ratio_label }}</div><div class="sub">kuat + sedang, {{ stats.confirmed_total_label }} titik</div></div>
+  <div class="stat"><div class="kicker">Luas terbakar</div><div class="mono num">{{ stats.scar_area_label }} km²</div><div class="sub">{{ stats.period_label }}, MCD64A1</div></div>
+  <div class="stat"><div class="kicker">Wilayah</div><div class="mono num">{{ stats.province_count_label }}</div><div class="sub">provinsi, FIRMS</div></div>
+  <div class="stat"><div class="kicker">Data siap model</div><div class="mono num">{{ stats.cell_days_label }}</div><div class="sub">sel-hari Gold {{ stats.period_label }}, 0,25 derajat</div></div>
 </div>
 
-<div class="shell"><p class="footnote" style="margin-top:16px">Angka bersifat indikatif dari periode September 2026, bukan peringatan resmi.</p></div>
+<div class="shell"><p class="footnote" style="margin-top:16px">Angka bersifat indikatif dari periode {{ stats.period_label }}, bukan peringatan resmi.</p></div>
 
 {% if catalog is none %}
 <div class="shell">
@@ -56,7 +56,7 @@
       </svg>
       <span class="map-dot a"></span><span class="map-dot b"></span><span class="map-dot c"></span><span class="map-dot d"></span>
       <div class="map-legend"><span><i style="background:#FF5A2B"></i>tinggi</span><span><i class="ring"></i>sedang</span><span><i class="small" style="background:#FFB02E"></i>rendah</span></div>
-      <div class="map-caption mono">Pratinjau tampilan peta, data contoh</div>
+      <div class="map-caption mono">Pratinjau tampilan peta; buka menu Peta untuk data aktual</div>
     </div>
   </div>
 </section>
@@ -65,10 +65,10 @@
   <div class="kicker">Tingkat bukti</div>
   <h2 class="serif">Empat tingkat bukti scar.</h2>
   <div class="levels">
-    <div class="level" style="--tone:#EAF3EC"><h3>Kuat</h3><span class="count mono">45.869 titik (9,5%)</span><p>Scar terdeteksi dalam 3 hari dari titik panas. Bukti paling meyakinkan.</p></div>
-    <div class="level" style="--tone:#A9C6B6"><h3>Sedang</h3><span class="count mono">17.969 titik (3,7%)</span><p>Scar muncul 4 sampai 7 hari kemudian. Masih kuat, tetapi ada jeda.</p></div>
-    <div class="level" style="--tone:#6F8E7E"><h3>Lemah</h3><span class="count mono">11.531 titik (2,4%)</span><p>Jarak 8 sampai 14 hari. Bisa api membara, bisa juga peristiwa lain.</p></div>
-    <div class="level" style="--tone:#46604F"><h3>Kandidat</h3><span class="count mono">408.215 titik (84,4%)</span><p>Tidak ada scar dalam 14 hari. Belum bisa dipastikan terbakar.</p></div>
+    <div class="level" style="--tone:#EAF3EC"><h3>Kuat</h3><span class="count mono">{{ stats.levels.kuat.count_label }} titik ({{ stats.levels.kuat.pct_label }})</span><p>Scar terdeteksi dalam 3 hari dari titik panas. Bukti paling meyakinkan.</p></div>
+    <div class="level" style="--tone:#A9C6B6"><h3>Sedang</h3><span class="count mono">{{ stats.levels.sedang.count_label }} titik ({{ stats.levels.sedang.pct_label }})</span><p>Scar muncul 4 sampai 7 hari kemudian. Masih kuat, tetapi ada jeda.</p></div>
+    <div class="level" style="--tone:#6F8E7E"><h3>Lemah</h3><span class="count mono">{{ stats.levels.lemah.count_label }} titik ({{ stats.levels.lemah.pct_label }})</span><p>Jarak 8 sampai 14 hari. Bisa api membara, bisa juga peristiwa lain.</p></div>
+    <div class="level" style="--tone:#46604F"><h3>Kandidat</h3><span class="count mono">{{ stats.levels.kandidat.count_label }} titik ({{ stats.levels.kandidat.pct_label }})</span><p>Tidak ada scar dalam 14 hari. Belum bisa dipastikan terbakar.</p></div>
   </div>
   <p class="footnote">Tingkat ini menunjukkan kekuatan bukti scar, bukan tingkat bahaya.</p>
 </section>
