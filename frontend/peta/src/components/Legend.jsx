@@ -27,12 +27,7 @@ function TierLegend({ overlay = false, showCells = true }) {
           </span>
         </>
       ) : null}
-      <em>
-        {overlay
-          ? "Warna sel 0,25° = tier bukti scar"
-          : "Marker angka = total hotspot provinsi"}
-      </em>
-      {!overlay && showCells ? (
+      {(overlay || showCells) ? (
         <em>Warna sel 0,25° = tier bukti scar</em>
       ) : null}
     </div>

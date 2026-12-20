@@ -1,4 +1,4 @@
-import { compact, fmtDate, nf } from "../api";
+import { compact, nf } from "../api";
 import ModeSwitch from "./ModeSwitch";
 
 function openPicker(event) {
@@ -95,22 +95,12 @@ export default function Panel({
   onLayer,
   metric,
   onMetric,
-  base,
-  onBase,
   onCollapse,
   onFit,
   stats,
-  coverage,
   loading,
   note,
 }) {
-  const metricNote =
-    metric === "air"
-      ? "Marker angka mengikuti rata-rata PM2.5 per provinsi; warna mengikuti kategori."
-      : metric === "weather"
-        ? "Marker angka mengikuti suhu maksimum rata-rata; ikon cuaca bersifat ilustratif."
-        : "Marker angka mengikuti total hotspot provinsi; sel 0,25° mengikuti tier bukti scar.";
-
   return (
     <aside className="peta-panel" aria-label="Filter peta">
       <ModeSwitch mode={mode} onMode={onMode} />
@@ -121,7 +111,6 @@ export default function Panel({
             Pantauan karhutla
           </div>
           <h1 className="serif">Peta pemantauan</h1>
-          <p className="peta-sub">{coverage}</p>
         </div>
         <div className="peta-head-actions">
           <button
@@ -286,37 +275,6 @@ export default function Panel({
           {loading ? "Memuat data..." : "Reset filter"}
         </button>
       </form>
-
-      <div className="peta-basemap">
-        <span>Tampilan peta</span>
-        <div className="peta-seg" role="group" aria-label="Pilih basemap">
-          {["satellite", "dark", "light"].map((name) => (
-            <button
-              key={name}
-              type="button"
-              data-base={name}
-              className={base === name ? "on" : ""}
-              onClick={() => onBase(name)}
-            >
-              {name === "dark" ? "Gelap" : name === "light" ? "Terang" : "Satelit"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <p className="peta-note">
-        {metricNote} Data{" "}
-        {applied.start && applied.end ? (
-          <strong>
-            {applied.start === applied.end
-              ? fmtDate(applied.end)
-              : `${fmtDate(applied.start)} – ${fmtDate(applied.end)}`}
-          </strong>
-        ) : (
-          "terbaru"
-        )}{" "}
-        bersifat indikatif, bukan peringatan resmi.
-      </p>
     </aside>
   );
 }

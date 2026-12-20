@@ -42,6 +42,7 @@ export function readInitialState() {
     mode,
     predDate: query.get("pred_date") || "",
     horizon,
+    embed: query.get("embed") === "1",
   };
 }
 
@@ -52,8 +53,10 @@ export function writeState({
   mode,
   predDate,
   horizon,
+  embed,
 }) {
   const query = new URLSearchParams();
+  if (embed) query.set("embed", "1");
   if (start) query.set("start", start);
   if (end) query.set("end", end);
   if (province) query.set("province", province);

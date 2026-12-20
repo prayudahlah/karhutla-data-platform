@@ -1,26 +1,41 @@
 /* Halaman peta penuh — panel kaca mengambang di atas citra satelit gelap. */
 
+html, body { height: 100%; }
+
 body {
-  background: #050b09;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   overflow: hidden;
+  background: #050b09;
 }
 
+/* Header portal tetap sama seperti halaman lain; footer tidak dipakai di peta penuh. */
+.site-header { flex: none; }
+.site-footer { display: none; }
+
 main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
   padding: 0;
 }
 
-/* Header dan footer portal tidak dipakai di halaman peta. */
-.site-header,
-.site-footer {
-  display: none;
+#peta-root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ---------------------------------------------------------------- Peta */
 .peta-shell {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: 100dvh;
-  min-height: 520px;
+  height: auto;
+  min-height: 0;
   overflow: hidden;
   background: #050b09;
 }
@@ -50,10 +65,10 @@ main {
   color: var(--text);
 }
 
-/* Kontrol zoom digeser agar tidak menabrak navigasi atas. */
+/* Kontrol zoom di kanan atas peta. */
 .leaflet-top.leaflet-right {
-  top: 78px;
-  right: 6px;
+  top: 16px;
+  right: 10px;
 }
 
 .leaflet-control-zoom {
@@ -88,83 +103,6 @@ main {
 
 .leaflet-control-attribution a {
   color: #b9d2c3 !important;
-}
-
-/* ------------------------------------------------------------ Navigasi */
-.peta-nav {
-  position: absolute;
-  z-index: 1200;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px;
-  background: rgba(8, 16, 13, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.peta-nav a {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: #b9d2c3;
-  white-space: nowrap;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.peta-nav a:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.peta-nav a.on {
-  background: var(--amber);
-  color: #1a0e04;
-  box-shadow: 0 6px 16px rgba(255, 122, 47, 0.3);
-}
-
-.peta-nav a.on:hover {
-  background: #ff9d5c;
-}
-
-.peta-nav-login {
-  margin-left: 4px;
-  padding: 8px 14px !important;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #ffb27a !important;
-  font-size: 0.76rem !important;
-}
-
-.peta-nav-login:hover {
-  background: rgba(255, 138, 61, 0.16);
-  color: #fff !important;
-}
-
-.peta-nav-user {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-left: 4px;
-  border-radius: 50%;
-  background: rgba(255, 138, 61, 0.2);
-  border: 1px solid rgba(255, 138, 61, 0.5);
-  color: #ffcfad;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.peta-nav-user:hover {
-  background: rgba(255, 138, 61, 0.32);
-  color: #fff;
 }
 
 /* --------------------------------------------------------------- Panel */
@@ -805,14 +743,6 @@ main {
 }
 
 /* ---------------------------------------------------------- Responsif */
-@media (max-width: 1120px) {
-  .peta-nav {
-    left: auto;
-    right: 16px;
-    transform: none;
-  }
-}
-
 @media (max-width: 900px) {
   .peta-panel {
     top: auto;
@@ -832,16 +762,6 @@ main {
   .peta-reopen {
     top: 10px;
     left: 10px;
-  }
-
-  .peta-nav {
-    top: 10px;
-    right: 10px;
-  }
-
-  .peta-nav a {
-    padding: 7px 12px;
-    font-size: 0.74rem;
   }
 
   .peta-legend {
@@ -864,10 +784,6 @@ main {
 }
 
 @media (max-width: 640px) {
-  .peta-nav {
-    display: none;
-  }
-
   .peta-panel {
     max-height: 70dvh;
     padding: 15px;
@@ -1786,4 +1702,44 @@ main {
   font-size: 0.52rem;
   color: #8fb5a0;
   text-align: right;
+}
+
+
+/* --------------------------------------------------- Mode embed portal */
+/* Dipakai iframe peta mini di homepage: hanya kanvas peta, tanpa chrome. */
+html.peta-embed .site-header,
+html.peta-embed .site-footer {
+  display: none;
+}
+
+.peta-shell.is-embed {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.peta-shell.is-embed .peta-panel,
+.peta-shell.is-embed .peta-reopen,
+.peta-shell.is-embed .peta-legend,
+.peta-shell.is-embed .peta-legend-wrap,
+.peta-shell.is-embed .peta-detail-card,
+.peta-shell.is-embed .peta-hint,
+.peta-shell.is-embed .peta-status,
+.peta-shell.is-embed .leaflet-control-zoom {
+  display: none !important;
+}
+
+/* Di iframe sempit, badge angka provinsi diperkecil agar tidak bertumpuk. */
+@media (max-width: 640px) {
+  .peta-shell.is-embed .peta-province-badge {
+    min-width: 18px;
+    padding: 1px 4px;
+    border-width: 1px;
+    font-size: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .peta-shell.is-embed .peta-weather-glyph svg {
+    width: 8px;
+    height: 8px;
+  }
 }

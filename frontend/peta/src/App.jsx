@@ -12,7 +12,6 @@ import {
 } from "./api";
 import Panel from "./components/Panel";
 import Legend from "./components/Legend";
-import Nav from "./components/Nav";
 import ProvinceDetailCard from "./components/ProvinceDetailCard";
 import PredictionPanel from "./components/PredictionPanel";
 import PredictionLegend from "./components/PredictionLegend";
@@ -21,6 +20,7 @@ import { RISK_TIERS, RISK_TIER_META, horizonMeta } from "./prediction";
 
 export default function App() {
   const initial = useMemo(readInitialState, []);
+  const embed = Boolean(initial.embed);
   const [applied, setApplied] = useState({
     start: initial.start,
     end: initial.end,
@@ -46,7 +46,7 @@ export default function App() {
     rendah: true,
   });
   const [latestEnd, setLatestEnd] = useState("");
-  const [base, setBase] = useState("satellite");
+  const base = "satellite";
   const [metric, setMetric] = useState("hotspot");
   const [layers, setLayers] = useState({ cells: true, borders: true });
   const [collapsed, setCollapsed] = useState(
@@ -76,6 +76,7 @@ export default function App() {
   // Inisialisasi peta sekali saja.
   useEffect(() => {
     const controller = new PetaMap(mapRef.current, {
+      embed,
       onSelectProvince: (name) => {
         setSelectedProvince(name || "");
       },
@@ -97,7 +98,7 @@ export default function App() {
       controller.destroy();
       ctrl.current = null;
     };
-  }, []);
+  }, [embed]);
 
   // Ambil tanggal terbaru dari /health; bila URL belum membawa rentang, pakai 7 hari terakhir.
   useEffect(() => {
@@ -142,12 +143,6 @@ export default function App() {
     const timer = setTimeout(() => setDebounced({ ...applied }), 300);
     return () => clearTimeout(timer);
   }, [applied, rangeInvalid]);
-
-  // Mode Prediksi memakai basemap gelap agar marker risiko lebih kontras.
-  useEffect(() => {
-    if (mode === "prediksi" && base === "satellite") setBase("dark");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
 
   // Tinggi peta penuh; header portal disembunyikan oleh peta.css.
   useEffect(() => {
@@ -373,11 +368,6 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return;
-    ctrl.current?.setBase(base);
-  }, [base, ready]);
-
-  useEffect(() => {
-    if (!ready) return;
     ctrl.current?.setLayers(layers);
   }, [layers, ready]);
 
@@ -427,8 +417,9 @@ export default function App() {
       mode,
       predDate: predDate || predictionMeta?.date || "",
       horizon,
+      embed,
     });
-  }, [debounced, mode, predDate, horizon, predictionMeta?.date]);
+  }, [debounced, mode, predDate, horizon, predictionMeta?.date, embed]);
 
   const stats = useMemo(() => {
     const chosen = debounced.province
@@ -445,15 +436,6 @@ export default function App() {
       provinces: debounced.province ? chosen.length : summary.length,
     };
   }, [summary, debounced.province]);
-
-  const coverage = useMemo(() => {
-    if (!debounced.start || !debounced.end) return "Menyiapkan rentang terbaru…";
-    const parts = [`${fmtDate(debounced.start)} – ${fmtDate(debounced.end)}`];
-    if (debounced.province) parts.push(debounced.province);
-    else parts.push(`${nf.format(summary.length)} provinsi berdata`);
-    if (cells.length) parts.push(`${nf.format(cells.length)} sel`);
-    return parts.join(" · ");
-  }, [debounced, summary.length, cells.length]);
 
   const layerNote = useMemo(() => {
     let base = "";
@@ -555,9 +537,6 @@ export default function App() {
     setError("");
     setNotice("");
     setPredictionError("");
-    if (nextMode === "prediksi" && base === "satellite") {
-      setBase("dark");
-    }
   };
 
   const toggleTier = (tierKey) => {
@@ -614,11 +593,12 @@ export default function App() {
 
   return (
     <div
-      className={`peta-shell${collapsed ? " is-collapsed" : ""}`}
+      className={`peta-shell${collapsed ? " is-collapsed" : ""}${embed ? " is-embed" : ""}`}
       id="peta-shell"
       data-base={base}
       data-metric={metric}
       data-mode={mode}
+      data-embed={embed ? "1" : undefined}
     >
       <div
         className="peta-map"
@@ -628,110 +608,107 @@ export default function App() {
         aria-label="Peta sebaran hotspot"
       />
 
-      <Nav />
-
-      {mode === "analitik" ? (
-        <Panel
-          mode={mode}
-          onMode={handleModeChange}
-          applied={applied}
-          onFilters={updateFilters}
-          rangeInvalid={rangeInvalid}
-          onReset={resetFilters}
-          provinces={provinces}
-          layers={layers}
-          onLayer={previewLayer}
-          metric={metric}
-          onMetric={selectMetric}
-          base={base}
-          onBase={setBase}
-          onCollapse={() => setCollapsed(true)}
-          onFit={() => ctrl.current?.fitIndonesia()}
-          stats={stats}
-          coverage={coverage}
-          loading={loading}
-          note={layerNote}
-        />
-      ) : (
-        <PredictionPanel
-          mode={mode}
-          onMode={handleModeChange}
-          applied={applied}
-          onFilters={updateFilters}
-          provinces={provinces}
-          base={base}
-          onBase={setBase}
-          layers={layers}
-          onLayer={previewLayer}
-          predDate={predDate}
-          effectiveDate={effectivePredDate}
-          onDate={setPredDate}
-          onLatestDate={() => setPredDate("")}
-          horizon={horizon}
-          onHorizon={(value) => setHorizon(Number(value))}
-          meta={predictionMeta}
-          rows={predictionRows}
-          loading={predictionLoading}
-          error={predictionError}
-          onRetry={() => setPredictionNonce((value) => value + 1)}
-          visibleTiers={visibleTiers}
-          onToggleTier={toggleTier}
-          onFocusPriority={focusPriority}
-          onShowAllTiers={showAllTiers}
-          topCells={topPredictionCells}
-          onSelectCell={selectPredictionCell}
-          selectedCell={selectedPrediction}
-          onCollapse={() => setCollapsed(true)}
-          onFit={() => ctrl.current?.fitIndonesia()}
-        />
-      )}
-
-      <button
-        className="peta-reopen"
-        type="button"
-        onClick={() => setCollapsed(false)}
-      >
-        <span aria-hidden="true">☰</span> Filter
-      </button>
-
-      {mode === "analitik" ? (
+      {!embed && (
         <>
-          <Legend metric={metric} showCells={layers.cells} />
-          <ProvinceDetailCard
-            province={selectedProvince}
-            range={{ start: debounced.start, end: debounced.end }}
-            hotspot={selectedHotspot}
-            air={selectedAir}
-            weather={selectedWeather}
-            filterActive={debounced.province === selectedProvince}
-            onFilter={filterToProvince}
-            onClose={() => setSelectedProvince("")}
-          />
-        </>
-      ) : (
-        <>
-          <PredictionLegend />
-          <PredictionDetailCard
-            cell={selectedPrediction}
-            meta={predictionMeta}
-            onClose={() => setSelectedPrediction(null)}
-          />
+          {mode === "analitik" ? (
+            <Panel
+              mode={mode}
+              onMode={handleModeChange}
+              applied={applied}
+              onFilters={updateFilters}
+              rangeInvalid={rangeInvalid}
+              onReset={resetFilters}
+              provinces={provinces}
+              layers={layers}
+              onLayer={previewLayer}
+              metric={metric}
+              onMetric={selectMetric}
+              onCollapse={() => setCollapsed(true)}
+              onFit={() => ctrl.current?.fitIndonesia()}
+              stats={stats}
+              loading={loading}
+              note={layerNote}
+            />
+          ) : (
+            <PredictionPanel
+              mode={mode}
+              onMode={handleModeChange}
+              applied={applied}
+              onFilters={updateFilters}
+              provinces={provinces}
+              layers={layers}
+              onLayer={previewLayer}
+              predDate={predDate}
+              effectiveDate={effectivePredDate}
+              onDate={setPredDate}
+              onLatestDate={() => setPredDate("")}
+              horizon={horizon}
+              onHorizon={(value) => setHorizon(Number(value))}
+              meta={predictionMeta}
+              rows={predictionRows}
+              loading={predictionLoading}
+              error={predictionError}
+              onRetry={() => setPredictionNonce((value) => value + 1)}
+              visibleTiers={visibleTiers}
+              onToggleTier={toggleTier}
+              onFocusPriority={focusPriority}
+              onShowAllTiers={showAllTiers}
+              topCells={topPredictionCells}
+              onSelectCell={selectPredictionCell}
+              selectedCell={selectedPrediction}
+              onCollapse={() => setCollapsed(true)}
+              onFit={() => ctrl.current?.fitIndonesia()}
+            />
+          )}
+
+          <button
+            className="peta-reopen"
+            type="button"
+            onClick={() => setCollapsed(false)}
+          >
+            <span aria-hidden="true">☰</span> Filter
+          </button>
+
+          {mode === "analitik" ? (
+            <>
+              <Legend metric={metric} showCells={layers.cells} />
+              <ProvinceDetailCard
+                province={selectedProvince}
+                range={{ start: debounced.start, end: debounced.end }}
+                hotspot={selectedHotspot}
+                air={selectedAir}
+                weather={selectedWeather}
+                filterActive={debounced.province === selectedProvince}
+                onFilter={filterToProvince}
+                onClose={() => setSelectedProvince("")}
+              />
+            </>
+          ) : (
+            <>
+              <PredictionLegend />
+              <PredictionDetailCard
+                cell={selectedPrediction}
+                meta={predictionMeta}
+                onClose={() => setSelectedPrediction(null)}
+              />
+            </>
+          )}
+
+          <div className="peta-hint">
+            {mode === "prediksi"
+              ? "Klik sel prediksi untuk melihat detail risiko · klik area kosong untuk menutup"
+              : "Klik provinsi atau marker untuk melihat detail · klik area kosong untuk menutup"}
+          </div>
+          <div
+            className="peta-status"
+            role="status"
+            aria-live="polite"
+            hidden={!status}
+          >
+            {status}
+          </div>
         </>
       )}
-
-      <div className="peta-hint">
-        {mode === "prediksi"
-          ? "Klik sel prediksi untuk melihat detail risiko · klik area kosong untuk menutup"
-          : "Klik provinsi atau marker untuk melihat detail · klik area kosong untuk menutup"}
-      </div>
-      <div
-        className="peta-status"
-        role="status"
-        aria-live="polite"
-        hidden={!status}
-      >
-        {status}
-      </div>
     </div>
   );
 }
