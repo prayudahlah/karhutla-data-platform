@@ -65,29 +65,31 @@ tabel adalah cermin snapshot Iceberg. Alasan dan konsekuensinya ada di
 
 ## Endpoint
 
-Ada **15 endpoint serving**: 13 endpoint data read-only + `/health` + `/livez`.
-Selain itu OpenAPI live (`/openapi.json`) memuat 10 route portal/HTML/operator
-(`/`, `/dashboard`, `/peta`, `/catalog`, `/lineage`, `/admin`, `/ops/status`,
-dan varian klasik), sehingga total **25 path**. `/metrics` (Prometheus) tersedia
-di luar OpenAPI.
+Ada **17 endpoint serving**: **14 endpoint data read-only** + **3 endpoint kesehatan**
+(`/health`, `/livez`, `/readyz`). OpenAPI live (`/openapi.json`) juga memuat
+10 route portal/HTML/operator (`/`, `/dashboard`, `/peta`, `/catalog`, `/lineage`,
+`/admin`, `/ops/status`, dan varian klasik), sehingga total **27 path**.
+`/metrics` (Prometheus) tersedia di luar OpenAPI.
 
 | # | Endpoint | Isi |
 |---|---|---|
-| 1 | `GET /health` | jumlah baris, `freshness_at`, snapshot Iceberg + `stale`, status prediksi |
-| 2 | `GET /livez` | liveness proses untuk healthcheck container (tidak menyentuh Gold) |
-| 3 | `GET /meta/provinces` | daftar 38 provinsi |
-| 4 | `GET /hotspots/daily` | hotspot per tier per provinsi per hari |
-| 5 | `GET /hotspots/daily/total` | total harian seluruh provinsi untuk grafik dashboard |
-| 6 | `GET /hotspots/summary` | total tier + FRP per provinsi untuk rentang tanggal |
-| 7 | `GET /frp/daily` | FRP harian |
-| 8 | `GET /burn-scar/monthly` | luas terbakar bulanan per provinsi |
-| 9 | `GET /burn-scar/cumulative` | scar kumulatif harian |
-| 10 | `GET /weather/daily` | cuaca harian + `weather_complete` |
-| 11 | `GET /weather/summary` | agregat cuaca per provinsi di SQL untuk rentang tanggal (tanpa `limit`/`offset`) |
-| 12 | `GET /air-quality/daily` | PM2.5 harian |
-| 13 | `GET /air-quality/summary` | agregat PM2.5 per provinsi di SQL untuk rentang tanggal (tanpa `limit`/`offset`) |
-| 14 | `GET /cells/hotspots` | peta sel 0,25° untuk satu tanggal atau rentang tanggal |
-| 15 | `GET /predictions/daily` | prediksi per sel; `horizon_days=0` (same-day D) atau `2` (risiko D-D+2) |
+| 1 | `GET /health` | deep diagnostics: jumlah baris, `freshness_at`, snapshot Iceberg + `stale`, status prediksi; respons di-cache 10 detik (**bukan liveness probe**) |
+| 2 | `GET /livez` | liveness proses untuk healthcheck container (tidak menyentuh Gold/DB) |
+| 3 | `GET /readyz` | readiness dependensi: tabel Gold dapat dibaca tanpa `count(*)`; 200 siap / 503 belum siap |
+| 4 | `GET /meta/provinces` | daftar 38 provinsi |
+| 5 | `GET /meta/latest` | `latest_date` + `latest_ingest` ringan untuk inisialisasi peta (tanpa `count(*)`) |
+| 6 | `GET /hotspots/daily` | hotspot per tier per provinsi per hari |
+| 7 | `GET /hotspots/daily/total` | total harian seluruh provinsi untuk grafik dashboard |
+| 8 | `GET /hotspots/summary` | total tier + FRP per provinsi untuk rentang tanggal |
+| 9 | `GET /frp/daily` | FRP harian |
+| 10 | `GET /burn-scar/monthly` | luas terbakar bulanan per provinsi |
+| 11 | `GET /burn-scar/cumulative` | scar kumulatif harian |
+| 12 | `GET /weather/daily` | cuaca harian + `weather_complete` |
+| 13 | `GET /weather/summary` | agregat cuaca per provinsi di SQL untuk rentang tanggal (tanpa `limit`/`offset`) |
+| 14 | `GET /air-quality/daily` | PM2.5 harian |
+| 15 | `GET /air-quality/summary` | agregat PM2.5 per provinsi di SQL untuk rentang tanggal (tanpa `limit`/`offset`) |
+| 16 | `GET /cells/hotspots` | peta sel 0,25° untuk satu tanggal atau rentang tanggal |
+| 17 | `GET /predictions/daily` | prediksi per sel; `horizon_days=0` (same-day D) atau `2` (risiko D-D+2) |
 
 Endpoint daftar menerima `province`, `start`, `end`, `limit`, dan `offset` bila
 relevan. `/weather/summary` dan `/air-quality/summary` tidak memakai
@@ -100,6 +102,18 @@ relevan. `/weather/summary` dan `/air-quality/summary` tidak memakai
 Tanggal salah, `limit` di luar 1..1000, atau `horizon_days` selain `0`/`2`
 mengembalikan **400** (bukan 422). OpenAPI otomatis di `/openapi.json` dan
 `/docs`.
+
+### Kontrak kesehatan layanan
+
+- `/livez` = **liveness** murni; hanya memastikan proses HTTP hidup, tanpa DB/Gold.
+  Healthcheck container `karhutla-api` memakai endpoint ini.
+- `/readyz` = **readiness** dependensi; memeriksa tabel Gold dapat diakses dengan
+  query ringan tanpa `count(*)`, mengembalikan 200 atau 503. Tidak butuh login.
+- `/health` = **deep diagnostics/freshness**; dipakai operator, `verify_deploy`,
+  dan dashboard klasik. Query row count digabung dan respons di-cache TTL 10 detik.
+  Jangan memakai `/health` sebagai liveness probe.
+- `/meta/latest` = endpoint ringan untuk tanggal terbaru; `/peta` React memakai
+  endpoint ini saat inisialisasi, bukan `/health`.
 
 ## Panel dashboard yang sudah bisa dibuat
 
@@ -126,9 +140,9 @@ Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
 1. Dashboard React memanggil API: `/meta/provinces`, `/hotspots/summary`,
    `/hotspots/daily/total`, `/burn-scar/monthly`, dan `/predictions/daily`.
    Dashboard klasik juga memanggil `/cells/hotspots` dan `/health`; peta React
-   memakai `/health`, `/meta/provinces`, `/hotspots/summary`, `/cells/hotspots`,
-   `/weather/summary`, `/air-quality/summary`, dan `/predictions/daily` pada
-   mode Prediksi.
+   memakai `/meta/latest`, `/meta/provinces`, `/hotspots/summary`,
+   `/cells/hotspots`, `/weather/summary`, `/air-quality/summary`, dan
+   `/predictions/daily` pada mode Prediksi.
 2. KPI berbeda per tab:
    - **Sebaran & dampak**: total hotspot, hotspot kuat, FRP total, luas
      terbakar, sel aktif.
@@ -146,10 +160,10 @@ Jinja lama tetap tersedia di `/dashboard/klasik` (`dashboard.html` +
    lebih lebar dari portal tetapi tetap menyisakan ruang di monitor desktop.
 7. Filter bar: provinsi dan rentang tanggal. Filter pulau belum tersedia
    sampai kolom `island` di-merge dan `serving-sync` dijalankan.
-8. Freshness disediakan `/health` (`latest_date`, `iceberg.stale`,
-   `predictions.stale`, `predictions.age_hours`) dan dikonsumsi `/peta`
-   React/klasik serta healthcheck container; dashboard React memakai payload
-   prediksi `/predictions/daily`.
+8. Freshness detail disediakan `/health` (`latest_date`, `iceberg.stale`,
+   `predictions.stale`, `predictions.age_hours`) untuk operator/dashboard
+   klasik/verify; peta React mengambil tanggal dari `/meta/latest`; healthcheck
+   container memakai `/livez`, dan readiness dependensi memakai `/readyz`.
 9. Panel prediksi: menampilkan same-day (D) atau risiko 3 hari (D-D+2) dari
    `/predictions/daily` dan tabel `risk_prediction_daily`; API hanya menerima
    `horizon_days=0` atau `2` (nilai lain 400).
@@ -167,11 +181,12 @@ tersedia di `/peta/klasik` (`peta.html`, `peta.js`) sebagai cadangan. Leaflet
 1.9.4 ikut dibundel oleh Vite untuk halaman React, dan masih tersedia sebagai
 vendor di `src/serving/static/vendor/leaflet/` untuk versi klasik.
 
-Endpoint yang dipakai `/peta` React: `/health`, `/meta/provinces`,
+Endpoint yang dipakai `/peta` React: `/meta/latest`, `/meta/provinces`,
 `/hotspots/summary`, `/cells/hotspots`, `/weather/summary`,
 `/air-quality/summary`, dan `/predictions/daily` (mode Prediksi).
 `/weather/summary` dan `/air-quality/summary` diagregasi per provinsi di SQL
-agar rentang panjang tidak terpotong batas 1.000 baris endpoint harian.
+agar rentang panjang tidak terpotong batas 1.000 baris endpoint harian;
+`/meta/latest` mengambil tanggal terbaru secara ringan tanpa row count.
 
 1. Peta memenuhi layar di bawah navbar; panel filter mengambang di kiri dan
    bisa ditutup.
@@ -304,10 +319,13 @@ inisialisasi.
 
 ## Contoh request-response nyata (20 Des 2026)
 
-Contoh lengkap (dipotong maks 3 baris) untuk seluruh 15 endpoint serving
-(termasuk `/weather/summary` dan `/air-quality/summary`) + empat contoh
-validasi parameter **400** (tanggal invalid, `limit=1001`, `horizon_days=1`,
-`horizon_days=3`) ada di `evidence/artifacts/f10-api-examples-20261220.json`.
+Contoh lengkap (dipotong maks 3 baris) untuk seluruh **17 endpoint serving**
+(termasuk `/weather/summary`, `/air-quality/summary`, `/readyz`, dan
+`/meta/latest`) + empat contoh validasi parameter **400** (tanggal invalid,
+`limit=1001`, `horizon_days=1`, `horizon_days=3`) ada di
+`evidence/artifacts/f10-api-examples-20261220b.json`. Contoh sebelumnya
+(`f10-api-examples-20261220.json`) dipertahankan sebagai snapshot historis
+sebelum penambahan `/readyz` dan `/meta/latest`.
 
 ```powershell
 curl http://127.0.0.1:8010/health

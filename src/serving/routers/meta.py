@@ -20,3 +20,23 @@ def list_provinces(store: GoldStore = Depends(get_store)) -> dict[str, Any]:
         "select distinct province from province_daily order by province"
     )
     return {"count": len(rows), "provinces": [row["province"] for row in rows]}
+
+
+@router.get("/latest")
+def latest_data(store: GoldStore = Depends(get_store)) -> dict[str, Any]:
+    """Tanggal data terbaru tanpa query row count berat seperti ``/health``."""
+    row = (
+        store.query_one(
+            """
+            select
+                max(date) as latest_date,
+                max(freshness_at) as latest_ingest
+            from province_daily
+            """
+        )
+        or {}
+    )
+    return {
+        "latest_date": row.get("latest_date"),
+        "latest_ingest": row.get("latest_ingest"),
+    }

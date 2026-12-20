@@ -127,16 +127,20 @@ Medallion + governance:
 
 ## 6. Serving dan Dashboard (F-10/F-13)
 
-- FastAPI read-only membaca Postgres/Parquet, **15 endpoint serving di OpenAPI**:
-  13 endpoint data (`/meta/provinces`, `/hotspots/daily`,
+- FastAPI read-only membaca Postgres/Parquet, **17 endpoint serving di OpenAPI**:
+  14 endpoint data (`/meta/provinces`, `/meta/latest`, `/hotspots/daily`,
   `/hotspots/daily/total`, `/hotspots/summary`, `/frp/daily`,
   `/burn-scar/monthly`, `/burn-scar/cumulative`, `/weather/daily`,
   `/weather/summary`, `/air-quality/daily`, `/air-quality/summary`,
-  `/cells/hotspots`, `/predictions/daily`) + `/health` + `/livez`; ditambah
-  `/metrics` (Prometheus, di luar OpenAPI) dan 10 route portal/operator
-  (total 25 path OpenAPI). `/docs` & `/openapi.json` aktif.
-- Contoh nyata 20 Des 2026 (`evidence/artifacts/f10-api-examples-20261220.json`):
-  seluruh 15 endpoint serving diuji 200 + validasi parameter → **400**
+  `/cells/hotspots`, `/predictions/daily`) + 3 endpoint kesehatan (`/health`,
+  `/livez`, `/readyz`); ditambah `/metrics` (Prometheus, di luar OpenAPI) dan
+  10 route portal/operator (total **27 path OpenAPI**). `/docs` &
+  `/openapi.json` aktif.
+- Kontrak kesehatan dipisahkan: `/livez` liveness murni (healthcheck container),
+  `/readyz` readiness tabel Gold tanpa `count(*)`, `/health` deep diagnostics
+  dengan query gabungan + cache TTL 10 detik; peta React memakai `/meta/latest`.
+- Contoh nyata 20 Des 2026 (`evidence/artifacts/f10-api-examples-20261220b.json`):
+  seluruh 17 endpoint serving diuji 200 + validasi parameter → **400**
   (tanggal invalid, `limit=1001`, `horizon_days=1`, `horizon_days=3`).
   `/weather/summary` dan `/air-quality/summary` terdokumentasi & teruji;
   `horizon_days` hanya 0/2. 4 mart Postgres disinkronkan dari Iceberg.
@@ -221,7 +225,7 @@ Medallion + governance:
 | F-07 | ✅ Selesai | Parquet + Iceberg v2 canonical, snapshot 4 tabel, parity, upsert, schema evolution, expire, backup/restore — `evidence/F-07-iceberg.md` |
 | F-08 | ✅ Selesai | DQ report Open-Meteo/FIRMS, 0 quarantine, gate; `evidence/F-08-dq.md` |
 | F-09 | ✅ Selesai | Katalog/metadata 4 Gold + 4 raw, lineage nyata `run_id` — `evidence/F-09-lineage.md` |
-| F-10 | ✅ Selesai | 4 mart Postgres, 15 endpoint serving (13 data + `/health` + `/livez`), OpenAPI, contoh seluruh endpoint + error 400 — `evidence/F-10-serving.md` |
+| F-10 | ✅ Selesai | 4 mart Postgres, 17 endpoint serving (14 data + `/health` + `/livez` + `/readyz`), OpenAPI, contoh seluruh endpoint + error 400 — `evidence/F-10-serving.md` |
 | F-11 | ✅ Selesai | MLflow 2 run test set sama, artifacts/tags/version + Model Registry — `evidence/F-11-mlflow.md` |
 | F-12 | ✅ Selesai | Prediksi 2026-11-29 (190 + 3.524), total 8.430, stale=false, `input_record_id`/`status` — `evidence/F-12-predictions.md` |
 | F-13 | ✅ Selesai | Dashboard walkthrough + rekonsiliasi API vs SQL 2 rentang/2 horizon — `evidence/F-13-dashboard.md` |

@@ -17,6 +17,7 @@ from typing import Any
 
 DEFAULT_PROBES: dict[str, str] = {
     "api_livez": "http://127.0.0.1:8010/livez",
+    "api_readyz": "http://127.0.0.1:8010/readyz",
     "api_health": "http://127.0.0.1:8010/health",
     "prometheus_ready": "http://127.0.0.1:9090/-/ready",
     "alertmanager_ready": "http://127.0.0.1:9093/-/ready",

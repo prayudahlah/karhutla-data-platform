@@ -102,3 +102,36 @@ keduanya dilaporkan terpisah agar tidak disalahartikan sebagai SLA.
 
 CSV: `docs/benchmark-results.csv` (+ raw profil `evidence/artifacts/f19-profile-20261219.csv`);
 grafik: `docs/screenshots/benchmark.png`; detail hardware/container: `docs/benchmark-infra.json`.
+
+## Pembaruan 20 Des 2026 - pemisahan liveness/readiness dan optimasi `/health`
+
+Tabel historis 19 Des di atas mengukur `/health` lama sebagai satu endpoint
+berat (multi `count(*)` terpisah, tanpa cache). Sejak 20 Des kontrak endpoint
+kesehatan dipisah:
+
+- `/livez`: liveness murni tanpa DB/Gold (healthcheck container memakai ini).
+- `/readyz`: readiness dependensi; cek tabel Gold dapat diakses tanpa `count(*)`.
+- `/health`: deep diagnostics/freshness; query row count digabung dan respons
+  di-cache TTL 10 detik. Jangan memakai `/health` sebagai liveness probe.
+- `/meta/latest`: tanggal terbaru ringan untuk inisialisasi `/peta` React.
+
+Pengukuran live 20 Des 2026 (httpx lokal, warm-up 2, 20 sampel untuk endpoint
+kesehatan dan 15 sampel endpoint data; detail + cold-start di
+`evidence/artifacts/f19-health-readiness-20261220.json`):
+
+| Endpoint | p50 (ms) | p95 (ms) | Catatan |
+|---|---:|---:|---|
+| `livez` | 7,53 | 9,38 | liveness murni |
+| `readyz` | 16,18 | 20,31 | readiness dependensi |
+| `health` (cached) | 8,48 | 11,92 | cache TTL 10 dtk |
+| `health` (cold setelah restart API) | ~3.615 | — | inisialisasi koneksi DuckDB-Postgres + query pertama; bukan liveness |
+| `meta/latest` | 19,82 | 38,75 | ringan untuk peta |
+| `hotspots_summary` | 34,37 | 44,09 | stabil |
+| `predictions_daily` | 66,74 | 74,81 | query + agregat tier |
+| `cells_hotspots` | 233,40 | 383,20 | agregasi `group by cell_id`; kandidat optimasi lanjutan |
+| `weather_summary` | 25,93 | 33,82 | agregat SQL |
+| `air_quality_summary` | 19,17 | 25,87 | agregat SQL |
+
+`scripts/benchmark.py` dan `scripts/benchmark_profile.py` kini mengukur
+`livez`, `readyz`, dan `health` sebagai baris terpisah. Angka tetap merupakan
+observasi laptop lokal, bukan SLA.

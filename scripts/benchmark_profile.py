@@ -1,7 +1,7 @@
 """Profile serving latency, batch throughput, stream freshness, dan resource.
 
 Mengukur:
-- serving API (4 endpoint, warm-up + N sampel, p50/p95/p99);
+- serving API (6 endpoint: livez, readyz, health, hotspots, predictions, cells; warm-up + N sampel, p50/p95/p99);
 - batch throughput (ulangi `batch.gold.publish --check`, rows/sec);
 - stream freshness p50/p95 dari latency_min event FIRMS asli di spool
   (`stream/data/spool/firms`, event time vs ingest time);
@@ -258,6 +258,8 @@ def main() -> int:
     started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
     endpoints = {
+        "livez": "/livez",
+        "readyz": "/readyz",
         "health": "/health",
         "hotspots_summary": f"/hotspots/summary?start={args.start}&end={args.end}",
         "predictions_daily": f"/predictions/daily?date={args.date}&limit=1000",

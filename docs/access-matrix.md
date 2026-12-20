@@ -7,7 +7,7 @@ pada API serving, portal, layanan operasional internal, dan lapisan data.
 
 | Peran | Sumber grup | Cakupan |
 |---|---|---|
-| Anonim | tanpa `Remote-User` | Hanya endpoint kesehatan internal (`/livez`, `/health`), `/metrics` internal, dan HTML shell portal pada API loopback; akses publik lewat Caddy/Authelia tetap wajib login |
+| Anonim | tanpa `Remote-User` | Hanya endpoint kesehatan internal (`/livez`, `/readyz`, `/health`), `/metrics` internal, dan HTML shell portal pada API loopback; akses publik lewat Caddy/Authelia tetap wajib login |
 | `viewer` | `Remote-Groups: viewer` (atau user SSO tanpa grup admin/operator) | Login SSO; akses data read-only; tidak boleh `/admin` maupun `/ops/status` |
 | `operator` | `Remote-Groups: operator` | Login SSO; akses data read-only + `/ops/status`; bukan pengelola `/admin` |
 | `admin` | `Remote-Groups: admin` | Login SSO; akses data read-only + `/ops/status` + `/admin` + pengelolaan layanan operasional |
@@ -22,7 +22,8 @@ header SSO dilewati—lihat catatan pembatasan jaringan demo di bawah.
 | Path | Anonim (`AUTH_REQUIRED=true`) | Viewer | Operator | Admin | Audit log | Catatan |
 |---|---|---|---|---|---|---|
 | `GET /livez` | 200 | 200 | 200 | 200 | tidak | Liveness container; tidak butuh Gold |
-| `GET /health` | 200/503 | 200/503 | 200/503 | 200/503 | tidak | Readiness + freshness Gold; boleh tanpa login |
+| `GET /readyz` | 200/503 | 200/503 | 200/503 | 200/503 | tidak | Readiness dependensi Gold tanpa `count(*)`; boleh tanpa login |
+| `GET /health` | 200/503 | 200/503 | 200/503 | 200/503 | tidak | Deep diagnostics/freshness Gold (cache 10 dtk); bukan liveness probe |
 | `GET /metrics` | 200 (loopback/internal) | 200 | 200 | 200 | tidak | Scrape Prometheus; bind `127.0.0.1` |
 | `GET /docs`, `/openapi.json` | 200 (loopback) | 200 | 200 | 200 | tidak | Dokumentasi API; di produksi di belakang Caddy SSO |
 | `GET /hotspots/*` | **401** | 200 (atau 400/503 data error) | 200/400/503 | 200/400/503 | tidak | Wajib `require_user`; read-only |

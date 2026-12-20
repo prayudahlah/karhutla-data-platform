@@ -157,6 +157,32 @@ def test_meta_provinces(client: TestClient) -> None:
     assert response.json()["provinces"] == ["Aceh", "Bali"]
 
 
+def test_meta_latest_returns_latest_date(client: TestClient) -> None:
+    response = client.get("/meta/latest")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["latest_date"] == "2026-09-02"
+    assert "latest_ingest" in payload
+
+
+def test_readyz_reports_ready_when_gold_available(client: TestClient) -> None:
+    response = client.get("/readyz")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_readyz_returns_503_when_gold_missing(tmp_path: Path) -> None:
+    app = create_app(Settings(gold_root=tmp_path / "tidak-ada"))
+
+    with TestClient(app) as client:
+        response = client.get("/readyz")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Gold belum siap"
+
+
 def test_store_serializes_concurrent_queries(gold_root: Path) -> None:
     """Dashboard memanggil beberapa endpoint sekaligus lewat threadpool."""
     from serving.db import GoldStore

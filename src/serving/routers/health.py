@@ -1,18 +1,42 @@
-"""Endpoint kesehatan dan kesegaran data Gold."""
+"""Endpoint kesehatan dan kesegaran data Gold.
+
+Kontrak endpoint dipisahkan:
+
+- ``/livez``: liveness proses (tanpa DB/Gold), dipakai healthcheck container.
+- ``/readyz``: readiness dependensi Gold/DB, tanpa ``count(*)`` atau file freshness.
+- ``/health``: deep diagnostics (row counts, freshness, pointer Iceberg), di-cache
+  singkat agar tidak memicu query berat berulang kali.
+"""
 
 from __future__ import annotations
 
 import json
+import threading
+import time
 from datetime import UTC, date, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from serving.db import GoldStore
 from serving.deps import get_settings, get_store
 from serving.settings import Settings
 
 router = APIRouter(tags=["health"])
+
+_HEALTH_CACHE_TTL_SECONDS = 10.0
+_HEALTH_CACHE: dict[tuple[str, ...], tuple[float, dict[str, Any]]] = {}
+_HEALTH_CACHE_LOCK = threading.Lock()
+
+
+def _health_cache_key(store: GoldStore, settings: Settings) -> tuple[str, ...]:
+    return (
+        str(store.root),
+        str(store.dsn or ""),
+        store.schema,
+        str(settings.iceberg_root),
+        str(settings.prediction_stale_hours),
+    )
 
 
 def _iceberg_status(settings: Settings) -> dict[str, Any]:
@@ -127,31 +151,68 @@ def livez() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get("/readyz")
+def readyz(store: GoldStore = Depends(get_store)) -> dict[str, str]:
+    """Readiness dependensi: tabel Gold dapat diakses tanpa ``count(*)``."""
+    try:
+        store.query_one(
+            """
+            select
+                (select 1 from province_daily limit 1) as province_daily,
+                (select 1 from burn_scar_monthly limit 1) as burn_scar_monthly,
+                (select 1 from cell_daily limit 1) as cell_daily,
+                (select 1 from risk_prediction_daily limit 1) as risk_prediction_daily
+            """
+        )
+    except Exception as exc:  # noqa: BLE001 - readiness melaporkan 503
+        raise HTTPException(status_code=503, detail="Gold belum siap") from exc
+    return {"status": "ok"}
+
+
 @router.get("/health")
 def health(
     store: GoldStore = Depends(get_store),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
-    """Status layanan, jumlah baris, freshness, dan pointer Iceberg."""
-    row_counts = {
-        table: int(store.query_one(f"select count(*) as n from {table}")["n"])  # type: ignore[index]
-        for table in ("province_daily", "burn_scar_monthly", "cell_daily")
-    }
-    latest = store.query_one(
-        """
-        select
-            max(date) as latest_date,
-            max(freshness_at) as latest_ingest,
-            count(distinct province) as province_count
-        from province_daily
-        """
+    """Deep diagnostics: jumlah baris, freshness, dan pointer Iceberg.
+
+    Respons di-cache singkat agar endpoint diagnostik ini tidak memicu query
+    ``count(*)`` berulang pada setiap request monitoring.
+    """
+    key = _health_cache_key(store, settings)
+    now = time.monotonic()
+    with _HEALTH_CACHE_LOCK:
+        cached = _HEALTH_CACHE.get(key)
+        if cached is not None and now - cached[0] < _HEALTH_CACHE_TTL_SECONDS:
+            return cached[1]
+
+    counts = (
+        store.query_one(
+            """
+            select
+                (select count(*) from province_daily) as province_daily,
+                (select count(*) from burn_scar_monthly) as burn_scar_monthly,
+                (select count(*) from cell_daily) as cell_daily,
+                (select max(date) from province_daily) as latest_date,
+                (select max(freshness_at) from province_daily) as latest_ingest,
+                (select count(distinct province) from province_daily) as province_count
+            """
+        )
+        or {}
     )
-    return {
+    payload = {
         "status": "ok",
-        "row_counts": row_counts,
-        "latest_date": latest["latest_date"] if latest else None,
-        "latest_ingest": latest["latest_ingest"] if latest else None,
-        "province_count": latest["province_count"] if latest else 0,
+        "row_counts": {
+            "province_daily": int(counts.get("province_daily") or 0),
+            "burn_scar_monthly": int(counts.get("burn_scar_monthly") or 0),
+            "cell_daily": int(counts.get("cell_daily") or 0),
+        },
+        "latest_date": counts.get("latest_date"),
+        "latest_ingest": counts.get("latest_ingest"),
+        "province_count": int(counts.get("province_count") or 0),
         "iceberg": _iceberg_status(settings),
         "predictions": _predictions_status(store, settings),
     }
+    with _HEALTH_CACHE_LOCK:
+        _HEALTH_CACHE[key] = (time.monotonic(), payload)
+    return payload

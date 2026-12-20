@@ -66,11 +66,12 @@ finalisasi Paket F). Status: **selesai** dengan catatan jujur di bagian 6.
    2026-11-29: 190 same-day + 3.524 D-D+2; total 8.430 = 4.716 historis +
    3.714 terkini; kolom `input_record_id`, `model_version`, `predicted_at`,
    `risk_score`, `risk_tier`, `status`; caveat test `seen` & blocker F-06.
-7. **Serving & dashboard:** 4 mart Postgres, 15 endpoint serving (13 data
-   read-only + `/health` + `/livez`) + OpenAPI; 20 Des semua 15 endpoint diuji
-   200 + validasi parameter 400 (`f10-api-examples-20261220.json`); walkthrough
-   `/`, `/dashboard`, `/peta`, `/catalog`, `/lineage` semua 200; rekonsiliasi
-   API vs SQL 2 rentang
+7. **Serving & dashboard:** 4 mart Postgres, 17 endpoint serving (14 data
+   read-only + `/health` + `/livez` + `/readyz`) + OpenAPI; kontrak
+   liveness/readiness dipisah; 20 Des semua 17 endpoint diuji 200 + validasi
+   parameter 400 (`f10-api-examples-20261220b.json`); walkthrough `/`,
+   `/dashboard`, `/peta`, `/catalog`, `/lineage` semua 200; rekonsiliasi API vs
+   SQL 2 rentang
    (Sep 42.703/42.703, FRP 496.474,24; Nov 3.018/3.018, FRP 27.889,24) dan
    2 horizon (190/190, 3.524/3.524, score diff 0).
 8. **Security/audit:** Authelia/Caddy SSO, role viewer/operator/admin,

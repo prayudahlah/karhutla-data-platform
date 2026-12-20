@@ -100,10 +100,10 @@ export default function App() {
     };
   }, [embed]);
 
-  // Ambil tanggal terbaru dari /health; bila URL belum membawa rentang, pakai 7 hari terakhir.
+  // Ambil tanggal terbaru dari /meta/latest (ringan); bila URL belum membawa rentang, pakai 7 hari terakhir.
   useEffect(() => {
     let alive = true;
-    getJson("/health")
+    getJson("/meta/latest")
       .then((data) => {
         if (!alive) return;
         const end = data.latest_date || "";

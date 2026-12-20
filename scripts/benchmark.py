@@ -21,6 +21,8 @@ DEFAULT_CHART = ROOT / "docs" / "screenshots" / "benchmark.png"
 
 def _endpoints(day: str, start: str, end: str) -> tuple[tuple[str, str], ...]:
     return (
+        ("livez", "/livez"),
+        ("readyz", "/readyz"),
         ("health", "/health"),
         ("hotspots_summary", f"/hotspots/summary?start={start}&end={end}"),
         ("predictions_daily", f"/predictions/daily?date={day}&limit=1000"),

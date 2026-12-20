@@ -21,6 +21,7 @@ DATA_ENDPOINTS = (
     "/air-quality/daily",
     "/cells/hotspots",
     "/meta/provinces",
+    "/meta/latest",
     "/predictions/daily",
 )
 
@@ -41,6 +42,13 @@ def test_livez_public_without_auth(tmp_path: Path) -> None:
     with _client(tmp_path) as client:
         response = client.get("/livez")
     assert response.status_code == 200
+
+
+def test_readyz_public_without_auth(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        response = client.get("/readyz")
+    # Tanpa Gold, readiness melaporkan 503 (bukan 401/403).
+    assert response.status_code == 503
 
 
 @pytest.mark.parametrize("path", DATA_ENDPOINTS)
