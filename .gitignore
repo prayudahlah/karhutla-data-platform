@@ -4,6 +4,7 @@
 !.env.example
 # env dari mesin lain (berisi kredensial); jangan pernah di-commit
 /env
+/env.*
 
 # data dan model
 /data/
@@ -65,3 +66,9 @@ node_modules/
 # runtime lineage/metrics event log
 lineage/events.jsonl
 data/metrics/
+
+# file sementara Office dan deliverable lokal
+~$*
+/docs/laporan-final*.docx
+/docs/presentasi/
+/Checklist*.xlsx

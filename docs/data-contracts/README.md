@@ -117,7 +117,6 @@ Gold cell-day, lineage, fingerprint) berada di:
 
 - `docs/adr/ADR-008-phase-01-label-contract.md`
 - `docs/ml-label-contract.md`
-- `docs/ml-phase-01-batch-1-audit.md`
 
 ## Perubahan kontrak
 
