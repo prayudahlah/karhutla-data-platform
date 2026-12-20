@@ -54,6 +54,10 @@ def _catalog_root() -> Path:
     return Path(os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog"))
 
 
+def _events_path() -> Path:
+    return Path(os.environ.get("LINEAGE_LOG_PATH") or gold_catalog.DEFAULT_EVENTS_PATH)
+
+
 def _garage_catalog_root() -> Path:
     return Path(
         os.environ.get(
@@ -74,9 +78,18 @@ def refresh_catalog(run_id: str | None = None) -> dict[str, Any]:
     )
     resolved_run_id = run_id or gold_catalog._default_run_id()
     catalog = gold_catalog.build_catalog(contract_dir, resolved_run_id)
-    lineage = gold_catalog.build_lineage(contract_dir, resolved_run_id)
+    events_path = _events_path()
+    lineage = gold_catalog.build_lineage(
+        contract_dir,
+        resolved_run_id,
+        events_path=events_path if events_path.is_file() else None,
+    )
     written = gold_catalog.write_artifacts(_catalog_root(), catalog, lineage)
-    return {"run_id": resolved_run_id, "written": written}
+    return {
+        "run_id": resolved_run_id,
+        "written": written,
+        "event_count": lineage.get("event_count", 0),
+    }
 
 
 @task(name="publish-gold", retries=1, retry_delay_seconds=30, log_prints=True)

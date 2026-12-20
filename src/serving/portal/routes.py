@@ -342,6 +342,39 @@ def ops_status(
     }
 
 
+def _lineage_events(lineage: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Ambil event run dari lineage.json, terbaru lebih dulu."""
+    raw = (lineage or {}).get("events") or []
+    indexed = [
+        (index, event)
+        for index, event in enumerate(raw)
+        if isinstance(event, dict)
+    ]
+    indexed.sort(
+        key=lambda pair: (
+            str(pair[1].get("started_at") or pair[1].get("finished_at") or ""),
+            pair[0],
+        ),
+        reverse=True,
+    )
+    return [event for _, event in indexed]
+
+
+def _lineage_event_counts(events: list[dict[str, Any]]) -> dict[str, int]:
+    success = sum(
+        1 for event in events if str(event.get("status") or "").lower() == "success"
+    )
+    failed = sum(
+        1 for event in events if str(event.get("status") or "").lower() == "failed"
+    )
+    return {
+        "total": len(events),
+        "success": success,
+        "failed": failed,
+        "other": len(events) - success - failed,
+    }
+
+
 @router.get("/lineage", response_class=HTMLResponse)
 def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
     portal = _portal(request)
@@ -349,6 +382,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
     graph = build_graph(
         lineage, {str(table.get("name")) for table in portal.tables}, focus
     )
+    events = _lineage_events(lineage)
+    event_counts = _lineage_event_counts(events)
     if _wants_react(request):
         return _react_portal(
             request,
@@ -358,6 +393,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
             data={
                 "graph": graph,
                 "lineage_run": (lineage or {}).get("run_id"),
+                "events": events,
+                "event_counts": event_counts,
             },
         )
     return _render(
@@ -367,6 +404,8 @@ def lineage_page(request: Request, focus: str | None = None) -> HTMLResponse:
             "active": "lineage",
             "lineage": lineage,
             "graph": graph,
+            "events": events,
+            "event_counts": event_counts,
             "catalog_root": portal.root,
         },
     )

@@ -105,7 +105,7 @@ rekonsiliasi diuji otomatis di `dbt/tests/`.
 
 Katalog dan lineage dihasilkan dari kontrak Gold: `catalog.json` memuat 4 tabel
 (4 `implemented`) dengan owner,
-klasifikasi, retensi, dan schema; `lineage.json` memuat 13 node dan 13 edge
+klasifikasi, retensi, dan schema; `lineage.json` memuat 13 node, 13 edge, dan event run (`events`, `event_count`)
 Bronze → Silver → Gold.
 
 Perintah: `task gold-build` (bangun + katalog), `task gold-test` (uji),

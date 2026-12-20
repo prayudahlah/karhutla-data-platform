@@ -58,6 +58,29 @@ def _lineage():
             {"id": "cell_daily", "layer": "gold", "type": "table"},
         ],
         "edges": [{"from": "firms", "to": "cell_daily", "note": "dbt ref"}],
+        "event_count": 2,
+        "events": [
+            {
+                "run_id": "run-uji",
+                "job": "gold.daily",
+                "inputs": ["firms"],
+                "outputs": ["cell_daily"],
+                "consumers": ["fastapi"],
+                "status": "success",
+                "started_at": "2026-12-19T20:55:13Z",
+                "finished_at": "2026-12-19T20:55:13Z",
+            },
+            {
+                "run_id": "run-gagal",
+                "job": "ml.inference",
+                "inputs": ["cell_daily"],
+                "outputs": [],
+                "consumers": [],
+                "status": "failed",
+                "started_at": "2026-12-19T21:00:00Z",
+                "finished_at": "2026-12-19T21:00:01Z",
+            },
+        ],
     }
 
 
@@ -108,6 +131,35 @@ def test_lineage_page_lists_edges(tmp_path):
     assert response.status_code == 200
     assert "firms" in response.text
     assert "dbt ref" in response.text
+
+
+def test_lineage_page_shows_event_activity_newest_first(tmp_path):
+    _write(tmp_path, _catalog(), _lineage())
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    html = client.get("/lineage?klasik=1").text
+
+    assert "Aktivitas run" in html
+    assert "2 event" in html
+    assert "1 sukses" in html
+    assert "1 gagal" in html
+    assert "gold.daily" in html
+    assert "ml.inference" in html
+    assert "fastapi" in html
+    assert html.index("ml.inference") < html.index("gold.daily")
+
+
+def test_lineage_page_without_events_shows_notice(tmp_path):
+    lineage = _lineage()
+    lineage.pop("events")
+    lineage.pop("event_count")
+    _write(tmp_path, _catalog(), lineage)
+    client = TestClient(create_app(_settings(tmp_path)))
+
+    html = client.get("/lineage?klasik=1").text
+
+    assert "Belum ada event lineage" in html
+    assert "Aktivitas run" in html
 
 
 def test_admin_page_shows_identity_header(tmp_path):
@@ -319,6 +371,9 @@ def test_lineage_react_payload(tmp_path):
     assert response.status_code == 200
     assert 'data-page="lineage"' in response.text
     assert '"edges"' in response.text
+    assert '"events"' in response.text
+    assert '"job": "ml.inference"' in response.text
+    assert '"event_counts"' in response.text
 
 
 def test_graph_places_layers_left_to_right():

@@ -1,6 +1,6 @@
 # Audit Terkini — Karhutla Data Platform
 
-Terakhir diperbarui: **2026-12-19 10:25 WIB** (Audit #7 ? Paket E: F-18, F-19, dan bukti pendukung selesai)
+Terakhir diperbarui: **2026-12-20 (perbaikan lineage live F-09)** (Audit #7 ? Paket E: F-18, F-19, dan bukti pendukung selesai)
 
 Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checklist (2).xlsx`, `docs/rencana-lanjutan.md`.
 
@@ -24,7 +24,7 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - F-06 Sebagian (scar Okt–Nov belum tersedia)
 - F-07 Selesai dengan catatan (bukti snapshot aktif 2026-11-29 dengan 4 tabel/4 snapshot, `publish --check` exit 0, integration Garage PASS; bukti historis 21 Nov dipertahankan)
 - F-08 Selesai dengan catatan (DQ Open-Meteo terbaru passed, FIRMS 1.067.504?1.064.494 unik/3.010 duplikat/0 quarantine; MCD64A1 Okt?Nov 0 granule blocker F-06)
-- F-09 Selesai (rantai lineage nyata Bronze?Silver?Gold?Consumer dengan run_id cocok manifest/katalog; lineage.json memuat 18 event; metadata owner/schema/classification/retention/refresh/location/consumers lengkap untuk 4 Gold + 4 raw)
+- F-09 Selesai (rantai lineage nyata Bronze?Silver?Gold?Consumer dengan run_id cocok manifest/katalog; lineage.json memuat event run (snapshot live 20 Des: 22 event = 18 sukses + 4 gagal, 13 node/13 edge); /lineage menampilkan Aktivitas run; metadata owner/schema/classification/retention/refresh/location/consumers lengkap untuk 4 Gold + 4 raw)
 - F-10 Selesai dengan catatan (11 contoh request sukses + error tanggal invalid 400; docs/serving/OpenAPI sinkron; 4 mart + 13 endpoint)
 - F-11 Selesai (MLflow server memuat 2 run temporal sinkron: lr-t3-c10 vs lgbm-t3-vif, test set sama 5.302/635, PR-AUC 0,6311 vs 0,7156; code/dataset/model version + artifacts + Model Registry v1 READY; bug artifact serving MLflow diperbaiki)
 - F-12 Selesai dengan catatan (prediksi 2026-11-29: 190 same-day + 3.524 D-D+2; total 8.430 = 4.716 historis + 3.714 terkini; stale=false; screenshot lama historis)
@@ -129,3 +129,13 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - Video demo saat ini **visual walkthrough senyap** dari output aktual/evidence; bila diminta presenter/voice-over, rekam layar mengikuti `docs/demo.md`.
 - `docs/contributions.md` masih memuat placeholder `(isi nama)`; isi nama & pastikan setiap anggota menjelaskan komponennya.
 - Residual lain tidak berubah: VM produksi terpisah belum diuji; backup lokal single-host belum off-site; benchmark bukan SLA; integration gabungan timeout lokal (per berkas PASS); screenshot prediksi lama historis 30 Sep; 3 commit lama hash demo dirotasi tanpa rewrite riwayat (butuh persetujuan pemilik); operator read-only; Open-Meteo weather November gagal HTTP 400 archive; group uji kosong `pkgb-test-20261219` masih tercatat.
+
+## Update 20 Des 2026 - Perbaikan lineage live (F-09)
+
+| Item | Status | Bukti / verifikasi |
+|---|---|---|
+| Regresi refresh katalog | Selesai | `flows/batch_daily.py::refresh_catalog()` sebelumnya memanggil `build_lineage` tanpa `events_path`, sehingga setiap `gold-daily` menimpa `data/gold/_catalog/lineage.json` dan menghapus `events`/`event_count`. Kini `_events_path()` meneruskan `LINEAGE_LOG_PATH` atau default `lineage/events.jsonl`; return task menyertakan `event_count`. Regresi test `tests/unit/test_batch_daily_flow.py::test_refresh_catalog_preserves_lineage_events` lulus. |
+| Regenerasi lineage live | Selesai | `refresh_catalog(run_id="8a7db86b-06d9-40eb-8da7-dcad7732bc9c")` membuat `catalog.json` & `lineage.json` sinkron: 4 tabel, 13 node/13 edge, **22 event = 18 sukses + 4 gagal** (job: `ml.inference` 10, `gold.daily` 8, `bronze.open_meteo.ingest` 2, `silver.open_meteo.normalize` 2); `lineage.json.events` identik dengan `lineage/events.jsonl`. Artefak: `evidence/artifacts/f09-lineage-current-20261220.json` (`all_checks_passed=true`). |
+| Tampilan `/lineage` | Selesai | `src/serving/portal/routes.py`, `frontend/portal/src/pages/LineagePage.jsx`, `src/serving/templates/lineage.html`, `src/serving/static/portal.css` menambahkan bagian **Aktivitas run** (waktu, job/status, `run_id`, input -> output, consumer, ringkasan 22 event/18 sukses/4 gagal). Payload React memuat `events` + `event_counts`; versi klasik `?klasik=1` juga menampilkan tabel; test `tests/unit/test_portal.py` lulus. |
+| Evidence & dokumen | Selesai | `evidence/F-09-lineage.md` diperbarui dengan pembaruan live 20 Des dan catatan snapshot historis 19 Des (18 event); `evidence/README.md`, `docs/final-report.md`, `docs/status-handoff.md`, `evidence/F-20-demo-report.md`, `docs/audit-terkini.md` disinkronkan. Artefak historis `f09-*20261219*` dipertahankan. |
+| Validasi | Selesai | `pytest` lineage/flow/portal lulus; build `frontend/portal` sukses (`portal_react.html` cache-busting `20261220b`); `/lineage` & `/lineage?klasik=1` live 200 setelah restart `karhutla-api` (payload React 22 event); `scripts/verify_deploy.py` & docs-check dijalankan ulang. |

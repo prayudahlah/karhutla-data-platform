@@ -69,7 +69,7 @@ Medallion + governance:
     30 Sep 2026 + **3.714 snapshot 2026-11-29** (190 same-day + 3.524 D-D+2).
 - **Metadata/ownership/lineage:** `data/gold/_catalog/catalog.json` (4 tabel,
   owner, skema, klasifikasi, retensi, refresh_schedule, location, consumers)
-  dan `lineage.json` (13 node/13 edge + 18 event run, `run_id`); rantai nyata
+  dan `lineage.json` (13 node/13 edge + event run; snapshot live 20 Des 2026: 22 event = 18 sukses + 4 gagal, `run_id`); rantai nyata
   Bronze→Silver→Gold→Consumer: `bronze.open_meteo.ingest`
   (`20261218T210607Z-e2f2e8ea`) → `silver.open_meteo.normalize`
   (`f09-silver-openmeteo-20261219b`) → `gold.daily`
