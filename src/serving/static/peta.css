@@ -1296,71 +1296,6 @@ main {
   }
 }
 
-/* --------------------------------------------------- Cuaca: awan & hujan */
-.peta-weather-fx {
-  position: absolute;
-  inset: 0;
-  z-index: 450;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.peta-weather-fx.is-on {
-  opacity: 1;
-}
-
-.peta-clouds {
-  position: absolute;
-  inset: -25%;
-  background:
-    radial-gradient(ellipse 34% 20% at 22% 30%, rgba(235, 246, 252, 0.5), transparent 70%),
-    radial-gradient(ellipse 30% 18% at 68% 42%, rgba(225, 241, 249, 0.42), transparent 72%),
-    radial-gradient(ellipse 38% 22% at 46% 76%, rgba(214, 235, 245, 0.32), transparent 70%);
-  filter: blur(18px);
-  opacity: 0.28;
-  animation: peta-cloud-drift 42s linear infinite;
-}
-
-.peta-clouds-b {
-  opacity: 0.18;
-  animation-duration: 64s;
-  animation-direction: reverse;
-}
-
-.peta-rain {
-  position: absolute;
-  inset: -30%;
-  background-image: repeating-linear-gradient(
-    104deg,
-    transparent 0 38px,
-    rgba(150, 208, 255, 0.17) 39px 40px,
-    transparent 41px 82px
-  );
-  background-size: 180px 180px;
-  opacity: 0.34;
-  animation: peta-rain-fall 1.5s linear infinite;
-}
-
-@keyframes peta-cloud-drift {
-  from {
-    transform: translate3d(-4%, 0, 0);
-  }
-  to {
-    transform: translate3d(4%, 1%, 0);
-  }
-}
-
-@keyframes peta-rain-fall {
-  from {
-    transform: translate3d(0, -80px, 0);
-  }
-  to {
-    transform: translate3d(60px, 80px, 0);
-  }
-}
-
 .peta-province-badge {
   gap: 4px;
 }
@@ -1423,11 +1358,4 @@ main {
   font-style: normal;
   font-size: 0.54rem;
   color: #8fb5a0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .peta-clouds,
-  .peta-rain {
-    animation: none;
-  }
 }

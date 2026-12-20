@@ -22,11 +22,7 @@ export default function App() {
   const [latestEnd, setLatestEnd] = useState("");
   const [base, setBase] = useState("satellite");
   const [metric, setMetric] = useState("hotspot");
-  const [layers, setLayers] = useState({
-    cells: true,
-    borders: true,
-    weatherFx: true,
-  });
+  const [layers, setLayers] = useState({ cells: true, borders: true });
   const [collapsed, setCollapsed] = useState(
     () => window.matchMedia("(max-width: 900px)").matches,
   );

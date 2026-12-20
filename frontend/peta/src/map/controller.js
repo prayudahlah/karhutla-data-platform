@@ -111,7 +111,7 @@ export class PetaMap {
     this.base = "satellite";
     this.metric = "hotspot";
     this.province = "";
-    this.layers = { cells: true, borders: true, weatherFx: true };
+    this.layers = { cells: true, borders: true };
     this.stats = new Map();
     this.air = new Map();
     this.weather = new Map();
@@ -196,13 +196,6 @@ export class PetaMap {
     }
 
     this.fitIndonesia();
-
-    this.weatherFxEl = L.DomUtil.create("div", "peta-weather-fx", this.el);
-    this.weatherFxEl.setAttribute("aria-hidden", "true");
-    this.weatherFxEl.innerHTML =
-      '<div class="peta-clouds"></div>' +
-      '<div class="peta-clouds peta-clouds-b"></div>' +
-      '<div class="peta-rain"></div>';
   }
 
   async loadProvinces(url = "/static/data/indonesia-provinces.geojson") {
@@ -379,18 +372,6 @@ export class PetaMap {
     this.renderMarkers();
   }
 
-  updateWeatherFx() {
-    if (!this.weatherFxEl) return;
-    const hasWeather = [...this.weather.values()].some((row) =>
-      Number.isFinite(Number(row.value)),
-    );
-    const show =
-      this.metric === "weather" &&
-      this.layers.weatherFx !== false &&
-      hasWeather;
-    this.weatherFxEl.classList.toggle("is-on", show);
-  }
-
   setAir(map) {
     this.air = new Map(Object.entries(map || {}));
     this.renderMarkers();
@@ -399,14 +380,12 @@ export class PetaMap {
   setWeather(map) {
     this.weather = new Map(Object.entries(map || {}));
     this.renderMarkers();
-    this.updateWeatherFx();
   }
 
   setMetric(metric) {
     this.metric = metric || "hotspot";
     this.syncProvinceLayer();
     this.renderMarkers();
-    this.updateWeatherFx();
   }
 
   syncProvinceLayer() {
@@ -450,7 +429,6 @@ export class PetaMap {
       this.map.removeLayer(this.cellLayer);
     }
     this.syncProvinceLayer();
-    this.updateWeatherFx();
   }
 
   setCells(rows) {

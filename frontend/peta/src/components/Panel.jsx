@@ -105,7 +105,7 @@ export default function Panel({
     metric === "air"
       ? "Marker angka mengikuti rata-rata PM2.5 per provinsi; warna mengikuti kategori."
       : metric === "weather"
-        ? "Marker angka mengikuti suhu maksimum rata-rata; ikon dan efek awan/hujan bersifat ilustratif."
+        ? "Marker angka mengikuti suhu maksimum rata-rata; ikon cuaca bersifat ilustratif."
         : "Marker angka mengikuti total hotspot provinsi; sel 0,25° mengikuti tier bukti scar.";
 
   return (
@@ -271,17 +271,6 @@ export default function Panel({
               checked={layers.borders}
               onChange={() => onLayer({ borders: !layers.borders })}
             />
-            {metric === "weather" ? (
-              <LayerRow
-                icon="weather"
-                label="Efek awan & hujan"
-                hint="Ilustrasi visual dari curah hujan"
-                checked={layers.weatherFx !== false}
-                onChange={() =>
-                  onLayer({ weatherFx: !(layers.weatherFx !== false) })
-                }
-              />
-            ) : null}
           </div>
           {note ? <p className="peta-layer-note">{note}</p> : null}
         </div>
