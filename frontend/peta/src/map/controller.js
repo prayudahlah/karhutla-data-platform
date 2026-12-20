@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { airCategory, weatherCategory } from "../categories";
 
 export const TIER = {
   kuat: "#ff5a2b",
@@ -113,6 +114,8 @@ export class PetaMap {
     this.geojson = null;
     this.provinceLayer = null;
     this.cellMarkers = [];
+    this.centroids = new Map();
+    this.provinceMarkers = [];
     this.summaryRange = { start: "", end: "" };
 
     this.map = L.map(el, {
@@ -138,6 +141,9 @@ export class PetaMap {
     }
     if (!this.map.getPane("petaCells")) {
       this.map.createPane("petaCells").style.zIndex = "450";
+    }
+    if (!this.map.getPane("petaBadges")) {
+      this.map.createPane("petaBadges").style.zIndex = "470";
     }
 
     const esri = "https://server.arcgisonline.com/ArcGIS/rest/services";
@@ -171,9 +177,10 @@ export class PetaMap {
     this.bases.satellite.addTo(this.map);
     this.cellRenderer = L.canvas({ padding: 0.5, pane: "petaCells" });
     this.cellLayer = L.layerGroup().addTo(this.map);
+    this.markerLayer = L.layerGroup().addTo(this.map);
 
     this.map.on("click", () => {
-      if (this.province) this.onSelectProvince("");
+      this.onSelectProvince("");
     });
 
     if (typeof ResizeObserver !== "undefined") {
@@ -203,6 +210,10 @@ export class PetaMap {
       style: (feature) => this.provinceStyle(feature),
       onEachFeature: (feature, layer) => {
         const name = feature?.properties?.province || "";
+        const bounds = layer.getBounds?.();
+        if (name && bounds && bounds.isValid()) {
+          this.centroids.set(name, bounds.getCenter());
+        }
         layer.options.bubblingMouseEvents = false;
         layer.bindTooltip(
           () => this.provinceTooltip(name),
@@ -215,105 +226,127 @@ export class PetaMap {
       },
     });
     this.syncProvinceLayer();
+    this.renderMarkers();
   }
 
   provinceStyle(feature) {
     const name = feature?.properties?.province || "";
     const showStroke = this.layers.borders;
     const satellite = this.base === "satellite";
-    const stroke = {
-      color: showStroke ? (satellite ? "rgba(226,244,232,0.62)" : "#5c8f73") : "transparent",
-      weight: showStroke ? (satellite ? 0.7 : 1) : 0,
-      opacity: showStroke ? 0.85 : 0,
-    };
-    const dim = this.province && this.province !== name;
-
-    if (this.metric === "air" || this.metric === "weather") {
-      const table = this.metric === "air" ? this.air : this.weather;
-      const stat = table.get(name);
-      if (!stat) {
-        return {
-          ...stroke,
-          fillColor: "#143026",
-          fillOpacity: satellite ? 0.12 : 0.24,
-        };
-      }
-      const stops = this.metric === "air" ? AIR_STOPS : TEMP_STOPS;
-      return {
-        ...stroke,
-        fillColor: ramp(stops, Number(stat.value)),
-        fillOpacity: dim ? 0.18 : this.metric === "air" ? 0.72 : 0.66,
-      };
-    }
-
-    const stat = this.stats.get(name);
-    if (!stat) {
-      return {
-        ...stroke,
-        fillColor: "#143026",
-        fillOpacity: satellite ? 0.22 : 0.4,
-      };
-    }
-
-    const ratio = Math.sqrt((Number(stat.hotspot_count) || 0) / this.max);
-    const baseOpacity =
-      (0.06 + 0.34 * Math.min(1, ratio)) * (satellite ? 0.6 : 1);
-
+    const isFiltered = this.province && this.province === name;
+    const isDimmed = this.province && this.province !== name;
     return {
-      ...stroke,
-      fillColor: "#ff7a2f",
-      fillOpacity: dim ? baseOpacity * 0.22 : baseOpacity,
+      color: showStroke
+        ? satellite
+          ? "rgba(226,244,232,0.62)"
+          : "#5c8f73"
+        : "transparent",
+      weight: showStroke ? (satellite ? 0.7 : 1) : 0,
+      opacity: showStroke ? (isDimmed ? 0.35 : 0.85) : 0,
+      fillColor: isFiltered ? "#ffb02e" : "#0f2e22",
+      fillOpacity: satellite
+        ? isFiltered
+          ? 0.16
+          : 0.05
+        : isFiltered
+          ? 0.22
+          : 0.08,
     };
   }
 
   provinceTooltip(name) {
-    if (this.metric === "air") {
-      const stat = this.air.get(name);
-      if (!stat) {
-        return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data PM2.5 pada rentang ini</div>`;
-      }
-      return (
-        `<b>${esc(name)}</b>` +
-        `<div class="tip-date">PM2.5 rata-rata · ${stat.days} hari</div>` +
-        `<div class="tip-row"><span>PM2.5</span><i>${nf1.format(stat.value)} µg/m³</i></div>` +
-        `<div class="tip-row"><span>Puncak harian</span><i>${nf1.format(stat.max)} µg/m³</i></div>`
+    const parts = [`<b>${esc(name)}</b>`];
+    const air = this.air.get(name);
+    if (air && Number.isFinite(Number(air.value))) {
+      parts.push(
+        `<div class="tip-row"><span>PM2.5 rata-rata</span><i>${nf1.format(Number(air.value))} µg/m³</i></div>`,
       );
     }
-
-    if (this.metric === "weather") {
-      const stat = this.weather.get(name);
-      if (!stat) {
-        return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data cuaca pada rentang ini</div>`;
-      }
-      return (
-        `<b>${esc(name)}</b>` +
-        `<div class="tip-date">Rata-rata ${stat.days} hari</div>` +
-        `<div class="tip-row"><span>Suhu maks</span><i>${nf1.format(stat.value)} °C</i></div>` +
-        `<div class="tip-row"><span>Hujan</span><i>${nf1.format(stat.rain)} mm</i></div>` +
-        (stat.rh != null
-          ? `<div class="tip-row"><span>RH min</span><i>${nf1.format(stat.rh)} %</i></div>`
-          : "")
+    const weather = this.weather.get(name);
+    if (weather && Number.isFinite(Number(weather.value))) {
+      parts.push(
+        `<div class="tip-row"><span>Suhu maks rata-rata</span><i>${nf1.format(Number(weather.value))} °C</i></div>`,
       );
     }
-
-    const stat = this.stats.get(name);
-    if (!stat) {
-      return `<b>${esc(name)}</b><div class="tip-date">Tidak ada data pada rentang ini</div>`;
+    const hot = this.stats.get(name);
+    if (hot) {
+      parts.push(
+        `<div class="tip-row"><span>Hotspot</span><i>${nf.format(Number(hot.hotspot_count) || 0)}</i></div>`,
+      );
+      parts.push(
+        `<div class="tip-row"><span>FRP total</span><i>${compact.format(Number(hot.frp_sum) || 0)} MW</i></div>`,
+      );
     }
-    const { start, end } = this.summaryRange;
-    return (
-      `<b>${esc(name)}</b>` +
-      `<div class="tip-date">${fmtDate(start)} – ${fmtDate(end)}</div>` +
-      `<div class="tip-row"><span>Hotspot</span><i>${nf.format(stat.hotspot_count)}</i></div>` +
-      `<div class="tip-row"><span>FRP</span><i>${compact.format(stat.frp_sum)} MW</i></div>` +
-      `<div class="tip-row"><span>Sel-hari</span><i>${nf.format(stat.active_cell_days)}</i></div>` +
-      `<div class="tip-tiers">` +
-      `<span style="color:#ff5a2b">K ${nf.format(stat.hotspot_kuat)}</span>` +
-      `<span style="color:#ff8a3d">S ${nf.format(stat.hotspot_sedang)}</span>` +
-      `<span style="color:#ffb02e">L ${nf.format(stat.hotspot_lemah)}</span>` +
-      `<span style="color:#4f9c75">Kand ${nf.format(stat.hotspot_kandidat)}</span>` +
-      `</div>`
-    );
+    if (parts.length === 1) {
+      parts.push('<div class="tip-date">Belum ada data pada rentang ini</div>');
+    }
+    parts.push('<div class="tip-date">Klik untuk detail lengkap</div>');
+    return parts.join("");
+  }
+
+  renderMarkers() {
+    for (const marker of this.provinceMarkers) {
+      this.markerLayer.removeLayer(marker);
+    }
+    this.provinceMarkers = [];
+    if (!this.centroids.size) return;
+
+    for (const [name, center] of this.centroids.entries()) {
+      let label = "";
+      let bg = "#143026";
+      let fg = "#eaf3ec";
+      if (this.metric === "air") {
+        const stat = this.air.get(name);
+        const value = Number(stat?.value);
+        if (!stat || !Number.isFinite(value)) continue;
+        const cat = airCategory(value) || { color: "#475b51", text: "#ffffff" };
+        label = nf1.format(value);
+        bg = cat.color;
+        fg = cat.text;
+      } else if (this.metric === "weather") {
+        const stat = this.weather.get(name);
+        const value = Number(stat?.value);
+        if (!stat || !Number.isFinite(value)) continue;
+        const cat = weatherCategory(value) || { color: "#475b51", text: "#ffffff" };
+        label = nf1.format(value);
+        bg = cat.color;
+        fg = cat.text;
+      } else {
+        const stat = this.stats.get(name);
+        if (!stat) continue;
+        const value = Number(stat.hotspot_count) || 0;
+        label = compact.format(value);
+        bg = value > 0 ? "#c2410c" : "#475b51";
+        fg = "#ffffff";
+      }
+
+      const html = `<span class="peta-province-badge" style="background:${bg};color:${fg}">${esc(label)}</span>`;
+      const icon = L.divIcon({
+        className: "peta-province-marker",
+        html,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      const marker = L.marker(center, {
+        icon,
+        pane: "petaBadges",
+        keyboard: true,
+        title: name,
+      });
+      marker
+        .bindTooltip(() => this.provinceTooltip(name), {
+          className: "peta-tip",
+          sticky: true,
+          direction: "top",
+          opacity: 1,
+        })
+        .on("click", (event) => {
+          L.DomEvent.stopPropagation(event);
+          this.onSelectProvince(name);
+        })
+        .addTo(this.markerLayer);
+      this.provinceMarkers.push(marker);
+    }
   }
 
   setSummary(rows, range) {
@@ -325,21 +358,23 @@ export class PetaMap {
       this.max = Math.max(this.max, Number(row.hotspot_count) || 0);
     }
     this.syncProvinceLayer();
+    this.renderMarkers();
   }
 
   setAir(map) {
     this.air = new Map(Object.entries(map || {}));
-    if (this.metric === "air") this.syncProvinceLayer();
+    this.renderMarkers();
   }
 
   setWeather(map) {
     this.weather = new Map(Object.entries(map || {}));
-    if (this.metric === "weather") this.syncProvinceLayer();
+    this.renderMarkers();
   }
 
   setMetric(metric) {
     this.metric = metric || "hotspot";
     this.syncProvinceLayer();
+    this.renderMarkers();
   }
 
   syncProvinceLayer() {

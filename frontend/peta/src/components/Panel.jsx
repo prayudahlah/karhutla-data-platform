@@ -57,21 +57,7 @@ function Glyph({ name }) {
       </svg>
     );
   }
-  if (name === "volcano") {
-    return (
-      <svg {...common}>
-        <path d="M3 19h18l-6-9h-2l-1.6 2.4L9 7 3 19z" />
-        <path d="M9 7l1.5-2.5L13 6" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M3 8h11a3 3 0 1 0-3-3" />
-      <path d="M3 13h15a3 3 0 1 1-3 3" />
-      <path d="M3 18h7" />
-    </svg>
-  );
+  return null;
 }
 
 function LayerRow({ icon, label, hint, checked, onChange, disabled, radio = false }) {
@@ -159,6 +145,7 @@ export default function Panel({
         </div>
       </div>
 
+      <div className="peta-stats-caption">Ringkasan nasional · hotspot</div>
       <div className="peta-stats">
         <div className="peta-stat">
           <span>
@@ -283,18 +270,6 @@ export default function Panel({
               hint="Garis administrasi"
               checked={layers.borders}
               onChange={() => onLayer({ borders: !layers.borders })}
-            />
-            <LayerRow
-              icon="volcano"
-              label="Gunung api"
-              hint="Belum ada data"
-              disabled
-            />
-            <LayerRow
-              icon="wind"
-              label="Aliran angin"
-              hint="Belum ada data"
-              disabled
             />
           </div>
           {note ? <p className="peta-layer-note">{note}</p> : null}

@@ -13,6 +13,7 @@ import {
 import Panel from "./components/Panel";
 import Legend from "./components/Legend";
 import Nav from "./components/Nav";
+import ProvinceDetailCard from "./components/ProvinceDetailCard";
 
 export default function App() {
   const initial = useMemo(readInitialState, []);
@@ -31,10 +32,11 @@ export default function App() {
   const [air, setAir] = useState({});
   const [weather, setWeather] = useState({});
   const [loading, setLoading] = useState(true);
-  const [layerLoading, setLayerLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [layerError, setLayerError] = useState("");
+  const [airError, setAirError] = useState("");
+  const [weatherError, setWeatherError] = useState("");
+  const [selectedProvince, setSelectedProvince] = useState("");
   const [ready, setReady] = useState(false);
 
   const mapRef = useRef(null);
@@ -49,8 +51,7 @@ export default function App() {
   useEffect(() => {
     const controller = new PetaMap(mapRef.current, {
       onSelectProvince: (name) => {
-        setApplied({ ...appliedRef.current, province: name || "" });
-        setNotice("");
+        setSelectedProvince(name || "");
       },
     });
     ctrl.current = controller;
@@ -174,46 +175,34 @@ export default function App() {
     };
   }, [debounced]);
 
-  // Kualitas udara: rata-rata PM2.5 per provinsi pada rentang terpilih.
+  // Kualitas udara: ringkasan agregat per provinsi untuk rentang terpilih.
   useEffect(() => {
-    if (
-      metric !== "air" ||
-      !debounced.start ||
-      !debounced.end ||
-      debounced.start > debounced.end
-    ) {
+    if (!debounced.start || !debounced.end || debounced.start > debounced.end) {
       setAir({});
+      setAirError("");
       return;
     }
     let alive = true;
-    setLayerError("");
-    setLayerLoading(true);
+    setAirError("");
     const query = new URLSearchParams({
       start: debounced.start,
       end: debounced.end,
-      limit: "1000",
     });
-    if (debounced.province) query.set("province", debounced.province);
-    getJson(`/air-quality/daily?${query.toString()}`)
+    const number = (value) => {
+      if (value === null || value === undefined || value === "") return null;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+    getJson(`/air-quality/summary?${query.toString()}`)
       .then((data) => {
         if (!alive) return;
-        const acc = {};
-        for (const row of data.rows || []) {
-          const value = Number(row.pm25_mean);
-          if (!Number.isFinite(value)) continue;
-          const name = row.province;
-          const entry = acc[name] || { sum: 0, n: 0, max: 0 };
-          entry.sum += value;
-          entry.n += 1;
-          entry.max = Math.max(entry.max, Number(row.pm25_max) || value);
-          acc[name] = entry;
-        }
         const map = {};
-        for (const [name, entry] of Object.entries(acc)) {
-          map[name] = {
-            value: entry.sum / entry.n,
-            max: entry.max,
-            days: entry.n,
+        for (const row of data.rows || []) {
+          if (!row.province) continue;
+          map[row.province] = {
+            value: number(row.pm25_mean),
+            max: number(row.pm25_max),
+            days: Number(row.days) || 0,
           };
         }
         setAir(map);
@@ -221,61 +210,47 @@ export default function App() {
       .catch(() => {
         if (!alive) return;
         setAir({});
-        setLayerError("Gagal memuat data kualitas udara.");
-      })
-      .finally(() => {
-        if (alive) setLayerLoading(false);
+        setAirError("Gagal memuat data kualitas udara.");
       });
     return () => {
       alive = false;
     };
-  }, [metric, debounced.start, debounced.end, debounced.province]);
+  }, [debounced.start, debounced.end]);
 
-  // Cuaca: suhu maksimum rata-rata per provinsi pada rentang terpilih.
+  // Cuaca: ringkasan agregat per provinsi untuk rentang terpilih.
   useEffect(() => {
-    if (
-      metric !== "weather" ||
-      !debounced.start ||
-      !debounced.end ||
-      debounced.start > debounced.end
-    ) {
+    if (!debounced.start || !debounced.end || debounced.start > debounced.end) {
       setWeather({});
+      setWeatherError("");
       return;
     }
     let alive = true;
-    setLayerError("");
-    setLayerLoading(true);
+    setWeatherError("");
     const query = new URLSearchParams({
       start: debounced.start,
       end: debounced.end,
-      limit: "1000",
     });
-    if (debounced.province) query.set("province", debounced.province);
-    getJson(`/weather/daily?${query.toString()}`)
+    const number = (value) => {
+      if (value === null || value === undefined || value === "") return null;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+    getJson(`/weather/summary?${query.toString()}`)
       .then((data) => {
         if (!alive) return;
-        const acc = {};
-        for (const row of data.rows || []) {
-          const temp = Number(row.temp_max);
-          if (!Number.isFinite(temp)) continue;
-          const name = row.province;
-          const entry = acc[name] || { sum: 0, n: 0, rain: 0, rh: 0, rhN: 0 };
-          entry.sum += temp;
-          entry.n += 1;
-          entry.rain += Number(row.precip_sum) || 0;
-          if (Number.isFinite(Number(row.rh_min))) {
-            entry.rh += Number(row.rh_min);
-            entry.rhN += 1;
-          }
-          acc[name] = entry;
-        }
         const map = {};
-        for (const [name, entry] of Object.entries(acc)) {
-          map[name] = {
-            value: entry.sum / entry.n,
-            rain: entry.rain / entry.n,
-            rh: entry.rhN ? entry.rh / entry.rhN : null,
-            days: entry.n,
+        for (const row of data.rows || []) {
+          if (!row.province) continue;
+          map[row.province] = {
+            value: number(row.temp_max_mean),
+            max: number(row.temp_max_max),
+            rh: number(row.rh_min_mean),
+            rain: number(row.precip_mean),
+            rainTotal: number(row.precip_sum),
+            windMax: number(row.wind_speed_max),
+            vpdMax: number(row.vpd_max),
+            days: Number(row.days) || 0,
+            completeDays: Number(row.weather_complete_days) || 0,
           };
         }
         setWeather(map);
@@ -283,15 +258,12 @@ export default function App() {
       .catch(() => {
         if (!alive) return;
         setWeather({});
-        setLayerError("Gagal memuat data cuaca.");
-      })
-      .finally(() => {
-        if (alive) setLayerLoading(false);
+        setWeatherError("Gagal memuat data cuaca.");
       });
     return () => {
       alive = false;
     };
-  }, [metric, debounced.start, debounced.end, debounced.province]);
+  }, [debounced.start, debounced.end]);
 
   useEffect(() => {
     if (!ready) return;
@@ -368,32 +340,46 @@ export default function App() {
   const layerNote = useMemo(() => {
     let base = "";
     if (metric === "air") {
-      const rows = Object.values(air);
-      if (!rows.length) base = "PM2.5 belum tersedia untuk rentang ini.";
+      if (airError) base = airError;
       else {
-        const mean = rows.reduce((acc, row) => acc + row.value, 0) / rows.length;
-        base = `Rata-rata PM2.5 ${nf1.format(mean)} µg/m³ dari ${rows.length} provinsi.`;
+        const rows = Object.values(air).filter((row) =>
+          Number.isFinite(Number(row.value)),
+        );
+        if (!rows.length) base = "PM2.5 belum tersedia untuk rentang ini.";
+        else {
+          const mean =
+            rows.reduce((acc, row) => acc + Number(row.value), 0) / rows.length;
+          base = `Rata-rata PM2.5 ${nf1.format(mean)} µg/m³ dari ${rows.length} provinsi.`;
+        }
       }
     } else if (metric === "weather") {
-      const rows = Object.values(weather);
-      if (!rows.length) base = "Cuaca belum tersedia untuk rentang ini.";
+      if (weatherError) base = weatherError;
       else {
-        const mean = rows.reduce((acc, row) => acc + row.value, 0) / rows.length;
-        base = `Suhu maksimum rata-rata ${nf1.format(mean)} °C dari ${rows.length} provinsi.`;
+        const rows = Object.values(weather).filter((row) =>
+          Number.isFinite(Number(row.value)),
+        );
+        if (!rows.length) base = "Cuaca belum tersedia untuk rentang ini.";
+        else {
+          const mean =
+            rows.reduce((acc, row) => acc + Number(row.value), 0) / rows.length;
+          base = `Suhu maksimum rata-rata ${nf1.format(mean)} °C dari ${rows.length} provinsi.`;
+        }
       }
     }
     if (metric !== "hotspot" && layers.cells) {
       base = `${base} Overlay sel hotspot 0,25° juga aktif.`.trim();
     }
     return base;
-  }, [metric, air, weather, layers.cells]);
+  }, [metric, air, weather, airError, weatherError, layers.cells]);
 
+  const activeLayerError =
+    metric === "air" ? airError : metric === "weather" ? weatherError : "";
   const status = error
     ? `Gagal memuat data: ${error}`
     : rangeInvalid
       ? "Tanggal mulai harus sebelum tanggal selesai."
-      : layerError
-        ? layerError
+      : activeLayerError
+        ? activeLayerError
         : notice
           ? notice
           : !loading && !summary.length
@@ -405,17 +391,17 @@ export default function App() {
   const updateFilters = (next) => {
     setApplied(next);
     setNotice("");
+    if (next.province && next.province !== applied.province) {
+      setSelectedProvince(next.province);
+    }
   };
 
   const selectMetric = (name) => {
     setMetric(name);
-    setLayerError("");
     if (name !== "hotspot") {
       setLayers((current) =>
         current.cells ? { ...current, cells: false } : current,
       );
-    } else {
-      setLayerLoading(false);
     }
   };
 
@@ -425,7 +411,22 @@ export default function App() {
     setApplied(next);
     setDebounced(next);
     setNotice("");
+    setSelectedProvince("");
   };
+
+  const filterToProvince = (provinceName) => {
+    setApplied({ ...applied, province: provinceName });
+    setNotice("");
+  };
+
+  const selectedHotspot = useMemo(
+    () => summary.find((row) => row.province === selectedProvince) || null,
+    [summary, selectedProvince],
+  );
+  const selectedAir = selectedProvince ? air[selectedProvince] || null : null;
+  const selectedWeather = selectedProvince
+    ? weather[selectedProvince] || null
+    : null;
 
   const previewLayer = (next) => {
     setLayers((current) => ({ ...current, ...next }));
@@ -464,8 +465,8 @@ export default function App() {
         onFit={() => ctrl.current?.fitIndonesia()}
         stats={stats}
         coverage={coverage}
-        loading={loading || layerLoading}
-        note={layerLoading ? "Memuat data lapisan..." : layerNote}
+        loading={loading}
+        note={layerNote}
       />
 
       <button
@@ -477,9 +478,19 @@ export default function App() {
       </button>
 
       <Legend metric={metric} showCells={layers.cells} />
+      <ProvinceDetailCard
+        province={selectedProvince}
+        range={{ start: debounced.start, end: debounced.end }}
+        hotspot={selectedHotspot}
+        air={selectedAir}
+        weather={selectedWeather}
+        filterActive={debounced.province === selectedProvince}
+        onFilter={filterToProvince}
+        onClose={() => setSelectedProvince("")}
+      />
 
       <div className="peta-hint">
-        Klik provinsi atau sel untuk memfilter · klik area kosong untuk reset
+        Klik provinsi atau marker untuk melihat detail · klik area kosong untuk menutup
       </div>
       <div
         className="peta-status"
