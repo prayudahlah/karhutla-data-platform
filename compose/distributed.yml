@@ -53,6 +53,12 @@ volumes:
     name: karhutla-interface-metadata
   interface-audit:
     name: karhutla-interface-audit
+  caddy-data:
+    name: karhutla-caddy-data
+  caddy-config:
+    name: karhutla-caddy-config
+  authelia-data:
+    name: karhutla-authelia-data
 
 services:
   # ================================================================ STREAM (Aul)
@@ -546,6 +552,87 @@ services:
       timeout: 10s
       retries: 5
       start_period: 20s
+    networks:
+      - karhutla
+    logging: *default-logging
+
+  authelia-config:
+    profiles: ["interface"]
+    image: python:3.12-slim
+    container_name: karhutla-authelia-config
+    restart: "no"
+    mem_limit: 128m
+    cpus: 0.1
+    working_dir: /workspace
+    command:
+      - python
+      - scripts/render_authelia.py
+      - --env-file
+      - /env/interface.env
+    volumes:
+      - ../scripts:/workspace/scripts:ro
+      - ../infra/authelia:/workspace/infra/authelia
+      - ../.env.interface:/env/interface.env:ro
+    logging: *default-logging
+
+  authelia:
+    profiles: ["interface"]
+    image: authelia/authelia:4
+    container_name: karhutla-authelia
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      authelia-config:
+        condition: service_completed_successfully
+    environment:
+      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:-change_me_minimum_32_characters_secret}
+      TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - ../infra/authelia/configuration.yml:/config/configuration.yml:ro
+      - ../infra/authelia/users.yml:/config/users.yml:ro
+      - authelia-data:/data
+    healthcheck:
+      test: ["CMD", "/app/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - karhutla
+    logging: *default-logging
+
+  caddy:
+    profiles: ["interface"]
+    image: caddy:2-alpine
+    container_name: karhutla-caddy
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      authelia:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
+      SCHEME: ${SCHEME:-http}
+      TZ: ${TZ:-Asia/Jakarta}
+    ports:
+      - "${NODE_BIND_ADDR:-0.0.0.0}:${CADDY_HTTP_PORT:-18088}:80"
+      - "${NODE_BIND_ADDR:-0.0.0.0}:${CADDY_HTTPS_PORT:-18443}:443"
+    volumes:
+      - ../infra/caddy/Caddyfile.distributed:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "caddy", "version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     networks:
       - karhutla
     logging: *default-logging

@@ -127,6 +127,10 @@ def test_distributed_compose_assigns_three_node_profiles() -> None:
     assert "interface" in profiles["prometheus"]
     assert "interface" in profiles["metadata-sync"]
     assert "interface" in profiles["node-exporter"]
+    assert "interface" in profiles["caddy"]
+    assert "interface" in profiles["authelia"]
+    assert "interface" in profiles["authelia-config"]
+    assert services["caddy"]["environment"]["BASE_DOMAIN"] == "${BASE_DOMAIN:-localhost}"
     assert services["consumer"]["environment"]["REDPANDA_BROKERS"] == (
         "${STREAM_HOST:-stream}:${REDPANDA_EXTERNAL_PORT:-19092}"
     )

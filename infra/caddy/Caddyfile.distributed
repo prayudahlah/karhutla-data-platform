@@ -1,0 +1,50 @@
+# Reverse proxy + Authelia untuk node interface (Yuda) pada mode distributed.
+#
+# Domain memakai BASE_DOMAIN yang resolve ke IP Tailscale Yuda, mis.
+# 100.72.241.20.nip.io (subdomain app/auth/grafana/prefect/mlflow ikut resolve
+# ke IP tersebut). SCHEME default http untuk praktik di tailnet tertutup;
+# gunakan https + local_certs bila ingin TLS lokal (klien perlu trust root CA).
+#
+# Upstream:
+# - api & grafana lokal di Docker network Yuda
+# - prefect & mlflow remote di Ram bat (MagicDNS: batch, port host 4200/15000)
+{
+	admin off
+	local_certs
+}
+
+{$SCHEME:http}://auth.{$BASE_DOMAIN:interface} {
+	reverse_proxy authelia:9091
+}
+
+{$SCHEME:http}://app.{$BASE_DOMAIN:interface} {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+	reverse_proxy api:8000
+}
+
+{$SCHEME:http}://grafana.{$BASE_DOMAIN:interface} {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+	reverse_proxy grafana:3000
+}
+
+{$SCHEME:http}://prefect.{$BASE_DOMAIN:interface} {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+	reverse_proxy batch:4200
+}
+
+{$SCHEME:http}://mlflow.{$BASE_DOMAIN:interface} {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+	}
+	reverse_proxy batch:15000
+}

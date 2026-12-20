@@ -14,26 +14,40 @@ Jalankan: python scripts/render_authelia.py
 
 from __future__ import annotations
 
+import argparse
 import base64
 import binascii
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _load_local_env() -> None:
-    """Muat .env root repo bila ada (mis. saat dijalankan langsung tanpa task)."""
-    env_file = ROOT / ".env"
-    if not env_file.is_file():
+def _load_local_env(env_file: Path | None = None) -> None:
+    """Muat env dari file yang diberikan atau .env root repo bila ada."""
+    target = env_file or (ROOT / ".env")
+    if not target.is_file():
         return
     try:
         from dotenv import load_dotenv
     except ImportError:
+        load_dotenv = None
+    if load_dotenv is not None:
+        load_dotenv(target, override=False, interpolate=False)
         return
-    load_dotenv(env_file, override=False, interpolate=False)
+    # Fallback untuk image Python tanpa python-dotenv (mis. init container).
+    for raw in target.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
 CONFIG_TEMPLATE = ROOT / "infra" / "authelia" / "configuration.yml.tpl"
 CONFIG_OUTPUT = ROOT / "infra" / "authelia" / "configuration.yml"
 USERS_TEMPLATE = ROOT / "infra" / "authelia" / "users.yml.tpl"
@@ -158,8 +172,17 @@ def _render_users() -> bool:
     return True
 
 
-def main() -> int:
-    _load_local_env()
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Render infra/authelia/configuration.yml dan users.yml"
+    )
+    parser.add_argument(
+        "--env-file",
+        default=None,
+        help="file env sumber (default: .env di root repo)",
+    )
+    args = parser.parse_args(argv)
+    _load_local_env(Path(args.env_file) if args.env_file else None)
     ok_config = _render_config()
     ok_users = _render_users()
     return 0 if ok_config and ok_users else 2

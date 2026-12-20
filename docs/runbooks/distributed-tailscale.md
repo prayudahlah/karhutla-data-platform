@@ -6,7 +6,7 @@ Mode ini memisahkan stack menjadi tiga node dengan **Tailscale MagicDNS**:
 |---|---|---|---|
 | Aul | `stream` | `stream` | Redpanda, Redpanda Console, producer FIRMS |
 | Ram bat | `batch` | `batch` | Garage, Postgres, consumer, Prefect Server/Services, MLflow, metadata exporter, node-exporter |
-| Yuda | `interface` | `interface` | API/UI, Prometheus, Alertmanager, Grafana, Loki, Alloy, metadata sync, node-exporter |
+| Yuda | `interface` | `interface` | API/UI, Caddy + Authelia SSO, Prometheus, Alertmanager, Grafana, Loki, Alloy, metadata sync, node-exporter |
 
 File Compose tunggal: **`compose/distributed.yml`** (standalone, tidak memakai
 `compose/local.override.yml`).
@@ -104,18 +104,31 @@ curl http://localhost:9102/metrics
 curl http://localhost:9080/healthz
 ```
 
-## 3. Laptop Yuda — `interface` (profile `interface`)
+## 3. Laptop Yuda ? `interface` (profile `interface`, SSO Caddy + Authelia)
 
 ```powershell
 git pull origin dev
-# letakkan file .env.interface dari Ram bat di root repo
+# letakkan file .env.interface terbaru dari Ram bat di root repo
 ```
 
-File `.env.interface` sudah berisi host MagicDNS dan kredensial Postgres yang
-sama dengan Ram bat. `AUTH_REQUIRED=false` dan Grafana anonim read-only dipakai
-untuk praktik cepat di Tailnet tertutup; untuk produksi aktifkan kembali
-SSO/Caddy/Authelia dan batasi akses sesuai `docs/security.md` /
-`docs/access-matrix.md`.
+File `.env.interface` sudah berisi host MagicDNS, kredensial Postgres, dan
+secret Authelia. Nilai SSO penting di dalamnya:
+
+```env
+BASE_DOMAIN=100.72.241.20.nip.io
+SCHEME=http
+AUTH_URL=http://auth.100.72.241.20.nip.io:18088
+APP_URL=http://app.100.72.241.20.nip.io:18088
+AUTH_REQUIRED=true
+CADDY_HTTP_PORT=18088
+CADDY_HTTPS_PORT=18443
+```
+
+`100.72.241.20` adalah IP Tailscale laptop Yuda (`interface`). Domain
+`*.100.72.241.20.nip.io` dipakai karena MagicDNS hanya menyediakan hostname
+`interface`, bukan subdomain `app.interface`/`auth.interface`. Jika IP Tailscale
+Yuda berubah, ganti `BASE_DOMAIN`, `AUTH_URL`, `APP_URL`, `GRAFANA_URL`,
+`PREFECT_URL`, dan `MLFLOW_URL` di `.env.interface` lalu render ulang.
 
 Jalankan langsung:
 
@@ -125,12 +138,43 @@ docker compose --env-file .env.interface -f compose/distributed.yml --profile in
 docker compose --env-file .env.interface -f compose/distributed.yml --profile interface ps
 ```
 
+Saat start, service one-shot **`authelia-config`** merender
+`infra/authelia/configuration.yml` dan `users.yml` dari `.env.interface`, lalu
+berakhir `Exited (0)`. Setelah itu `karhutla-authelia`, `karhutla-caddy`, dan
+`karhutla-api` harus healthy. Jika mengubah `BASE_DOMAIN`/password di
+`.env.interface`:
+
+```powershell
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface run --rm authelia-config
+docker compose --env-file .env.interface -f compose/distributed.yml --profile interface up -d --force-recreate authelia caddy
+```
+
 Yuda **tidak perlu menyalin `data/`**. Service `metadata-sync` (alpine) otomatis
 menarik empat file metadata dari `http://batch:9080` ke volume
 `karhutla-interface-metadata` yang di-mount read-only ke API. Data endpoint
 dibaca API dari Postgres Ram bat via Tailscale.
 
-Verifikasi:
+### Akses UI via SSO Authelia
+
+Buka di browser:
+
+| Layanan | URL SSO |
+|---|---|
+| Portal / dashboard / peta | `http://app.100.72.241.20.nip.io:18088` |
+| Login Authelia | `http://auth.100.72.241.20.nip.io:18088` |
+| Grafana | `http://grafana.100.72.241.20.nip.io:18088` |
+| Prefect UI (remote Ram bat) | `http://prefect.100.72.241.20.nip.io:18088` |
+| MLflow (remote Ram bat) | `http://mlflow.100.72.241.20.nip.io:18088` |
+
+Gunakan akun `viewer` atau `admin` yang password-nya diatur di users.yml hasil
+render dari env (`AUTHELIA_VIEWER_PASSWORD_HASH_B64` /
+`AUTHELIA_ADMIN_PASSWORD_HASH_B64`). Jangan menulis password di dokumen/chat.
+
+Jika DNS `*.100.72.241.20.nip.io` tidak bisa di-resolve di jaringan lokal,
+tambahkan entri hosts di klien yang membuka browser:
+`100.72.241.20 auth.100.72.241.20.nip.io app.100.72.241.20.nip.io grafana.100.72.241.20.nip.io prefect.100.72.241.20.nip.io mlflow.100.72.241.20.nip.io`.
+
+Verifikasi langsung (tanpa SSO):
 
 ```powershell
 curl http://interface:8000/livez
@@ -138,23 +182,16 @@ curl http://interface:8000/readyz
 curl http://interface:9090/api/v1/targets
 ```
 
-Alamat praktik cepat:
-
-| Layanan | URL |
-|---|---|
-| Portal / dashboard / peta | `http://interface:8000` |
-| Prometheus | `http://interface:9090` |
-| Alertmanager | `http://interface:9093` |
-| Grafana | `http://interface:3000` |
-| Prefect UI (remote Ram bat) | `http://batch:4200` |
-| MLflow (remote Ram bat) | `http://batch:15000` |
-| Garage WebUI (remote Ram bat) | `http://batch:3909` |
+Catatan: dengan `AUTH_REQUIRED=true`, akses data API lewat `http://interface:8000`
+langsung tanpa header SSO akan ditolak; gunakan URL `app.100.72.241.20.nip.io:18088`
+yang diproxy Caddy + Authelia. Prometheus (`interface:9090`) dan Alertmanager
+(`interface:9093`) tetap diakses langsung untuk operator.
 
 ## Urutan nyala & cek end-to-end
 
 1. **Aul** (`--profile stream`)
 2. **Ram bat** (`--profile batch`) + host worker
-3. **Yuda** (`--profile interface`)
+3. **Yuda** (`--profile interface`; Caddy/Authelia ikut naik)
 
 Dari laptop mana pun di tailnet:
 
@@ -164,6 +201,7 @@ Test-NetConnection batch -Port 15432
 Test-NetConnection batch -Port 4200
 Test-NetConnection batch -Port 9102
 Test-NetConnection interface -Port 8000
+Test-NetConnection interface -Port 18088
 ```
 
 Cek alur:

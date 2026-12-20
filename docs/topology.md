@@ -163,7 +163,7 @@ Untuk praktik terdistribusi di tiga laptop dalam satu tailnet:
 |---|---|---|---|
 | Aul | `stream` | `stream` | Redpanda, Redpanda Console, producer FIRMS |
 | Ram bat | `batch` | `batch` | Garage, Postgres, consumer, Prefect Server/Services, MLflow, metadata exporter |
-| Yuda | `interface` | `interface` | API/UI, Prometheus, Alertmanager, Grafana, Loki, Alloy, metadata sync |
+| Yuda | `interface` | `interface` | API/UI, Caddy + Authelia SSO, Prometheus, Alertmanager, Grafana, Loki, Alloy, metadata sync |
 
 Template env: `.env.stream`, `.env.batch`, `.env.interface`. Command lengkap,
 urutan start, verifikasi, dan batasan ada di
