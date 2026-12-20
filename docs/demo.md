@@ -24,9 +24,10 @@ Durasi target: **15–20 menit** + tanya jawab. Basis data: snapshot lokal
 3. Siapkan terminal di root repo `E:\karhutla-data-platform`.
 4. **Jangan** menampilkan `.env`, token Telegram, `alertmanager.yml`,
    `users.yml`, atau `garage.toml`. Jangan jalankan retrain/backfill berat saat
-   demo. Untuk demo lokal, `AUTH_REQUIRED=false` di override lokal; uji 401/403
-   ditunjukkan lewat test/evidence atau jelaskan bahwa VPS default
-   `AUTH_REQUIRED=true` + Caddy/Authelia.
+   demo. Auth aktif secara default (`AUTH_REQUIRED=true`) juga di lokal; bypass
+   `AUTH_REQUIRED=false` hanya opsional lewat `.env`. Uji 401/403 ditunjukkan
+   lewat test/evidence atau login SSO di `https://app.127.0.0.1.nip.io:18443`
+   (Caddy/Authelia).
 
 ## Urutan demo (output aktual + evidence)
 
@@ -120,8 +121,9 @@ Durasi target: **15–20 menit** + tanya jawab. Basis data: snapshot lokal
   ```
   (35 passed). Tunjukkan sample audit log `data/audit/access.jsonl` /
   `evidence/artifacts/f16-audit-log-sample-20261219.jsonl` (user/groups/path/
-  status/run_id). Jelaskan `AUTH_REQUIRED=false` hanya demo lokal; VPS default
-  `AUTH_REQUIRED=true` + Caddy/Authelia; port internal loopback; secret di luar
+  status/run_id). Jelaskan auth aktif secara default (`AUTH_REQUIRED=true`
+  termasuk lokal); bypass `false` hanya opsional via `.env`; akses SSO lokal
+  lewat `https://app.127.0.0.1.nip.io:18443`; port internal loopback; secret di luar
   Git; risk register & threat checklist; riwayat Git hash demo lama dirotasi
   dan tidak ditulis ulang tanpa persetujuan.
 

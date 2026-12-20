@@ -86,8 +86,8 @@ session:
   expiration: '8h'
   cookies:
     - domain: '__BASE_DOMAIN__'
-      authelia_url: '__SCHEME__://auth.__BASE_DOMAIN__'
-      default_redirection_url: '__SCHEME__://app.__BASE_DOMAIN__'
+      authelia_url: '__AUTH_EXTERNAL_URL__'
+      default_redirection_url: '__APP_EXTERNAL_URL__'
       same_site: 'lax'
 
 # Di sebagian jaringan (mis. kampus atau Docker Desktop) NTP diblokir dan

@@ -110,7 +110,7 @@ Acuan: `docs/panduan-uas.md`, `Ketentuan_TBP_Advanced_Data_Platform.md`, `Checkl
 - Data lokal terbaru yang tersedia: **2026-11-29** (silver FIRMS s.d. 2026-11-29, Open-Meteo s.d. 2026-11-30).
 - Topik/container/prefix uji Paket B (`firms.hotspot.test`, `bronze/_pkgb_test/...`) dibersihkan setelah artefak bukti disimpan; group uji kosong `pkgb-test-20261219` masih tercatat di coordinator Redpanda (offset committed, tidak dipakai produksi). Data produksi tidak diubah selain redeploy consumer untuk perbaikan bug offset.
 - Worker Prefect lokal = host Windows (Task Scheduler); jangan aktifkan container worker bersamaan tanpa migrasi path katalog Iceberg.
-- API lokal `:8010` memakai `AUTH_REQUIRED=false` dari `compose/local.override.yml` (khusus pengembangan); akses publik lewat Caddy/Authelia.
+- API lokal `:8010` kini memakai `AUTH_REQUIRED=true` secara default (`compose/local.override.yml`: `${AUTH_REQUIRED:-true}`); bypass `false` hanya opsional lewat `.env`. Akses SSO lokal melalui `https://app.127.0.0.1.nip.io:18443` (Authelia `https://auth.127.0.0.1.nip.io:18443`; render URL menyertakan port lokal).
 
 ## Update 19 Des 2026 - Paket F (F-20 & finalisasi dokumen selesai)
 

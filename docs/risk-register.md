@@ -5,7 +5,7 @@ Diperbarui: 2026-12-19 (Paket C). Status: `terbuka`, `dimigasi`, atau
 
 | ID | Risiko | Dampak | Kemungkinan | Mitigasi | Owner | Status |
 |---|---|---|---|---|---|---|
-| R-01 | `AUTH_REQUIRED=false` pada `compose/local.override.yml` membuka API tanpa header SSO di loopback | Akses data read-only oleh proses lokal | Rendah (lokal saja) | Hanya di override lokal; semua port host loopback; default Compose/VPS `AUTH_REQUIRED=true`; dilarang dipakai di VPS | Admin | Dimigasi |
+| R-01 | `AUTH_REQUIRED=false` opsional lewat `.env` membuka API tanpa header SSO di loopback | Akses data read-only oleh proses lokal | Rendah (lokal saja) | Default kode/VPS/lokal `AUTH_REQUIRED=true`; bypass hanya jika disadari set `false` di `.env`; semua port host loopback; dilarang dipakai di VPS | Admin | Dimigasi |
 | R-02 | Riwayat Git lama pernah memuat hash password demo | Pemakaian ulang kredensial demo lama | Rendah setelah rotasi | Hash sudah dirotasi; `infra/authelia/users.yml` kini gitignored/tidak ter-track; prosedur `git filter-repo` + force-push hanya setelah persetujuan pemilik; CI memakai gitleaks | Pemilik repo | Diterima dengan catatan |
 | R-03 | Secret di `.env` atau file render (Authelia/Alertmanager) bocor ke repo/artifact | Akses tidak sah ke layanan | Rendah | `.env`, `users.yml`, `alertmanager.yml`, `data/`, log gitignored; Compose mewajibkan `${VAR:?}`; CI gitleaks; audit lokal fallback scan bersih; jangan cetak secret ke log/evidence | Admin | Dimigasi |
 | R-04 | Redpanda lokal tanpa TLS/auth pada jaringan internal Docker | Penyadapan/penulisan event di jaringan host | Rendah (single host) | Hanya bind loopback untuk klien host; jaringan internal Compose; untuk VPS gunakan jaringan privat/TLS di backlog | Operator | Diterima dengan catatan |

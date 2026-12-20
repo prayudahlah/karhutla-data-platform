@@ -22,8 +22,9 @@ services:
     environment:
       DATABASE_DSN: "dbname=karhutla user=karhutla password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env} host=postgres port=5432"
       AUDIT_LOG_PATH: /app/data/audit/access.jsonl
-      # Override lokal: API dibuka tanpa header SSO untuk memudahkan pengembangan.
-      AUTH_REQUIRED: "false"
+      # Auth aktif secara default juga di lokal. Untuk bypass lokal yang disadari
+      # (mis. demo loopback), set AUTH_REQUIRED=false di .env (jangan di-commit).
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
       AUTH_URL: ${AUTH_URL:-https://auth.127.0.0.1.nip.io:18443}
       GRAFANA_URL: ${GRAFANA_URL:-https://grafana.127.0.0.1.nip.io:18443}
       PREFECT_URL: ${PREFECT_URL:-http://localhost:4200}

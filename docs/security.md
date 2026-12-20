@@ -22,7 +22,7 @@ Matriks lengkap path × role ada di `docs/access-matrix.md`.
 - [x] Authelia: `users.yml.tpl` + hash dari `.env`; hash asli tidak lagi di-commit
 - [x] Compose mewajibkan `POSTGRES_PASSWORD` dan `AUTHELIA_SESSION_SECRET` (`${VAR:?}`), tanpa fallback
 - [x] Scan secret working tree di CI (`gitleaks` v8.18.4, job `secrets`); audit lokal memakai fallback scan tracked files + `git ls-files` (0 temuan secret; lihat `evidence/artifacts/f16-config-audit-20261219.json`)
-- [x] TLS: Caddy memakai sertifikat internal untuk domain `*.127.0.0.1.nip.io`; Authelia/Caddy menjadi edge SSO
+- [x] TLS: Caddy memakai sertifikat internal (`local_certs`) untuk domain `*.127.0.0.1.nip.io`; Authelia/Caddy menjadi edge SSO. Root CA lokal `/data/caddy/pki/authorities/local/root.crt` perlu dipercaya di Windows pada mesin demo agar browser tidak menampilkan warning sertifikat
 - [x] Network isolation: Authelia/Caddy di depan API; API default bind loopback; seluruh port internal (Postgres, Prefect, Garage, Redpanda, MLflow, observability) bind `127.0.0.1` pada Compose lokal; Caddy lokal juga loopback
 - [x] CORS memakai allowlist `CORS_ORIGINS`; default kosong (same-origin tidak butuh CORS)
 - [x] Audit log JSONL: `data/audit/access.jsonl` untuk `/admin`, `/ops`, `/predictions`, memuat `ts`, `user`, `groups`, `method`, `path`, `status`, `client`, `run_id` untuk akses 401/403/200; request log terstruktur mencatat seluruh request
@@ -36,10 +36,15 @@ Matriks lengkap path × role ada di `docs/access-matrix.md`.
 
 ## Pembatasan jaringan demo lokal
 
-- `compose/local.override.yml` men-set `AUTH_REQUIRED: "false"` dan memetakan
-  port host dengan bind `127.0.0.1` (API `8010`, Postgres `15432`, Caddy
-  `18088`/`18443`, MLflow `15000`, Console `18080`). Ini **hanya untuk
-  pengembangan/demo di laptop**; jangan dipakai di VPS/produksi.
+- `compose/local.override.yml` memetakan port host dengan bind `127.0.0.1`
+  (API `8010`, Postgres `15432`, Caddy `18088`/`18443`, MLflow `15000`,
+  Console `18080`) dan memakai `AUTH_REQUIRED: ${AUTH_REQUIRED:-true}` sehingga
+  **auth lokal tetap aktif secara default**. Untuk bypass lokal yang disadari
+  (mis. demo loopback), set `AUTH_REQUIRED=false` di `.env` (gitignored);
+  jangan dipakai di VPS/produksi.
+- Akses SSO lokal: `https://app.127.0.0.1.nip.io:18443` (login Authelia).
+  `scripts/render_authelia.py` menurunkan URL redirect Authelia dari `AUTH_URL`
+  sehingga port lokal `:18443` ikut terbawa.
 - Untuk demo LAN, buka secara sadar hanya port Caddy dan dokumentasikan di risk
   register; jangan membuka port internal (DB/broker/storage/observability).
 - Pada Compose VPS tanpa override lokal, hanya Caddy `80/443` yang menjadi edge

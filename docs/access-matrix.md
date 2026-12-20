@@ -74,13 +74,16 @@ hanya dapat dijangkau dari host/loopback atau lewat reverse proxy SSO.
 
 ## Pembatasan jaringan demo lokal
 
-- `compose/local.override.yml` men-set `AUTH_REQUIRED: "false"` hanya untuk
-  kenyamanan pengembangan/demo di laptop; **jangan dipakai di VPS/produksi**.
+- `compose/local.override.yml` memakai `AUTH_REQUIRED: ${AUTH_REQUIRED:-true}`:
+  auth lokal aktif secara default. Untuk bypass lokal yang disadari, set
+  `AUTH_REQUIRED=false` di `.env` (gitignored); **jangan dipakai di VPS/produksi**.
 - Semua port host pada override lokal di-bind ke `127.0.0.1` (termasuk Caddy),
   sehingga tidak terbuka ke LAN secara default. Untuk demo LAN, buka port Caddy
   secara sadar dan dokumentasikan di risk register; jangan membuka port internal.
-- SSO tetap aktif untuk akses lewat Caddy (`app.*`, `grafana.*`, `prefect.*`)
-  meskipun API loopback dimatikan auth-nya.
+- Akses data lewat Caddy (`https://app.127.0.0.1.nip.io:18443`, `grafana.*`,
+  `prefect.*`) wajib login Authelia dan menerima header `Remote-User`/
+  `Remote-Groups` dari forward-auth; API loopback tanpa header SSO mengembalikan
+  **401** saat `AUTH_REQUIRED=true`.
 - Produksi/VPS memakai default Compose tanpa `local.override.yml`: Caddy
   `80/443` adalah edge publik, API/Postgres/Garage/Prefect/observability bind
   loopback atau jaringan internal.

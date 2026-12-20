@@ -235,7 +235,7 @@ Endpoint operasional:
 - Runbook log: `docs/runbooks/logs.md`
 - Audit log: `data/audit/access.jsonl`
 
-`AUTH_REQUIRED` default `true`; `compose/local.override.yml` mematikannya secara eksplisit untuk demo lokal di port 8010. Untuk produksi, jalankan API hanya di belakang Caddy dan biarkan `AUTH_REQUIRED=true`.
+`AUTH_REQUIRED` default `true` di kode, Compose VPS, dan `compose/local.override.yml`. Untuk bypass lokal yang disadari, set `AUTH_REQUIRED=false` di `.env` (gitignored) lalu recreate API. Akses SSO lokal melalui `https://app.127.0.0.1.nip.io:18443` (Authelia `https://auth.127.0.0.1.nip.io:18443`); trust root CA Caddy lokal sekali di Windows agar Chrome tanpa warning sertifikat. Untuk produksi, jalankan API hanya di belakang Caddy dan biarkan `AUTH_REQUIRED=true`.
 
 ## Struktur
 

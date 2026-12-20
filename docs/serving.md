@@ -224,13 +224,20 @@ internal Caddy (`local_certs`). Domain uji memakai `nip.io` agar tidak perlu
 mengubah `/etc/hosts`.
 
 1. Isi `.env`: `BASE_DOMAIN=127.0.0.1.nip.io`, `SCHEME=https`,
-   `AUTH_URL=https://auth.127.0.0.1.nip.io`,
+   `AUTH_URL=https://auth.127.0.0.1.nip.io` (atau dengan `:18443` bila memakai
+   `compose/local.override.yml`: `AUTH_URL=https://auth.127.0.0.1.nip.io:18443`),
    `AUTHELIA_SESSION_SECRET=<acak minimal 32 karakter>`,
    `AUTHELIA_VIEWER_PASSWORD_HASH` dan `AUTHELIA_ADMIN_PASSWORD_HASH`.
-2. `task up-sso` (menjalankan `task sso-config` yang me-render
-   `infra/authelia/configuration.yml` dan `users.yml`).
-3. Buka `https://app.127.0.0.1.nip.io` dan terima peringatan sertifikat
-   internal sekali, atau pakai `curl -k` untuk uji.
+2. Jalankan `python scripts/render_authelia.py` (atau `task up-sso` yang juga
+   me-render `infra/authelia/configuration.yml` dan `users.yml`). Script
+   menurunkan `authelia_url` dan `default_redirection_url` dari `AUTH_URL`,
+   termasuk port lokal non-standar `:18443`.
+3. Buka `https://app.127.0.0.1.nip.io:18443` (dengan local override; tanpa
+   override gunakan port standar). Agar Chrome tanpa warning, percayai root CA
+   lokal Caddy sekali di Windows:
+   `docker cp karhutla-caddy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt`
+   lalu `certutil -user -addstore -f Root caddy-root.crt`, kemudian restart
+   Chrome. Alternatif cepat untuk demo: Advanced → Proceed atau `curl -k`.
 
 `infra/authelia/users.yml` tidak lagi disimpan di Git. Buat hash kata sandi
 dengan `python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('sandi'))"`,
@@ -245,7 +252,7 @@ Yang diharapkan:
 
 | Uji | Hasil |
 |---|---|
-| Buka portal tanpa login | redirect ke `auth.localhost` |
+| Buka portal tanpa login | redirect/link ke `https://auth.127.0.0.1.nip.io:18443` (dengan local override) |
 | Login viewer, buka portal | 200 |
 | Viewer buka `/admin` | 403 |
 | Grafana setelah login portal | langsung masuk, tanpa login kedua |

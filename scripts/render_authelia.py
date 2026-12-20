@@ -19,6 +19,7 @@ import binascii
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,6 +66,23 @@ def _read_hash(name: str) -> str:
     return _read_secret(name)
 
 
+def _public_urls(scheme: str, base_domain: str) -> tuple[str, str]:
+    """URL eksternal Authelia dan portal; ikut menyertakan port lokal non-standar."""
+    auth_url = os.environ.get("AUTH_URL", "").strip().rstrip("/")
+    app_override = os.environ.get("APP_URL", "").strip().rstrip("/")
+    if auth_url:
+        parsed = urlsplit(auth_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError(f"AUTH_URL tidak valid: {auth_url!r}")
+        if parsed.port:
+            app_url = app_override or f"{parsed.scheme}://app.{base_domain}:{parsed.port}"
+        else:
+            app_url = app_override or f"{parsed.scheme}://app.{base_domain}"
+        return auth_url, app_url
+    app_url = app_override or f"{scheme}://app.{base_domain}"
+    return f"{scheme}://auth.{base_domain}", app_url
+
+
 def _render_config() -> bool:
     base_domain = os.environ.get("BASE_DOMAIN", "localhost").strip()
     scheme = os.environ.get("SCHEME", "http").strip().lower()
@@ -84,6 +102,11 @@ def _render_config() -> bool:
             file=sys.stderr,
         )
         return False
+    try:
+        auth_external_url, app_external_url = _public_urls(scheme, base_domain)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return False
 
     rendered = (
         CONFIG_TEMPLATE.read_text(encoding="utf-8")
@@ -91,10 +114,12 @@ def _render_config() -> bool:
         .replace("__SCHEME__", scheme)
         .replace("__SESSION_SECRET__", secret)
         .replace("__COOKIE_SECURE__", "true" if scheme == "https" else "false")
+        .replace("__AUTH_EXTERNAL_URL__", auth_external_url)
+        .replace("__APP_EXTERNAL_URL__", app_external_url)
     )
     CONFIG_OUTPUT.write_text(rendered, encoding="utf-8")
     print(f"ditulis: {CONFIG_OUTPUT.relative_to(ROOT)}")
-    print(f"domain : {scheme}://app.{base_domain}")
+    print(f"domain : {app_external_url}")
     return True
 
 

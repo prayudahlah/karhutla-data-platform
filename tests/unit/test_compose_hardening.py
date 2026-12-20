@@ -87,7 +87,7 @@ def test_security_defaults_and_gitignore_are_intact() -> None:
         "compose/observability.yml": ('POST: "0"', "/var/run/docker.sock:/var/run/docker.sock:ro"),
         "compose/vps-core.yml": ("AUTH_REQUIRED: ${AUTH_REQUIRED:-true}", "${POSTGRES_PASSWORD:?"),
         "compose/vps-portal.yml": ("${AUTHELIA_SESSION_SECRET:?",),
-        "compose/local.override.yml": ('AUTH_REQUIRED: "false"',),
+        "compose/local.override.yml": ("AUTH_REQUIRED: ${AUTH_REQUIRED:-true}",),
     }
     for relative, needles in security_checks.items():
         text = (ROOT / relative).read_text(encoding="utf-8")
