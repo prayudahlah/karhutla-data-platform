@@ -97,3 +97,40 @@ def test_security_defaults_and_gitignore_are_intact() -> None:
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in gitignore
     assert "infra/authelia/users.yml" in gitignore
+    assert "!.env.stream" not in gitignore
+    assert "!.env.interface" not in gitignore
+    assert "!.env.batch" not in gitignore
+
+
+def test_distributed_compose_assigns_three_node_profiles() -> None:
+    payload = yaml.safe_load(
+        (ROOT / "compose" / "distributed.yml").read_text(encoding="utf-8")
+    )
+    services = payload["services"]
+    profiles = {
+        name: set((definition or {}).get("profiles") or [])
+        for name, definition in services.items()
+    }
+    assert "stream" in profiles["redpanda"]
+    assert "stream" in profiles["producer"]
+    assert services["producer"]["command"] == [
+        "python",
+        "stream/src/firms_stream.py",
+        "--interval",
+        "600",
+    ]
+    assert "batch" in profiles["garage"]
+    assert "batch" in profiles["postgres"]
+    assert "batch" in profiles["consumer"]
+    assert "batch-worker" in profiles["prefect-worker"]
+    assert "interface" in profiles["api"]
+    assert "interface" in profiles["prometheus"]
+    assert "interface" in profiles["metadata-sync"]
+    assert "interface" in profiles["node-exporter"]
+    assert services["consumer"]["environment"]["REDPANDA_BROKERS"] == (
+        "${STREAM_HOST:-stream}:${REDPANDA_EXTERNAL_PORT:-19092}"
+    )
+    assert "host=${BATCH_HOST:-batch}" in services["api"]["environment"]["DATABASE_DSN"]
+    assert "EXTERNAL://${STREAM_HOST:-stream}:19092" in " ".join(
+        services["redpanda"]["command"]
+    )

@@ -1,7 +1,8 @@
 """Profile serving latency, batch throughput, stream freshness, dan resource.
 
 Mengukur:
-- serving API (6 endpoint: livez, readyz, health, hotspots, predictions, cells; warm-up + N sampel, p50/p95/p99);
+- serving API (6 endpoint: livez, readyz, health, hotspots, predictions, cells;
+  warm-up + N sampel, p50/p95/p99);
 - batch throughput (ulangi `batch.gold.publish --check`, rows/sec);
 - stream freshness p50/p95 dari latency_min event FIRMS asli di spool
   (`stream/data/spool/firms`, event time vs ingest time);

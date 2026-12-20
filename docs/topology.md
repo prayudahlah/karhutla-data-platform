@@ -154,3 +154,17 @@ Tabel lengkap dan nilai resource limit yang diterapkan ada di
 
 Bukti verifikasi clean-clone deploy dan restart persistence:
 `evidence/F-01-deployment.md` dan `evidence/artifacts/f01-*.json`.
+
+## Mode distributed 3 laptop (Tailscale)
+
+Untuk praktik terdistribusi di tiga laptop dalam satu tailnet:
+
+| Laptop | MagicDNS | Profile `compose/distributed.yml` | Peran |
+|---|---|---|---|
+| Aul | `stream` | `stream` | Redpanda, Redpanda Console, producer FIRMS |
+| Ram bat | `batch` | `batch` | Garage, Postgres, consumer, Prefect Server/Services, MLflow, metadata exporter |
+| Yuda | `interface` | `interface` | API/UI, Prometheus, Alertmanager, Grafana, Loki, Alloy, metadata sync |
+
+Template env: `.env.stream`, `.env.batch`, `.env.interface`. Command lengkap,
+urutan start, verifikasi, dan batasan ada di
+[`docs/runbooks/distributed-tailscale.md`](runbooks/distributed-tailscale.md).
