@@ -48,6 +48,51 @@
     </table>
     </div>
     <p class="table-hint">Geser ke samping untuk melihat semua kolom.</p>
+
+    <div class="edge-head">
+      <div>
+        <h2 class="serif">Dataset raw (Bronze)</h2>
+        <p class="edge-sub">Metadata {{ raw_datasets|length }} dataset sumber: owner, klasifikasi, retensi, jadwal refresh, lokasi, dan skema.</p>
+      </div>
+      <span class="badge">{{ raw_datasets|length }} dataset raw</span>
+    </div>
+
+    {% if raw_datasets %}
+    <div class="table-wrap">
+    <table class="data catalog-table raw-table">
+      <caption class="sr-only">Daftar dataset raw beserta owner, klasifikasi, retensi, jadwal refresh, lokasi, dan jumlah kolom</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nama</th>
+          <th scope="col">Layer</th>
+          <th scope="col">Owner</th>
+          <th scope="col">Klasifikasi</th>
+          <th scope="col">Retensi</th>
+          <th scope="col">Jadwal refresh</th>
+          <th scope="col">Lokasi</th>
+          <th scope="col">Kolom</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for dataset in raw_datasets %}
+        <tr>
+          <th scope="row" class="tbl-cell"><a class="tbl-name mono" href="/catalog/{{ dataset.name }}">{{ dataset.name }}</a></th>
+          <td data-label="Layer"><span class="badge">{{ dataset.layer | meta_text }}</span></td>
+          <td data-label="Owner">{{ dataset.owner | meta_text }}</td>
+          <td data-label="Klasifikasi"><span class="badge">{{ dataset.classification | meta_text }}</span></td>
+          <td data-label="Retensi">{{ dataset.retention | meta_text }}</td>
+          <td data-label="Jadwal refresh">{{ dataset.refresh_schedule | meta_text }}</td>
+          <td class="mono" data-label="Lokasi">{{ dataset.location | location_summary }}</td>
+          <td class="mono tbl-col" data-label="Kolom">{{ (dataset.schema or {})|length }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="table-hint">Geser ke samping untuk melihat semua kolom.</p>
+    {% else %}
+      <div class="notice"><strong>Metadata dataset raw belum ada.</strong> Jalankan <code>task gold-catalog</code> agar metadata <code>metadata/datasets/*.yaml</code> ikut masuk ke katalog.</div>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

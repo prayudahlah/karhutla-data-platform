@@ -5,7 +5,7 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="/catalog">Katalog</a> / {{ table.name }}</div>
     <h1 class="serif"><span class="mono">{{ table.name }}</span> <span class="badge {{ 'ok' if table.status == 'implemented' else 'plan' }}">{{ "Terpasang" if table.status == "implemented" else "Direncanakan" }}</span></h1>
-    <p class="lead">{{ table.grain }}</p>
+    <p class="lead">{{ table.grain or table.format }}</p>
   </div>
 
   <div class="detail-grid">
@@ -13,23 +13,44 @@
       <section class="side-card">
         <h2 class="side-title">Ringkasan</h2>
         <dl class="spec-list compact">
-          <dt>Owner</dt><dd>{{ table.owner }}</dd>
+          <dt>Owner</dt><dd>{{ table.owner | meta_text }}</dd>
           <dt>Layer</dt><dd>{{ table.layer|capitalize }}</dd>
-          <dt>Klasifikasi</dt><dd>{{ table.classification }}</dd>
-          <dt>Retensi / rebuild</dt><dd>{{ table.retention }}</dd>
-          <dt>Business key</dt><dd class="mono">{{ (table.business_key or [])|join(", ") or "-" }}</dd>
+          <dt>Klasifikasi</dt><dd>{{ table.classification | meta_text }}</dd>
+          <dt>Retensi / rebuild</dt><dd>{{ table.retention | meta_text }}</dd>
+          {% if table.business_key %}
+            <dt>Business key</dt><dd class="mono">{{ (table.business_key or [])|join(", ") or "-" }}</dd>
+          {% endif %}
+          {% if is_raw and table.format %}
+            <dt>Format</dt><dd>{{ table.format | meta_text }}</dd>
+          {% endif %}
+          {% if is_raw and table.owner_contact %}
+            <dt>Kontak owner</dt><dd>{{ table.owner_contact | meta_text }}</dd>
+          {% endif %}
         </dl>
-        <a class="side-lineage" href="/lineage?focus={{ table.name }}">Lihat {{ table.name }} di lineage <span aria-hidden="true">&#8594;</span></a>
+        {% if not is_raw %}
+          <a class="side-lineage" href="/lineage?focus={{ table.name }}">Lihat {{ table.name }} di lineage <span aria-hidden="true">&#8594;</span></a>
+        {% endif %}
       </section>
 
-      <section class="side-card">
-        <h2 class="side-title">Sumber</h2>
-        <p class="side-chips">
-          {% for source in (table.source_models or []) %}
-            {% if source in table_names %}<a class="chip" href="/catalog/{{ source }}">{{ source }}</a>{% else %}<span class="chip chip-static">{{ source }}</span>{% endif %}
-          {% else %}<span class="muted">Tidak ada, tabel ini sumber.</span>{% endfor %}
-        </p>
-      </section>
+      {% if is_raw %}
+        <section class="side-card">
+          <h2 class="side-title">Lineage</h2>
+          <dl class="spec-list compact">
+            <dt>Hulu</dt><dd>{{ table.lineage.upstream | meta_text if table.lineage else "-" }}</dd>
+            <dt>Pipeline</dt><dd>{{ table.lineage.pipeline | meta_text if table.lineage else "-" }}</dd>
+            <dt>Hilir</dt><dd>{{ table.lineage.downstream | meta_text if table.lineage else "-" }}</dd>
+          </dl>
+        </section>
+      {% else %}
+        <section class="side-card">
+          <h2 class="side-title">Sumber</h2>
+          <p class="side-chips">
+            {% for source in (table.source_models or []) %}
+              {% if source in table_names %}<a class="chip" href="/catalog/{{ source }}">{{ source }}</a>{% else %}<span class="chip chip-static">{{ source }}</span>{% endif %}
+            {% else %}<span class="muted">Tidak ada, tabel ini sumber.</span>{% endfor %}
+          </p>
+        </section>
+      {% endif %}
 
       <section class="side-card">
         <h2 class="side-title">Konsumen</h2>

@@ -73,7 +73,24 @@ DEFAULT_OUTPUT_DIR = Path(
     os.environ.get("GOLD_CATALOG_ROOT", "data/gold/_catalog")
 )
 DEFAULT_EVENTS_PATH = Path("lineage/events.jsonl")
+DEFAULT_RAW_DIR = Path("metadata/datasets")
 
+
+def load_raw_datasets(path: Path | None = None) -> list[dict[str, Any]]:
+    """Baca metadata dataset raw (Bronze) dari folder YAML."""
+    raw_dir = (
+        path
+        if path is not None
+        else Path(os.environ.get("RAW_METADATA_ROOT") or DEFAULT_RAW_DIR)
+    )
+    if not raw_dir.is_dir():
+        return []
+    datasets: list[dict[str, Any]] = []
+    for raw_file in sorted(raw_dir.glob("*.yaml")):
+        payload = _load_contract(raw_file)
+        if payload.get("name"):
+            datasets.append(payload)
+    return datasets
 
 
 def load_lineage_events(path: Path) -> list[dict[str, Any]]:
@@ -102,17 +119,21 @@ def _load_contract(path: Path) -> dict[str, Any]:
 def build_catalog(
     contract_dir: Path = DEFAULT_CONTRACT_DIR,
     run_id: str | None = None,
+    raw_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Bangun katalog 4 tabel Gold dari kontrak."""
+    """Bangun katalog 4 tabel Gold dan metadata dataset raw dari kontrak."""
     tables: list[dict[str, Any]] = []
     for name in IMPLEMENTED_TABLES:
         contract = _load_contract(contract_dir / f"{name}.yml")
         tables.append({field: contract[field] for field in CATALOG_FIELDS})
+    raw_datasets = load_raw_datasets(raw_dir)
     return {
         "layer": "gold",
         "run_id": run_id,
         "table_count": len(tables),
         "tables": tables,
+        "raw_dataset_count": len(raw_datasets),
+        "raw_datasets": raw_datasets,
     }
 
 
@@ -235,12 +256,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=str(DEFAULT_EVENTS_PATH),
         help="path JSONL lineage events untuk lineage per-run (default: lineage/events.jsonl)",
     )
+    parser.add_argument(
+        "--raw",
+        default=os.environ.get("RAW_METADATA_ROOT", str(DEFAULT_RAW_DIR)),
+        help="folder metadata dataset raw (default: metadata/datasets)",
+    )
     args = parser.parse_args(argv)
 
     run_id = args.run_id or _default_run_id()
     contract_dir = Path(args.contracts)
     output_dir = Path(args.out)
-    catalog = build_catalog(contract_dir, run_id)
+    catalog = build_catalog(contract_dir, run_id, raw_dir=Path(args.raw))
     events_path = Path(args.events)
     lineage = build_lineage(
         contract_dir, run_id, events_path=events_path if events_path.is_file() else None
@@ -250,6 +276,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         json.dumps(
             {
                 "tables": catalog["table_count"],
+                "raw_datasets": catalog.get("raw_dataset_count", 0),
                 "nodes": lineage["node_count"],
                 "edges": lineage["edge_count"],
                 "events": lineage.get("event_count", 0),

@@ -11,10 +11,10 @@ location:
   publish:
     materialization: external parquet (dbt-duckdb)
     local_root: data/gold/published/cell_daily
-    uploader: null
+    uploader: python -m batch.gold.garage_sync iceberg
     table_format: Iceberg v2
     iceberg_prefix: gold/iceberg/cell_daily
-    iceberg_warehouse: local (Garage path untested)
+    iceberg_warehouse: s3://lakehouse/gold/iceberg (mirror Garage)
     publish_command: python -m batch.gold.publish --table cell_daily
     role: canonical
     staging: parquet

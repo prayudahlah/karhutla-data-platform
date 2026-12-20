@@ -8,8 +8,20 @@ function pretty(value) {
   }
 }
 
+function metaText(value) {
+  if (value == null || value === "") return "-";
+  if (Array.isArray(value)) return value.map(metaText).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, item]) => `${key}: ${metaText(item)}`)
+      .join(" · ");
+  }
+  return String(value);
+}
+
 export default function DatasetPage({ data }) {
   const table = data.table || {};
+  const isRaw = Boolean(data.is_raw);
   const location = data.location || { rows: [] };
   const freshness = data.freshness || { rows: [] };
   const columns = data.columns || [];
@@ -26,7 +38,7 @@ export default function DatasetPage({ data }) {
             {implemented ? "Terpasang" : "Direncanakan"}
           </span>
         </h1>
-        <p className="lead">{table.grain}</p>
+        <p className="lead">{table.grain || table.format}</p>
       </div>
 
       <div className="detail-grid">
@@ -34,16 +46,58 @@ export default function DatasetPage({ data }) {
           <section className="side-card">
             <h2 className="side-title">Ringkasan</h2>
             <dl className="spec-list compact">
-              <dt>Owner</dt><dd>{table.owner}</dd>
+              <dt>Owner</dt><dd>{metaText(table.owner)}</dd>
               <dt>Layer</dt><dd>{String(table.layer || "").charAt(0).toUpperCase() + String(table.layer || "").slice(1)}</dd>
-              <dt>Klasifikasi</dt><dd>{table.classification}</dd>
-              <dt>Retensi / rebuild</dt><dd>{table.retention}</dd>
-              <dt>Business key</dt><dd className="mono">{(table.business_key || []).join(", ") || "-"}</dd>
+              <dt>Klasifikasi</dt><dd>{metaText(table.classification)}</dd>
+              <dt>Retensi / rebuild</dt><dd>{metaText(table.retention)}</dd>
+              {table.business_key?.length ? (
+                <>
+                  <dt>Business key</dt><dd className="mono">{table.business_key.join(", ")}</dd>
+                </>
+              ) : null}
+              {isRaw && table.format ? (
+                <>
+                  <dt>Format</dt><dd>{metaText(table.format)}</dd>
+                </>
+              ) : null}
+              {isRaw && table.owner_contact ? (
+                <>
+                  <dt>Kontak owner</dt><dd>{metaText(table.owner_contact)}</dd>
+                </>
+              ) : null}
             </dl>
-            <a className="side-lineage" href={`/lineage?focus=${table.name}`}>
-              Lihat {table.name} di lineage <span aria-hidden="true">→</span>
-            </a>
+            {!isRaw && (
+              <a className="side-lineage" href={`/lineage?focus=${table.name}`}>
+                Lihat {table.name} di lineage <span aria-hidden="true">→</span>
+              </a>
+            )}
           </section>
+
+          {isRaw ? (
+            <section className="side-card">
+              <h2 className="side-title">Lineage</h2>
+              <dl className="spec-list compact">
+                <dt>Hulu</dt><dd>{metaText(table.lineage?.upstream)}</dd>
+                <dt>Pipeline</dt><dd>{metaText(table.lineage?.pipeline)}</dd>
+                <dt>Hilir</dt><dd>{metaText(table.lineage?.downstream)}</dd>
+              </dl>
+            </section>
+          ) : (
+            <section className="side-card">
+              <h2 className="side-title">Sumber</h2>
+              <p className="side-chips">
+                {(table.source_models || []).length
+                  ? table.source_models.map((source) =>
+                      tableNames.has(source) ? (
+                        <a className="chip" href={`/catalog/${source}`} key={source}>{source}</a>
+                      ) : (
+                        <span className="chip chip-static" key={source}>{source}</span>
+                      ),
+                    )
+                  : <span className="muted">Tidak ada, tabel ini sumber.</span>}
+              </p>
+            </section>
+          )}
 
           <section className="side-card">
             <h2 className="side-title">Sumber</h2>

@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-12-20T12:42:25Z",
+  "requirement": "F-09 metadata katalog Gold + raw lengkap, akurat, dan konsisten dengan kontrak serta lineage live",
+  "catalog_path": "data/gold/_catalog/catalog.json",
+  "lineage_path": "data/gold/_catalog/lineage.json",
+  "raw_metadata_dir": "metadata/datasets",
+  "run_id": "8a7db86b-06d9-40eb-8da7-dcad7732bc9c",
+  "summary": {
+    "table_count": 4,
+    "implemented": 4,
+    "column_count": 92,
+    "raw_dataset_count": 4,
+    "raw_datasets": [
+      "firms_hotspot_raw",
+      "mcd64a1_burned_area_raw",
+      "openmeteo_air_quality_raw",
+      "openmeteo_weather_raw"
+    ],
+    "raw_schema_columns": {
+      "firms_hotspot_raw": 21,
+      "mcd64a1_burned_area_raw": 5,
+      "openmeteo_air_quality_raw": 9,
+      "openmeteo_weather_raw": 9
+    },
+    "lineage_run_id": "8a7db86b-06d9-40eb-8da7-dcad7732bc9c",
+    "lineage_node_count": 13,
+    "lineage_edge_count": 13,
+    "lineage_event_count": 22
+  },
+  "checks": {
+    "four_gold_tables_all_implemented": true,
+    "gold_fields_complete": true,
+    "catalog_matches_contracts": true,
+    "publish_location_current": true,
+    "four_raw_datasets_present": true,
+    "raw_required_fields_complete": true,
+    "catalog_lineage_run_id_match": true,
+    "column_total_92": true
+  },
+  "all_checks_passed": true,
+  "historical_artifact": "evidence/artifacts/f09-catalog-metadata-20261219.json",
+  "note": "Katalog live 20 Des 2026 memuat 4 tabel Gold + raw_datasets 4 dataset; metadata publish iceberg_warehouse diperbarui ke mirror Garage terverifikasi dan /catalog menampilkan dataset raw. Artefak 19 Des tetap dipertahankan sebagai bukti historis."
+}

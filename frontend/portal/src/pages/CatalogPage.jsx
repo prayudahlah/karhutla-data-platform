@@ -1,5 +1,25 @@
+function metaText(value) {
+  if (value == null || value === "") return "-";
+  if (Array.isArray(value)) return value.map(metaText).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, item]) => `${key}: ${metaText(item)}`)
+      .join(" · ");
+  }
+  return String(value);
+}
+
+function locationSummary(location) {
+  if (!location) return "-";
+  if (typeof location === "string") return location;
+  if (typeof location !== "object") return metaText(location);
+  const parts = [location.storage, location.prefix || location.normalized_prefix].filter(Boolean);
+  return parts.length ? parts.join(" · ") : metaText(location);
+}
+
 export default function CatalogPage({ data }) {
   const tables = data.tables || [];
+  const rawDatasets = data.raw_datasets || [];
   const summary = data.summary || {};
   const columnMax = data.column_max || 1;
   const tableNames = new Set(tables.map((table) => table.name));
@@ -92,6 +112,72 @@ export default function CatalogPage({ data }) {
             </table>
           </div>
           <p className="table-hint">Geser ke samping untuk melihat semua kolom.</p>
+
+          <div className="edge-head">
+            <div>
+              <h2 className="serif">Dataset raw (Bronze)</h2>
+              <p className="edge-sub">
+                Metadata {rawDatasets.length} dataset sumber: owner, klasifikasi, retensi,
+                jadwal refresh, lokasi, dan skema.
+              </p>
+            </div>
+            <span className="badge">{rawDatasets.length} dataset raw</span>
+          </div>
+
+          {rawDatasets.length ? (
+            <>
+              <div className="table-wrap">
+                <table className="data catalog-table raw-table">
+                  <caption className="sr-only">
+                    Daftar dataset raw beserta owner, klasifikasi, retensi, jadwal refresh, lokasi, dan jumlah kolom
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Nama</th>
+                      <th scope="col">Layer</th>
+                      <th scope="col">Owner</th>
+                      <th scope="col">Klasifikasi</th>
+                      <th scope="col">Retensi</th>
+                      <th scope="col">Jadwal refresh</th>
+                      <th scope="col">Lokasi</th>
+                      <th scope="col">Kolom</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rawDatasets.map((dataset) => (
+                      <tr key={dataset.name}>
+                        <th scope="row" className="tbl-cell">
+                          <a className="tbl-name mono" href={`/catalog/${dataset.name}`}>
+                            {dataset.name}
+                          </a>
+                        </th>
+                        <td data-label="Layer">
+                          <span className="badge">{metaText(dataset.layer)}</span>
+                        </td>
+                        <td data-label="Owner">{metaText(dataset.owner)}</td>
+                        <td data-label="Klasifikasi">
+                          <span className="badge">{metaText(dataset.classification)}</span>
+                        </td>
+                        <td data-label="Retensi">{metaText(dataset.retention)}</td>
+                        <td data-label="Jadwal refresh">{metaText(dataset.refresh_schedule)}</td>
+                        <td className="mono" data-label="Lokasi">{locationSummary(dataset.location)}</td>
+                        <td className="mono tbl-col" data-label="Kolom">
+                          {Object.keys(dataset.schema || {}).length}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="table-hint">Geser ke samping untuk melihat semua kolom.</p>
+            </>
+          ) : (
+            <div className="notice">
+              <strong>Metadata dataset raw belum ada.</strong> Jalankan{" "}
+              <code>task gold-catalog</code> agar metadata{" "}
+              <code>metadata/datasets/*.yaml</code> ikut masuk ke katalog.
+            </div>
+          )}
         </>
       )}
     </div>

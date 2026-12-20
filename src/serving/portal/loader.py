@@ -47,6 +47,18 @@ class PortalData:
                 return table
         return None
 
+    @property
+    def raw_datasets(self) -> list[dict[str, Any]]:
+        catalog = self.catalog or {}
+        raw = catalog.get("raw_datasets") or []
+        return [item for item in raw if isinstance(item, dict)]
+
+    def raw_dataset(self, name: str) -> dict[str, Any] | None:
+        for dataset in self.raw_datasets:
+            if dataset.get("name") == name:
+                return dataset
+        return None
+
     def nodes_by_layer(self) -> dict[str, list[dict[str, Any]]]:
         lineage = self.lineage or {}
         nodes = lineage.get("nodes") or []

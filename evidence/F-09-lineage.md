@@ -1,7 +1,8 @@
 # F-09 — Metadata, Ownership, dan Lineage
 
 Tanggal verifikasi: 2026-12-19 (Paket D); pembaruan live: 2026-12-20
-Bukti terstruktur terkini: `evidence/artifacts/f09-lineage-current-20261220.json`.
+Bukti terstruktur terkini: `evidence/artifacts/f09-lineage-current-20261220.json`,
+`evidence/artifacts/f09-catalog-current-20261220.json`.
 Bukti historis Paket D tetap dipertahankan: `evidence/artifacts/f09-lineage-chain-20261219.json`,
 `f09-catalog-metadata-20261219.json`, `f09-lineage-events-excerpt.jsonl`.
 
@@ -27,6 +28,16 @@ Bukti historis Paket D tetap dipertahankan: `evidence/artifacts/f09-lineage-chai
   waktu, job/status, `run_id`, input → output, consumer, dengan ringkasan
   jumlah event/sukses/gagal; payload React menyertakan `events` dan `event_counts`.
   Bila events belum ada, halaman menampilkan notice dan arahan regenerasi.
+- Katalog live juga memuat `raw_datasets` (4 dataset raw: `firms_hotspot_raw`,
+  `mcd64a1_burned_area_raw`, `openmeteo_air_quality_raw`, `openmeteo_weather_raw`).
+  Metadata `location.publish.iceberg_warehouse` di 4 kontrak diperbarui dari
+  `"local (Garage path untested)"` menjadi `"s3://lakehouse/gold/iceberg (mirror Garage)"`
+  dan `uploader` menjadi `"python -m batch.gold.garage_sync iceberg"`; katalog
+  diregenerasi. `/catalog` (React dan `?klasik=1`) menampilkan bagian
+  **Dataset raw (Bronze)** dengan owner, klasifikasi, retensi, jadwal refresh,
+  lokasi, dan jumlah kolom; detail `/catalog/<nama-raw>` menampilkan metadata,
+  lineage, kualitas, dan skema. Semua check di
+  `evidence/artifacts/f09-catalog-current-20261220.json` benar (`all_checks_passed=true`).
 - Catatan historis: angka 18 event dan `run_id=65f8ce7e-fbfc-4884-928d-c462c54c738d`
   di bagian 1–4 adalah snapshot 19 Des 2026 02:11 UTC; setelah `gold-daily`
   malamnya katalog live berpindah ke run `8a7db86b...`, lalu events dipulihkan
@@ -89,7 +100,9 @@ Keempat kontrak (`firms_hotspot_raw`, `mcd64a1_burned_area_raw`,
 memuat field wajib: `name`, `owner` (`Kelompok 8 - Batch`), `layer`, `status`
 (`implemented`), `location`, `format`, `grain`, `schema`, `freshness`,
 `refresh_schedule`, `retention`, `classification`, `quality_rules`, `consumers`,
-`lineage`, `owner_contact`.
+`lineage`, `owner_contact`. Keempat metadata raw juga disertakan di
+`data/gold/_catalog/catalog.json` (`raw_datasets`, `raw_dataset_count=4`) dan
+tampil di `/catalog`.
 
 Jadwal refresh yang didokumentasikan:
 
@@ -119,6 +132,13 @@ Jadwal refresh yang didokumentasikan:
   `src/serving/templates/lineage.html`, `src/serving/static/portal.css`:
   `/lineage` menampilkan `events`/`event_counts` + tabel **Aktivitas run**
   (React & klasik); test `tests/unit/test_portal.py`.
+- `src/batch/gold/catalog.py`: `load_raw_datasets` + `build_catalog(..., raw_dir=...)`
+  memasukkan 4 metadata raw ke `catalog.json`; CLI `--raw` default
+  `metadata/datasets`; kontrak Gold memperbarui `iceberg_warehouse`/`uploader`.
+- `src/serving/portal/loader.py`, `routes.py`, `frontend/portal/src/pages/CatalogPage.jsx`,
+  `DatasetPage.jsx`, `src/serving/templates/catalog.html`, `dataset.html`:
+  bagian **Dataset raw (Bronze)** dan halaman detail raw; test regresi di
+  `tests/unit/test_gold_catalog.py` dan `tests/unit/test_portal.py`.
 - Regenerasi katalog (snapshot 19 Des): `python -m batch.gold.catalog --run-id 65f8ce7e-fbfc-4884-928d-c462c54c738d`
   → 4 tabel, 13 node, 13 edge, 18 event. Regenerasi live 20 Des dengan flow
   `refresh_catalog(run_id="8a7db86b-06d9-40eb-8da7-dcad7732bc9c")`

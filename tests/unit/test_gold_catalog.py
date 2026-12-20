@@ -12,14 +12,46 @@ from batch.gold.catalog import (
 )
 
 CONTRACT_DIR = Path(__file__).resolve().parents[2] / "docs" / "data-contracts"
+RAW_DIR = Path(__file__).resolve().parents[2] / "metadata" / "datasets"
 
 
 def test_catalog_contains_four_gold_tables() -> None:
-    catalog = build_catalog(CONTRACT_DIR, run_id="test-run")
+    catalog = build_catalog(CONTRACT_DIR, run_id="test-run", raw_dir=RAW_DIR)
 
     assert catalog["run_id"] == "test-run"
     assert catalog["table_count"] == 4
     assert [table["name"] for table in catalog["tables"]] == list(GOLD_TABLES)
+
+
+def test_catalog_contains_four_raw_datasets() -> None:
+    catalog = build_catalog(CONTRACT_DIR, run_id="test-run", raw_dir=RAW_DIR)
+
+    raw_datasets = catalog["raw_datasets"]
+    assert catalog["raw_dataset_count"] == 4
+    assert [dataset["name"] for dataset in raw_datasets] == [
+        "firms_hotspot_raw",
+        "mcd64a1_burned_area_raw",
+        "openmeteo_air_quality_raw",
+        "openmeteo_weather_raw",
+    ]
+    for dataset in raw_datasets:
+        assert dataset["owner"]
+        assert dataset["classification"] == "public"
+        assert dataset["retention"]
+        assert dataset["refresh_schedule"]
+        assert dataset["location"]["storage"] == "Garage (S3-compatible)"
+        assert dataset["schema"]
+        assert dataset["lineage"]
+
+
+def test_gold_contracts_publish_location_is_current() -> None:
+    catalog = build_catalog(CONTRACT_DIR, run_id="test-run", raw_dir=RAW_DIR)
+
+    for table in catalog["tables"]:
+        publish = table["location"]["publish"]
+        assert "s3://lakehouse/gold/iceberg" in publish["iceberg_warehouse"]
+        assert "untested" not in publish["iceberg_warehouse"]
+        assert publish["uploader"] == "python -m batch.gold.garage_sync iceberg"
 
 
 def test_catalog_tables_have_owner_and_classification() -> None:

@@ -74,6 +74,9 @@ Medallion + governance:
   (`20261218T210607Z-e2f2e8ea`) → `silver.open_meteo.normalize`
   (`f09-silver-openmeteo-20261219b`) → `gold.daily`
   (`65f8ce7e-fbfc-4884-928d-c462c54c738d`) → `ml.inference` (`2026-11-29`).
+  Katalog live 20 Des juga memuat `raw_datasets` 4 dataset raw; metadata
+  `iceberg_warehouse` sudah mencerminkan mirror Garage terverifikasi, dan
+  `/catalog` menampilkan bagian Dataset raw (Bronze) beserta detailnya.
 
 ## 4. Batch dan Stream Processing
 
