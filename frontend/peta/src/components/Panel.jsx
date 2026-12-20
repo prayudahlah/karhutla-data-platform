@@ -103,10 +103,10 @@ export default function Panel({
 }) {
   const metricNote =
     metric === "air"
-      ? "Warna poligon provinsi mengikuti rata-rata PM2.5."
+      ? "Marker angka mengikuti rata-rata PM2.5 per provinsi; warna mengikuti kategori."
       : metric === "weather"
-        ? "Warna poligon provinsi mengikuti suhu maksimum rata-rata; hujan dan RH ada di tooltip."
-        : "Warna poligon provinsi mengikuti jumlah hotspot; sel grid mengikuti tier bukti scar.";
+        ? "Marker angka mengikuti suhu maksimum rata-rata; ikon dan efek awan/hujan bersifat ilustratif."
+        : "Marker angka mengikuti total hotspot provinsi; sel 0,25° mengikuti tier bukti scar.";
 
   return (
     <aside className="peta-panel" aria-label="Filter peta">
@@ -271,6 +271,17 @@ export default function Panel({
               checked={layers.borders}
               onChange={() => onLayer({ borders: !layers.borders })}
             />
+            {metric === "weather" ? (
+              <LayerRow
+                icon="weather"
+                label="Efek awan & hujan"
+                hint="Ilustrasi visual dari curah hujan"
+                checked={layers.weatherFx !== false}
+                onChange={() =>
+                  onLayer({ weatherFx: !(layers.weatherFx !== false) })
+                }
+              />
+            ) : null}
           </div>
           {note ? <p className="peta-layer-note">{note}</p> : null}
         </div>

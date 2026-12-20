@@ -1,6 +1,12 @@
 import { useEffect } from "react";
 import { fmtDate, nf, nf1 } from "../api";
-import { AIR_ADVICE, airCategory, weatherCategory } from "../categories";
+import {
+  AIR_ADVICE,
+  airCategory,
+  weatherCategory,
+  weatherCondition,
+} from "../categories";
+import WeatherIcon from "./WeatherIcon";
 
 const nf2 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 
@@ -57,6 +63,7 @@ export default function ProvinceDetailCard({
   const airCat = airValue === null ? null : airCategory(airValue);
   const tempValue = num(weather?.value);
   const tempCat = tempValue === null ? null : weatherCategory(tempValue);
+  const tempCondition = tempValue === null ? null : weatherCondition(weather);
 
   return (
     <aside
@@ -136,6 +143,13 @@ export default function ProvinceDetailCard({
                 {nf1.format(tempValue)} <small>°C</small>
                 <span>Suhu maksimum rata-rata</span>
               </div>
+              {tempCondition ? (
+                <div className="peta-detail-condition">
+                  <WeatherIcon condition={tempCondition} size={16} />
+                  <span>{tempCondition.label} (indikatif)</span>
+                  <em>ilustrasi dari curah hujan, bukan citra satelit</em>
+                </div>
+              ) : null}
               <div className="peta-detail-grid">
                 <Row label="Suhu maks tertinggi" value={fmt(weather.max, 1, " °C")} />
                 <Row label="RH minimum rata-rata" value={fmt(weather.rh, 1, " %")} />

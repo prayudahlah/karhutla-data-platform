@@ -1,4 +1,5 @@
 import { AIR_LEVELS, WEATHER_LEVELS } from "../categories";
+import WeatherIcon from "./WeatherIcon";
 
 function TierLegend({ overlay = false, showCells = true }) {
   return (
@@ -38,7 +39,7 @@ function TierLegend({ overlay = false, showCells = true }) {
   );
 }
 
-function CategoryLegend({ title, note, levels, ariaLabel }) {
+function CategoryLegend({ title, note, levels, ariaLabel, extra }) {
   return (
     <div className="peta-legend peta-legend-categories" aria-label={ariaLabel}>
       <strong>{title}</strong>
@@ -50,6 +51,18 @@ function CategoryLegend({ title, note, levels, ariaLabel }) {
           <small>{level.range}</small>
         </span>
       ))}
+      {extra}
+    </div>
+  );
+}
+
+function WeatherKey() {
+  return (
+    <div className="peta-weather-key" aria-label="Keterangan ikon cuaca ilustratif">
+      <span><WeatherIcon condition="sun" size={12} />Cerah</span>
+      <span><WeatherIcon condition="cloud" size={12} />Berawan</span>
+      <span><WeatherIcon condition="rain" size={12} />Hujan</span>
+      <em>Ikon indikatif dari curah hujan</em>
     </div>
   );
 }
@@ -72,6 +85,7 @@ export default function Legend({ metric, showCells }) {
         note="Angka marker = rata-rata"
         levels={WEATHER_LEVELS}
         ariaLabel="Legenda kategori suhu"
+        extra={<WeatherKey />}
       />
     );
   } else {

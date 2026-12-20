@@ -1,5 +1,10 @@
 import L from "leaflet";
-import { airCategory, weatherCategory } from "../categories";
+import {
+  airCategory,
+  weatherCategory,
+  weatherCondition,
+  weatherIconSvg,
+} from "../categories";
 
 export const TIER = {
   kuat: "#ff5a2b",
@@ -106,7 +111,7 @@ export class PetaMap {
     this.base = "satellite";
     this.metric = "hotspot";
     this.province = "";
-    this.layers = { cells: true, borders: true };
+    this.layers = { cells: true, borders: true, weatherFx: true };
     this.stats = new Map();
     this.air = new Map();
     this.weather = new Map();
@@ -191,6 +196,13 @@ export class PetaMap {
     }
 
     this.fitIndonesia();
+
+    this.weatherFxEl = L.DomUtil.create("div", "peta-weather-fx", this.el);
+    this.weatherFxEl.setAttribute("aria-hidden", "true");
+    this.weatherFxEl.innerHTML =
+      '<div class="peta-clouds"></div>' +
+      '<div class="peta-clouds peta-clouds-b"></div>' +
+      '<div class="peta-rain"></div>';
   }
 
   async loadProvinces(url = "/static/data/indonesia-provinces.geojson") {
@@ -293,6 +305,7 @@ export class PetaMap {
 
     for (const [name, center] of this.centroids.entries()) {
       let label = "";
+      let icon = "";
       let bg = "#143026";
       let fg = "#eaf3ec";
       if (this.metric === "air") {
@@ -308,7 +321,9 @@ export class PetaMap {
         const value = Number(stat?.value);
         if (!stat || !Number.isFinite(value)) continue;
         const cat = weatherCategory(value) || { color: "#475b51", text: "#ffffff" };
+        const condition = weatherCondition(stat);
         label = nf1.format(value);
+        icon = condition ? weatherIconSvg(condition.icon, 11) : "";
         bg = cat.color;
         fg = cat.text;
       } else {
@@ -320,15 +335,18 @@ export class PetaMap {
         fg = "#ffffff";
       }
 
-      const html = `<span class="peta-province-badge" style="background:${bg};color:${fg}">${esc(label)}</span>`;
-      const icon = L.divIcon({
+      const inner = icon
+        ? `<span class="peta-weather-glyph">${icon}</span><span>${esc(label)}</span>`
+        : esc(label);
+      const html = `<span class="peta-province-badge" style="background:${bg};color:${fg}">${inner}</span>`;
+      const leafletIcon = L.divIcon({
         className: "peta-province-marker",
         html,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
       const marker = L.marker(center, {
-        icon,
+        icon: leafletIcon,
         pane: "petaBadges",
         keyboard: true,
         title: name,
@@ -361,6 +379,18 @@ export class PetaMap {
     this.renderMarkers();
   }
 
+  updateWeatherFx() {
+    if (!this.weatherFxEl) return;
+    const hasWeather = [...this.weather.values()].some((row) =>
+      Number.isFinite(Number(row.value)),
+    );
+    const show =
+      this.metric === "weather" &&
+      this.layers.weatherFx !== false &&
+      hasWeather;
+    this.weatherFxEl.classList.toggle("is-on", show);
+  }
+
   setAir(map) {
     this.air = new Map(Object.entries(map || {}));
     this.renderMarkers();
@@ -369,12 +399,14 @@ export class PetaMap {
   setWeather(map) {
     this.weather = new Map(Object.entries(map || {}));
     this.renderMarkers();
+    this.updateWeatherFx();
   }
 
   setMetric(metric) {
     this.metric = metric || "hotspot";
     this.syncProvinceLayer();
     this.renderMarkers();
+    this.updateWeatherFx();
   }
 
   syncProvinceLayer() {
@@ -418,6 +450,7 @@ export class PetaMap {
       this.map.removeLayer(this.cellLayer);
     }
     this.syncProvinceLayer();
+    this.updateWeatherFx();
   }
 
   setCells(rows) {
